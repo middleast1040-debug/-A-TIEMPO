@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colores de la identidad D' UNA (los usa AppTheme en styles.xml). -->
+    <color name="colorPrimary">#0A1E4A</color>
+    <color name="colorPrimaryDark">#071733</color>
+    <color name="colorAccent">#FFC400</color>
+</resources>

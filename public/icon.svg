@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 120 120" role="img" aria-label="Icono de D' UNA: la D en solapa con el pin amarillo">
+<!-- Solapa azul #071733 PLANA (sin degradado, sin velo, sin brillo).
+     D en Quicksand Bold, blanco SOLIDO #FFFFFF, dibujada DESPUES de la
+     bisagra para que la letra tape la bisagra y quede 100 % blanca.
+     Bisagra: UNA sola linea fina oscura #050F2A (REGLA MATE, sin borde de luz).
+     Pin amarillo #FFC400 entero arriba a la derecha, sin recortarse.
+     Misma geometria que resources/icon.png (generado por tools/make_icons.py). -->
+<rect x="0" y="0" width="120" height="120" fill="#071733"/>
+<rect x="0" y="59.65" width="120" height="0.7" fill="#050F2A"/>
+<text x="60" y="98.5" font-family="Quicksand" font-weight="700" font-size="110" fill="#FFFFFF" text-anchor="middle">D</text>
+<path d="M101.3 11 C95.8 11 93.3 15.5 93.3 20 C93.3 26.5 101.3 34 101.3 34 C101.3 34 109.3 26.5 109.3 20 C109.3 15.5 106.8 11 101.3 11 Z" fill="#FFC400"/><circle cx="101.3" cy="20" r="3.6" fill="#071733"/>
+</svg>

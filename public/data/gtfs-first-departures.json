@@ -1,0 +1,8548 @@
+{
+ "1": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "1-1": {
+  "saturday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "sunday": {
+   "label": "4:08 a. m.",
+   "min": 248
+  },
+  "weekday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  }
+ },
+ "1-10": {
+  "saturday": {
+   "label": "4:14 a. m.",
+   "min": 254
+  },
+  "sunday": {
+   "label": "4:12 a. m.",
+   "min": 252
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "1-2": {
+  "saturday": {
+   "label": "4:12 a. m.",
+   "min": 252
+  },
+  "sunday": {
+   "label": "4:12 a. m.",
+   "min": 252
+  },
+  "weekday": {
+   "label": "4:11 a. m.",
+   "min": 251
+  }
+ },
+ "1-3": {
+  "saturday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:08 a. m.",
+   "min": 248
+  }
+ },
+ "1-4": {
+  "saturday": {
+   "label": "3:58 a. m.",
+   "min": 238
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:58 a. m.",
+   "min": 238
+  }
+ },
+ "1-5": {
+  "saturday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  },
+  "sunday": {
+   "label": "4:07 a. m.",
+   "min": 247
+  },
+  "weekday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  }
+ },
+ "1-6": {
+  "saturday": {
+   "label": "4:20 a. m.",
+   "min": 260
+  },
+  "sunday": {
+   "label": "4:19 a. m.",
+   "min": 259
+  },
+  "weekday": {
+   "label": "4:21 a. m.",
+   "min": 261
+  }
+ },
+ "1-7": {
+  "saturday": {
+   "label": "4:08 a. m.",
+   "min": 248
+  },
+  "sunday": {
+   "label": "4:08 a. m.",
+   "min": 248
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "1-8": {
+  "saturday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "sunday": {
+   "label": "4:11 a. m.",
+   "min": 251
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "1-9": {
+  "saturday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:08 a. m.",
+   "min": 248
+  }
+ },
+ "10-1": {
+  "saturday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "weekday": {
+   "label": "3:42 a. m.",
+   "min": 222
+  }
+ },
+ "10-11": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "10-12": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "10-2": {
+  "saturday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "sunday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "10-3": {
+  "saturday": {
+   "label": "3:20 a. m.",
+   "min": 200
+  },
+  "sunday": {
+   "label": "3:28 a. m.",
+   "min": 208
+  },
+  "weekday": {
+   "label": "3:23 a. m.",
+   "min": 203
+  }
+ },
+ "10-3C": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  },
+  "weekday": {
+   "label": "3:32 a. m.",
+   "min": 212
+  }
+ },
+ "10-4": {
+  "saturday": {
+   "label": "3:12 a. m.",
+   "min": 192
+  },
+  "sunday": {
+   "label": "3:35 a. m.",
+   "min": 215
+  },
+  "weekday": {
+   "label": "3:21 a. m.",
+   "min": 201
+  }
+ },
+ "10-5": {
+  "saturday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  },
+  "sunday": {
+   "label": "3:46 a. m.",
+   "min": 226
+  },
+  "weekday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  }
+ },
+ "10-6": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  }
+ },
+ "10-8": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "sunday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "11-10": {
+  "saturday": {
+   "label": "3:52 a. m.",
+   "min": 232
+  },
+  "sunday": {
+   "label": "3:52 a. m.",
+   "min": 232
+  },
+  "weekday": {
+   "label": "3:57 a. m.",
+   "min": 237
+  }
+ },
+ "11-2": {
+  "saturday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  },
+  "weekday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  }
+ },
+ "11-3": {
+  "saturday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "sunday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  },
+  "weekday": {
+   "label": "4:01 a. m.",
+   "min": 241
+  }
+ },
+ "11-4": {
+  "saturday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "sunday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  },
+  "weekday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  }
+ },
+ "11-5": {
+  "saturday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  },
+  "sunday": {
+   "label": "4:09 a. m.",
+   "min": 249
+  },
+  "weekday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  }
+ },
+ "11-6": {
+  "saturday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "sunday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "weekday": {
+   "label": "4:08 a. m.",
+   "min": 248
+  }
+ },
+ "11-7": {
+  "saturday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "11-8": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "3:59 a. m.",
+   "min": 239
+  },
+  "weekday": {
+   "label": "3:56 a. m.",
+   "min": 236
+  }
+ },
+ "11-9": {
+  "saturday": {
+   "label": "3:44 a. m.",
+   "min": 224
+  },
+  "sunday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  },
+  "weekday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  }
+ },
+ "111": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "114A": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "117": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "12": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "12-1": {
+  "saturday": {
+   "label": "3:49 a. m.",
+   "min": 229
+  },
+  "sunday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "weekday": {
+   "label": "3:42 a. m.",
+   "min": 222
+  }
+ },
+ "13-10": {
+  "saturday": {
+   "label": "3:34 a. m.",
+   "min": 214
+  },
+  "sunday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "13-12": {
+  "saturday": {
+   "label": "3:18 a. m.",
+   "min": 198
+  },
+  "sunday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "weekday": {
+   "label": "3:18 a. m.",
+   "min": 198
+  }
+ },
+ "13-13": {
+  "saturday": {
+   "label": "3:32 a. m.",
+   "min": 212
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "13-2": {
+  "saturday": {
+   "label": "3:10 a. m.",
+   "min": 190
+  },
+  "sunday": {
+   "label": "4:09 a. m.",
+   "min": 249
+  },
+  "weekday": {
+   "label": "3:10 a. m.",
+   "min": 190
+  }
+ },
+ "13-4": {
+  "saturday": {
+   "label": "3:05 a. m.",
+   "min": 185
+  },
+  "sunday": {
+   "label": "4:35 a. m.",
+   "min": 275
+  },
+  "weekday": {
+   "label": "3:05 a. m.",
+   "min": 185
+  }
+ },
+ "13-5": {
+  "saturday": {
+   "label": "2:58 a. m.",
+   "min": 178
+  },
+  "sunday": {
+   "label": "4:24 a. m.",
+   "min": 264
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "13-6": {
+  "saturday": {
+   "label": "3:08 a. m.",
+   "min": 188
+  },
+  "sunday": {
+   "label": "3:34 a. m.",
+   "min": 214
+  },
+  "weekday": {
+   "label": "3:08 a. m.",
+   "min": 188
+  }
+ },
+ "13-7": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "13-8": {
+  "saturday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  },
+  "sunday": {
+   "label": "3:55 a. m.",
+   "min": 235
+  },
+  "weekday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  }
+ },
+ "13-9": {
+  "saturday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  },
+  "sunday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "weekday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  }
+ },
+ "139": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "14-1": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "14-6": {
+  "saturday": {
+   "label": "4:50 a. m.",
+   "min": 290
+  },
+  "sunday": {
+   "label": "7:20 a. m.",
+   "min": 440
+  },
+  "weekday": {
+   "label": "4:50 a. m.",
+   "min": 290
+  }
+ },
+ "142": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "143": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "7:00 a. m.",
+   "min": 420
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "15-3": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "15-4": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "15-5": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "16-1": {
+  "saturday": {
+   "label": "4:01 a. m.",
+   "min": 241
+  },
+  "sunday": {
+   "label": "4:03 a. m.",
+   "min": 243
+  },
+  "weekday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  }
+ },
+ "16-10": {
+  "saturday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "sunday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "weekday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  }
+ },
+ "16-12": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:58 a. m.",
+   "min": 238
+  }
+ },
+ "16-14": {
+  "saturday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  },
+  "sunday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  },
+  "weekday": {
+   "label": "4:15 a. m.",
+   "min": 255
+  }
+ },
+ "16-2": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "3:56 a. m.",
+   "min": 236
+  },
+  "weekday": {
+   "label": "3:52 a. m.",
+   "min": 232
+  }
+ },
+ "16-3": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "16-4": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  },
+  "weekday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  }
+ },
+ "16-5": {
+  "saturday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  },
+  "sunday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  },
+  "weekday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  }
+ },
+ "16-6": {
+  "saturday": {
+   "label": "3:52 a. m.",
+   "min": 232
+  },
+  "sunday": {
+   "label": "3:54 a. m.",
+   "min": 234
+  },
+  "weekday": {
+   "label": "3:52 a. m.",
+   "min": 232
+  }
+ },
+ "16-7": {
+  "saturday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  },
+  "sunday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "16-8": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:57 a. m.",
+   "min": 237
+  }
+ },
+ "16-9": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:03 a. m.",
+   "min": 243
+  },
+  "weekday": {
+   "label": "3:58 a. m.",
+   "min": 238
+  }
+ },
+ "166": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "17-3": {
+  "saturday": {
+   "label": "4:07 a. m.",
+   "min": 247
+  },
+  "weekday": {
+   "label": "4:12 a. m.",
+   "min": 252
+  }
+ },
+ "18-11": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "12:00 p. m.",
+   "min": 720
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "18-14": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "18-3": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "18-7": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "18-9": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "19-1": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "19-10": {
+  "saturday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "19-11": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "19-12": {
+  "saturday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "19-2": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "19-3": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "19-6": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "19-7": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "19-8": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "19-9": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "191": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "192": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "193B": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "2": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "2-1": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:15 a. m.",
+   "min": 255
+  },
+  "weekday": {
+   "label": "4:11 a. m.",
+   "min": 251
+  }
+ },
+ "2-10": {
+  "saturday": {
+   "label": "4:16 a. m.",
+   "min": 256
+  },
+  "sunday": {
+   "label": "4:16 a. m.",
+   "min": 256
+  },
+  "weekday": {
+   "label": "4:16 a. m.",
+   "min": 256
+  }
+ },
+ "2-11": {
+  "saturday": {
+   "label": "4:40 a. m.",
+   "min": 280
+  },
+  "weekday": {
+   "label": "4:44 a. m.",
+   "min": 284
+  }
+ },
+ "2-2": {
+  "saturday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:08 a. m.",
+   "min": 248
+  }
+ },
+ "2-3": {
+  "saturday": {
+   "label": "4:07 a. m.",
+   "min": 247
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:09 a. m.",
+   "min": 249
+  }
+ },
+ "2-4": {
+  "saturday": {
+   "label": "3:58 a. m.",
+   "min": 238
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:56 a. m.",
+   "min": 236
+  }
+ },
+ "2-5": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "2-7": {
+  "saturday": {
+   "label": "4:07 a. m.",
+   "min": 247
+  },
+  "sunday": {
+   "label": "4:07 a. m.",
+   "min": 247
+  },
+  "weekday": {
+   "label": "4:15 a. m.",
+   "min": 255
+  }
+ },
+ "2-8": {
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "260": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "271": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "291": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "3": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "3-10": {
+  "saturday": {
+   "label": "3:32 a. m.",
+   "min": 212
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:27 a. m.",
+   "min": 207
+  }
+ },
+ "3-11": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "sunday": {
+   "label": "3:35 a. m.",
+   "min": 215
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "3-12": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "3-13": {
+  "saturday": {
+   "label": "3:48 a. m.",
+   "min": 228
+  },
+  "sunday": {
+   "label": "3:48 a. m.",
+   "min": 228
+  },
+  "weekday": {
+   "label": "3:48 a. m.",
+   "min": 228
+  }
+ },
+ "3-14": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "3-2": {
+  "saturday": {
+   "label": "3:35 a. m.",
+   "min": 215
+  },
+  "sunday": {
+   "label": "3:35 a. m.",
+   "min": 215
+  },
+  "weekday": {
+   "label": "3:28 a. m.",
+   "min": 208
+  }
+ },
+ "3-3": {
+  "saturday": {
+   "label": "3:42 a. m.",
+   "min": 222
+  },
+  "sunday": {
+   "label": "3:43 a. m.",
+   "min": 223
+  },
+  "weekday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  }
+ },
+ "3-4": {
+  "saturday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  },
+  "sunday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  },
+  "weekday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  }
+ },
+ "3-5": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "3-8": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  },
+  "weekday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  }
+ },
+ "3-9": {
+  "saturday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  },
+  "sunday": {
+   "label": "3:37 a. m.",
+   "min": 217
+  },
+  "weekday": {
+   "label": "3:27 a. m.",
+   "min": 207
+  }
+ },
+ "330": {
+  "saturday": {
+   "label": "2:30 a. m.",
+   "min": 150
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "2:30 a. m.",
+   "min": 150
+  }
+ },
+ "359": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  }
+ },
+ "4": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "4-1": {
+  "saturday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "sunday": {
+   "label": "3:54 a. m.",
+   "min": 234
+  },
+  "weekday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  }
+ },
+ "4-2": {
+  "saturday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "sunday": {
+   "label": "3:51 a. m.",
+   "min": 231
+  },
+  "weekday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  }
+ },
+ "4-3": {
+  "saturday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "sunday": {
+   "label": "3:55 a. m.",
+   "min": 235
+  },
+  "weekday": {
+   "label": "3:46 a. m.",
+   "min": 226
+  }
+ },
+ "402": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "442": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "466": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "5": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "5-1": {
+  "saturday": {
+   "label": "3:59 a. m.",
+   "min": 239
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:53 a. m.",
+   "min": 233
+  }
+ },
+ "5-2": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:53 a. m.",
+   "min": 233
+  }
+ },
+ "5-3": {
+  "saturday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  },
+  "sunday": {
+   "label": "4:07 a. m.",
+   "min": 247
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "5-4": {
+  "saturday": {
+   "label": "4:01 a. m.",
+   "min": 241
+  },
+  "sunday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  },
+  "weekday": {
+   "label": "3:57 a. m.",
+   "min": 237
+  }
+ },
+ "539": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "56A": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "577": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "579": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "580": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "593": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "599": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "59B": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "6": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "6-1": {
+  "saturday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  },
+  "sunday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  },
+  "weekday": {
+   "label": "3:42 a. m.",
+   "min": 222
+  }
+ },
+ "6-12": {
+  "saturday": {
+   "label": "3:44 a. m.",
+   "min": 224
+  },
+  "sunday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "weekday": {
+   "label": "3:41 a. m.",
+   "min": 221
+  }
+ },
+ "6-18": {
+  "saturday": {
+   "label": "3:10 a. m.",
+   "min": 190
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "3:10 a. m.",
+   "min": 190
+  }
+ },
+ "6-1C": {
+  "saturday": {
+   "label": "3:48 a. m.",
+   "min": 228
+  },
+  "sunday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  },
+  "weekday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  }
+ },
+ "6-2": {
+  "saturday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  },
+  "sunday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "weekday": {
+   "label": "3:44 a. m.",
+   "min": 224
+  }
+ },
+ "6-3": {
+  "saturday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  },
+  "sunday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  },
+  "weekday": {
+   "label": "3:24 a. m.",
+   "min": 204
+  }
+ },
+ "6-4": {
+  "saturday": {
+   "label": "3:20 a. m.",
+   "min": 200
+  },
+  "sunday": {
+   "label": "3:22 a. m.",
+   "min": 202
+  },
+  "weekday": {
+   "label": "3:20 a. m.",
+   "min": 200
+  }
+ },
+ "6-5": {
+  "saturday": {
+   "label": "3:41 a. m.",
+   "min": 221
+  },
+  "sunday": {
+   "label": "3:17 a. m.",
+   "min": 197
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "6-5C": {
+  "saturday": {
+   "label": "3:28 a. m.",
+   "min": 208
+  },
+  "weekday": {
+   "label": "3:33 a. m.",
+   "min": 213
+  }
+ },
+ "6-6": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "6-7": {
+  "saturday": {
+   "label": "3:31 a. m.",
+   "min": 211
+  },
+  "sunday": {
+   "label": "3:31 a. m.",
+   "min": 211
+  },
+  "weekday": {
+   "label": "3:22 a. m.",
+   "min": 202
+  }
+ },
+ "6-8": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "weekday": {
+   "label": "3:37 a. m.",
+   "min": 217
+  }
+ },
+ "6-9": {
+  "saturday": {
+   "label": "3:27 a. m.",
+   "min": 207
+  },
+  "sunday": {
+   "label": "3:27 a. m.",
+   "min": 207
+  },
+  "weekday": {
+   "label": "3:28 a. m.",
+   "min": 208
+  }
+ },
+ "60": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "607A": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "614": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "621": {
+  "saturday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "624": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "634": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "661": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "669": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "688": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "7": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "7-1": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:55 a. m.",
+   "min": 235
+  }
+ },
+ "7-2": {
+  "saturday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "7-3": {
+  "saturday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "731": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "740": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "786": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "796A": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "8": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "8-1": {
+  "saturday": {
+   "label": "3:54 a. m.",
+   "min": 234
+  },
+  "sunday": {
+   "label": "3:59 a. m.",
+   "min": 239
+  },
+  "weekday": {
+   "label": "3:59 a. m.",
+   "min": 239
+  }
+ },
+ "8-10": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "8-2": {
+  "saturday": {
+   "label": "3:46 a. m.",
+   "min": 226
+  },
+  "sunday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "weekday": {
+   "label": "3:53 a. m.",
+   "min": 233
+  }
+ },
+ "8-3": {
+  "saturday": {
+   "label": "3:53 a. m.",
+   "min": 233
+  },
+  "sunday": {
+   "label": "3:54 a. m.",
+   "min": 234
+  },
+  "weekday": {
+   "label": "3:56 a. m.",
+   "min": 236
+  }
+ },
+ "8-4": {
+  "saturday": {
+   "label": "3:55 a. m.",
+   "min": 235
+  },
+  "sunday": {
+   "label": "3:58 a. m.",
+   "min": 238
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "8-5": {
+  "saturday": {
+   "label": "3:53 a. m.",
+   "min": 233
+  },
+  "sunday": {
+   "label": "3:54 a. m.",
+   "min": 234
+  },
+  "weekday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  }
+ },
+ "8-6": {
+  "saturday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "sunday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  },
+  "weekday": {
+   "label": "3:46 a. m.",
+   "min": 226
+  }
+ },
+ "806": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "9-1": {
+  "saturday": {
+   "label": "3:41 a. m.",
+   "min": 221
+  },
+  "sunday": {
+   "label": "3:43 a. m.",
+   "min": 223
+  },
+  "weekday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  }
+ },
+ "9-10": {
+  "saturday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  },
+  "sunday": {
+   "label": "3:39 a. m.",
+   "min": 219
+  },
+  "weekday": {
+   "label": "3:34 a. m.",
+   "min": 214
+  }
+ },
+ "9-11": {
+  "saturday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  },
+  "sunday": {
+   "label": "3:39 a. m.",
+   "min": 219
+  },
+  "weekday": {
+   "label": "3:33 a. m.",
+   "min": 213
+  }
+ },
+ "9-2": {
+  "saturday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:33 a. m.",
+   "min": 213
+  }
+ },
+ "9-3": {
+  "saturday": {
+   "label": "3:44 a. m.",
+   "min": 224
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:37 a. m.",
+   "min": 217
+  }
+ },
+ "9-4": {
+  "saturday": {
+   "label": "3:43 a. m.",
+   "min": 223
+  },
+  "sunday": {
+   "label": "3:46 a. m.",
+   "min": 226
+  },
+  "weekday": {
+   "label": "3:42 a. m.",
+   "min": 222
+  }
+ },
+ "9-5": {
+  "saturday": {
+   "label": "3:35 a. m.",
+   "min": 215
+  },
+  "weekday": {
+   "label": "3:31 a. m.",
+   "min": 211
+  }
+ },
+ "9-7": {
+  "saturday": {
+   "label": "3:42 a. m.",
+   "min": 222
+  },
+  "sunday": {
+   "label": "3:44 a. m.",
+   "min": 224
+  },
+  "weekday": {
+   "label": "3:34 a. m.",
+   "min": 214
+  }
+ },
+ "9-8": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "sunday": {
+   "label": "3:41 a. m.",
+   "min": 221
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "9-9": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "sunday": {
+   "label": "3:41 a. m.",
+   "min": 221
+  },
+  "weekday": {
+   "label": "3:37 a. m.",
+   "min": 217
+  }
+ },
+ "91": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "927": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "94": {
+  "saturday": {
+   "label": "2:45 a. m.",
+   "min": 165
+  },
+  "sunday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "weekday": {
+   "label": "2:45 a. m.",
+   "min": 165
+  }
+ },
+ "97": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "99": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A018": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "A127": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A134": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A302": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A305": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A306": {
+  "weekday": {
+   "label": "4:16 a. m.",
+   "min": 256
+  }
+ },
+ "A332": {
+  "weekday": {
+   "label": "4:21 a. m.",
+   "min": 261
+  }
+ },
+ "A426": {
+  "weekday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  }
+ },
+ "A52": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "A60": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "A605": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A61": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "A704": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A706": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "A720": {
+  "weekday": {
+   "label": "3:48 a. m.",
+   "min": 228
+  }
+ },
+ "AA001": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "AA002": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "AA003": {
+  "weekday": {
+   "label": "5:47 a. m.",
+   "min": 347
+  }
+ },
+ "AB020": {
+  "weekday": {
+   "label": "5:39 a. m.",
+   "min": 339
+  }
+ },
+ "AF019": {
+  "weekday": {
+   "label": "4:00 p. m.",
+   "min": 960
+  }
+ },
+ "AG018": {
+  "weekday": {
+   "label": "5:18 a. m.",
+   "min": 318
+  }
+ },
+ "B10": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "sunday": {
+   "label": "6:30 a. m.",
+   "min": 390
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "B11": {
+  "saturday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B12": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B13": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B16": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "B161": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B165": {
+  "saturday": {
+   "label": "6:08 p. m.",
+   "min": 1088
+  },
+  "sunday": {
+   "label": "6:31 p. m.",
+   "min": 1111
+  },
+  "weekday": {
+   "label": "6:55 a. m.",
+   "min": 415
+  }
+ },
+ "B18": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B23": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B26": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "B27": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B28": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B303": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B314": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "B401": {
+  "weekday": {
+   "label": "11:00 a. m.",
+   "min": 660
+  }
+ },
+ "B419": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "B46": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B50": {
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "B55": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B70": {
+  "weekday": {
+   "label": "3:00 p. m.",
+   "min": 900
+  }
+ },
+ "B72": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "B74": {
+  "saturday": {
+   "label": "7:00 a. m.",
+   "min": 420
+  },
+  "weekday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  }
+ },
+ "B75": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B902": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "B906": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "B907": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:20 a. m.",
+   "min": 260
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "B908": {
+  "saturday": {
+   "label": "5:03 a. m.",
+   "min": 303
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B913": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B916": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B919": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "B920": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "B924": {
+  "saturday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "B926": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "B927": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BA900": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BA947": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BB929": {
+  "saturday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "BC917": {
+  "saturday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "sunday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "weekday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  }
+ },
+ "BC925": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BD237": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BD904": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BD909": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BD995": {
+  "weekday": {
+   "label": "5:25 a. m.",
+   "min": 325
+  }
+ },
+ "BF918": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "BG902": {
+  "weekday": {
+   "label": "4:36 a. m.",
+   "min": 276
+  }
+ },
+ "BK903": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "BK905": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C1": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C101": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C104": {
+  "saturday": {
+   "label": "3:49 a. m.",
+   "min": 229
+  },
+  "sunday": {
+   "label": "5:22 a. m.",
+   "min": 322
+  },
+  "weekday": {
+   "label": "3:49 a. m.",
+   "min": 229
+  }
+ },
+ "C127": {
+  "saturday": {
+   "label": "5:22 a. m.",
+   "min": 322
+  },
+  "sunday": {
+   "label": "6:30 a. m.",
+   "min": 390
+  },
+  "weekday": {
+   "label": "5:36 a. m.",
+   "min": 336
+  }
+ },
+ "C131": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:45 a. m.",
+   "min": 345
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C134": {
+  "saturday": {
+   "label": "5:15 a. m.",
+   "min": 315
+  },
+  "sunday": {
+   "label": "6:09 a. m.",
+   "min": 369
+  },
+  "weekday": {
+   "label": "5:26 a. m.",
+   "min": 326
+  }
+ },
+ "C137": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "C147": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "C149": {
+  "saturday": {
+   "label": "5:29 a. m.",
+   "min": 329
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:37 a. m.",
+   "min": 337
+  }
+ },
+ "C15": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C154": {
+  "saturday": {
+   "label": "5:04 a. m.",
+   "min": 304
+  },
+  "sunday": {
+   "label": "5:27 a. m.",
+   "min": 327
+  },
+  "weekday": {
+   "label": "5:16 a. m.",
+   "min": 316
+  }
+ },
+ "C155": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "C156": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "C157": {
+  "saturday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  }
+ },
+ "C161": {
+  "saturday": {
+   "label": "5:15 a. m.",
+   "min": 315
+  },
+  "sunday": {
+   "label": "6:20 a. m.",
+   "min": 380
+  },
+  "weekday": {
+   "label": "5:40 a. m.",
+   "min": 340
+  }
+ },
+ "C17": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C19": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "C201": {
+  "saturday": {
+   "label": "2:30 a. m.",
+   "min": 150
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "2:30 a. m.",
+   "min": 150
+  }
+ },
+ "C25": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C30": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "C315": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "C321": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "C323": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "C404": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "C50": {
+  "weekday": {
+   "label": "4:30 p. m.",
+   "min": 990
+  }
+ },
+ "C509": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "C701": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "C73": {
+  "weekday": {
+   "label": "4:00 p. m.",
+   "min": 960
+  }
+ },
+ "C913": {
+  "saturday": {
+   "label": "6:52 p. m.",
+   "min": 1132
+  },
+  "weekday": {
+   "label": "7:19 p. m.",
+   "min": 1159
+  }
+ },
+ "CA103": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CA117": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CA124": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CA129": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "CA151": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "CA153": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CA164": {
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CABLE": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "CB100": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "CB109": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CB118": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "CB130": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CB138": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CB144": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CB145": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CB162": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CB165": {
+  "saturday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "sunday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "weekday": {
+   "label": "4:15 a. m.",
+   "min": 255
+  }
+ },
+ "CB167": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CB913": {
+  "saturday": {
+   "label": "5:19 a. m.",
+   "min": 319
+  },
+  "weekday": {
+   "label": "5:17 a. m.",
+   "min": 317
+  }
+ },
+ "CC110": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CC146": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "9:00 a. m.",
+   "min": 540
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CC159": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CC160": {
+  "saturday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "CD122": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CH116": {
+  "saturday": {
+   "label": "3:29 a. m.",
+   "min": 209
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  }
+ },
+ "CK102": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CL155": {
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "CSM": {
+  "saturday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "D10": {
+  "saturday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "sunday": {
+   "label": "6:30 a. m.",
+   "min": 390
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "D20": {
+  "saturday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "D208": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "D21": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "D22": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "D24": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "D55": {
+  "weekday": {
+   "label": "3:00 p. m.",
+   "min": 900
+  }
+ },
+ "D81": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "D906": {
+  "saturday": {
+   "label": "4:50 a. m.",
+   "min": 290
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "DA203": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DA213": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DA214": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DA215": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DA218": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DB217": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DD204": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DD212": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "9:00 a. m.",
+   "min": 540
+  },
+  "weekday": {
+   "label": "3:55 a. m.",
+   "min": 235
+  }
+ },
+ "DH209": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DH216": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DK206": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DK211": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DK276": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "DL205": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "DL219": {
+  "saturday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "E16A": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "E25": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "E26B": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "E32": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "E42": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "E44": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "E48": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "E61": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "F154": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "F19": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "F23": {
+  "saturday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  }
+ },
+ "F26": {
+  "saturday": {
+   "label": "12:00 p. m.",
+   "min": 720
+  },
+  "weekday": {
+   "label": "3:00 p. m.",
+   "min": 900
+  }
+ },
+ "F28": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "F32": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "F333": {
+  "weekday": {
+   "label": "9:00 p. m.",
+   "min": 1260
+  }
+ },
+ "F401": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "F404": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "F408": {
+  "saturday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "F419": {
+  "saturday": {
+   "label": "5:10 a. m.",
+   "min": 310
+  },
+  "sunday": {
+   "label": "5:36 a. m.",
+   "min": 336
+  },
+  "weekday": {
+   "label": "4:25 a. m.",
+   "min": 265
+  }
+ },
+ "F423": {
+  "weekday": {
+   "label": "3:51 a. m.",
+   "min": 231
+  }
+ },
+ "F424": {
+  "weekday": {
+   "label": "4:00 p. m.",
+   "min": 960
+  }
+ },
+ "F426": {
+  "weekday": {
+   "label": "8:48 p. m.",
+   "min": 1248
+  }
+ },
+ "F439": {
+  "saturday": {
+   "label": "4:03 a. m.",
+   "min": 243
+  },
+  "sunday": {
+   "label": "5:15 a. m.",
+   "min": 315
+  },
+  "weekday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  }
+ },
+ "F453": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "F51": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "F512": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "F546": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "F60": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "F63": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "F718": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "F733": {
+  "saturday": {
+   "label": "4:25 a. m.",
+   "min": 265
+  },
+  "sunday": {
+   "label": "5:20 a. m.",
+   "min": 320
+  },
+  "weekday": {
+   "label": "4:33 a. m.",
+   "min": 273
+  }
+ },
+ "FA410": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "FA411": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "FA426": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "FA427": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "FB401": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "FF402": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "FF407": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "FF409": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "FF414": {
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "FF417": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  }
+ },
+ "FF425": {
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "FL422": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "FZ63": {
+  "weekday": {
+   "label": "4:15 a. m.",
+   "min": 255
+  }
+ },
+ "G11": {
+  "saturday": {
+   "label": "6:30 a. m.",
+   "min": 390
+  },
+  "weekday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  }
+ },
+ "G12": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "G137": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "G147": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "G156": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "G157": {
+  "saturday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  }
+ },
+ "G208": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "G22": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "G30": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "G311": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "G45": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "G47": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "G509": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "G512": {
+  "saturday": {
+   "label": "6:20 p. m.",
+   "min": 1100
+  },
+  "sunday": {
+   "label": "8:14 p. m.",
+   "min": 1214
+  },
+  "weekday": {
+   "label": "7:50 a. m.",
+   "min": 470
+  }
+ },
+ "G517": {
+  "saturday": {
+   "label": "4:12 a. m.",
+   "min": 252
+  },
+  "sunday": {
+   "label": "5:14 a. m.",
+   "min": 314
+  },
+  "weekday": {
+   "label": "4:16 a. m.",
+   "min": 256
+  }
+ },
+ "G52": {
+  "weekday": {
+   "label": "4:00 p. m.",
+   "min": 960
+  }
+ },
+ "G524": {
+  "saturday": {
+   "label": "3:20 a. m.",
+   "min": 200
+  },
+  "sunday": {
+   "label": "4:25 a. m.",
+   "min": 265
+  },
+  "weekday": {
+   "label": "3:26 a. m.",
+   "min": 206
+  }
+ },
+ "G528": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "G529": {
+  "saturday": {
+   "label": "4:22 a. m.",
+   "min": 262
+  },
+  "sunday": {
+   "label": "5:35 a. m.",
+   "min": 335
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "G53": {
+  "saturday": {
+   "label": "12:00 p. m.",
+   "min": 720
+  },
+  "weekday": {
+   "label": "3:30 p. m.",
+   "min": 930
+  }
+ },
+ "G530": {
+  "saturday": {
+   "label": "4:12 a. m.",
+   "min": 252
+  },
+  "sunday": {
+   "label": "5:12 a. m.",
+   "min": 312
+  },
+  "weekday": {
+   "label": "4:18 a. m.",
+   "min": 258
+  }
+ },
+ "G546": {
+  "saturday": {
+   "label": "6:00 p. m.",
+   "min": 1080
+  },
+  "sunday": {
+   "label": "7:10 p. m.",
+   "min": 1150
+  },
+  "weekday": {
+   "label": "8:44 p. m.",
+   "min": 1244
+  }
+ },
+ "G902": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA501": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA506": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA507": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA516": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA518": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA520": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA532": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA535": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA537": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA538": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA541": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA547": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA567": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GA587": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GF511": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  }
+ },
+ "GF512": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:44 a. m.",
+   "min": 344
+  },
+  "weekday": {
+   "label": "4:06 a. m.",
+   "min": 246
+  }
+ },
+ "GF546": {
+  "saturday": {
+   "label": "4:34 a. m.",
+   "min": 274
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "GG514": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "3:36 a. m.",
+   "min": 216
+  },
+  "weekday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  }
+ },
+ "GG524": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GG525": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GG536": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "GH521": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "GH543": {
+  "saturday": {
+   "label": "5:05 a. m.",
+   "min": 305
+  },
+  "sunday": {
+   "label": "6:35 a. m.",
+   "min": 395
+  },
+  "weekday": {
+   "label": "5:04 a. m.",
+   "min": 304
+  }
+ },
+ "GH545": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GK502": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GK505": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GK542": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GK576": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GL519": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "GL533": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "H13": {
+  "saturday": {
+   "label": "6:30 a. m.",
+   "min": 390
+  },
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "H131": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "H15": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "H17": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "H20": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "H21": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "H27": {
+  "weekday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  }
+ },
+ "H308": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "3:50 a. m.",
+   "min": 230
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H317": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "H318": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H322": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "H327": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H408": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "2:45 a. m.",
+   "min": 165
+  }
+ },
+ "H439": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H453": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H529": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H530": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H54": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "H543": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "H605": {
+  "saturday": {
+   "label": "5:21 a. m.",
+   "min": 321
+  },
+  "sunday": {
+   "label": "6:16 a. m.",
+   "min": 376
+  },
+  "weekday": {
+   "label": "5:47 a. m.",
+   "min": 347
+  }
+ },
+ "H613": {
+  "saturday": {
+   "label": "4:02 a. m.",
+   "min": 242
+  },
+  "sunday": {
+   "label": "4:58 a. m.",
+   "min": 298
+  },
+  "weekday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  }
+ },
+ "H625": {
+  "saturday": {
+   "label": "3:10 a. m.",
+   "min": 190
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  }
+ },
+ "H638": {
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "H640": {
+  "saturday": {
+   "label": "3:20 a. m.",
+   "min": 200
+  },
+  "sunday": {
+   "label": "5:20 a. m.",
+   "min": 320
+  },
+  "weekday": {
+   "label": "3:20 a. m.",
+   "min": 200
+  }
+ },
+ "H641": {
+  "weekday": {
+   "label": "1:00 p. m.",
+   "min": 780
+  }
+ },
+ "H700": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "sunday": {
+   "label": "6:24 a. m.",
+   "min": 384
+  },
+  "weekday": {
+   "label": "5:49 a. m.",
+   "min": 349
+  }
+ },
+ "H704": {
+  "saturday": {
+   "label": "5:10 a. m.",
+   "min": 310
+  },
+  "sunday": {
+   "label": "6:07 a. m.",
+   "min": 367
+  },
+  "weekday": {
+   "label": "5:21 a. m.",
+   "min": 321
+  }
+ },
+ "H706": {
+  "saturday": {
+   "label": "5:18 a. m.",
+   "min": 318
+  },
+  "sunday": {
+   "label": "6:19 a. m.",
+   "min": 379
+  },
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "H707": {
+  "saturday": {
+   "label": "4:04 a. m.",
+   "min": 244
+  },
+  "sunday": {
+   "label": "6:32 a. m.",
+   "min": 392
+  },
+  "weekday": {
+   "label": "4:07 a. m.",
+   "min": 247
+  }
+ },
+ "H718": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "H72": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "H720": {
+  "weekday": {
+   "label": "10:06 a. m.",
+   "min": 606
+  }
+ },
+ "H721": {
+  "saturday": {
+   "label": "4:40 a. m.",
+   "min": 280
+  },
+  "sunday": {
+   "label": "5:40 a. m.",
+   "min": 340
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "H724": {
+  "saturday": {
+   "label": "4:40 a. m.",
+   "min": 280
+  },
+  "sunday": {
+   "label": "5:39 a. m.",
+   "min": 339
+  },
+  "weekday": {
+   "label": "4:54 a. m.",
+   "min": 294
+  }
+ },
+ "H733": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "H738": {
+  "weekday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  }
+ },
+ "H75": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "H76": {
+  "weekday": {
+   "label": "4:00 p. m.",
+   "min": 960
+  }
+ },
+ "H83": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "H907": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HA600": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HA601": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HA610": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HA611": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HA617": {
+  "saturday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "sunday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  },
+  "weekday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  }
+ },
+ "HA618": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HA620": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HA642": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HA643": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HA680": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HA702": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HA708": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HA720": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HA725": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HB608": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HB609": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HB631": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HB647": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HC612": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HC705": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HD607": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HD630": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "HD717": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HF603": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HF615": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HG712": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HH604": {
+  "saturday": {
+   "label": "3:20 a. m.",
+   "min": 200
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:07 a. m.",
+   "min": 187
+  }
+ },
+ "HH622": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "HH632": {
+  "saturday": {
+   "label": "3:45 a. m.",
+   "min": 225
+  },
+  "sunday": {
+   "label": "4:40 a. m.",
+   "min": 280
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "HH633": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HH639": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HH645": {
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "HH710": {
+  "saturday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "sunday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  },
+  "weekday": {
+   "label": "3:40 a. m.",
+   "min": 220
+  }
+ },
+ "HH711": {
+  "saturday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  }
+ },
+ "HH719": {
+  "weekday": {
+   "label": "4:40 a. m.",
+   "min": 280
+  }
+ },
+ "HH726": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HH728": {
+  "saturday": {
+   "label": "3:46 a. m.",
+   "min": 226
+  },
+  "sunday": {
+   "label": "3:33 a. m.",
+   "min": 213
+  },
+  "weekday": {
+   "label": "3:24 a. m.",
+   "min": 204
+  }
+ },
+ "HH729": {
+  "weekday": {
+   "label": "4:46 a. m.",
+   "min": 286
+  }
+ },
+ "HH735": {
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HH737": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HH739": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "HK606": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HK627": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HK629": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HK635": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HK646": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HK715": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "HL602": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HL636": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "HL716": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "HL723": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "J23": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "J24": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "J70": {
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "J73": {
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "J74": {
+  "saturday": {
+   "label": "6:30 a. m.",
+   "min": 390
+  },
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "J76": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "K10": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "K16": {
+  "saturday": {
+   "label": "5:35 a. m.",
+   "min": 335
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "K23": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  }
+ },
+ "K300": {
+  "saturday": {
+   "label": "3:55 a. m.",
+   "min": 235
+  },
+  "weekday": {
+   "label": "3:56 a. m.",
+   "min": 236
+  }
+ },
+ "K301": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:05 a. m.",
+   "min": 245
+  }
+ },
+ "K302": {
+  "saturday": {
+   "label": "5:20 a. m.",
+   "min": 320
+  },
+  "sunday": {
+   "label": "6:08 a. m.",
+   "min": 368
+  },
+  "weekday": {
+   "label": "5:21 a. m.",
+   "min": 321
+  }
+ },
+ "K303": {
+  "saturday": {
+   "label": "5:23 a. m.",
+   "min": 323
+  },
+  "sunday": {
+   "label": "6:29 a. m.",
+   "min": 389
+  },
+  "weekday": {
+   "label": "5:42 a. m.",
+   "min": 342
+  }
+ },
+ "K305": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:55 a. m.",
+   "min": 355
+  },
+  "weekday": {
+   "label": "5:23 a. m.",
+   "min": 323
+  }
+ },
+ "K306": {
+  "weekday": {
+   "label": "10:24 a. m.",
+   "min": 624
+  }
+ },
+ "K308": {
+  "saturday": {
+   "label": "4:03 a. m.",
+   "min": 243
+  },
+  "sunday": {
+   "label": "4:47 a. m.",
+   "min": 287
+  },
+  "weekday": {
+   "label": "4:01 a. m.",
+   "min": 241
+  }
+ },
+ "K311": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "K312": {
+  "saturday": {
+   "label": "4:47 a. m.",
+   "min": 287
+  },
+  "sunday": {
+   "label": "5:18 a. m.",
+   "min": 318
+  },
+  "weekday": {
+   "label": "4:20 a. m.",
+   "min": 260
+  }
+ },
+ "K314": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "K315": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "K317": {
+  "saturday": {
+   "label": "4:27 a. m.",
+   "min": 267
+  },
+  "sunday": {
+   "label": "5:01 a. m.",
+   "min": 301
+  },
+  "weekday": {
+   "label": "4:29 a. m.",
+   "min": 269
+  }
+ },
+ "K318": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "K321": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  }
+ },
+ "K322": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:04 a. m.",
+   "min": 304
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "K323": {
+  "saturday": {
+   "label": "4:34 a. m.",
+   "min": 274
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "K325": {
+  "saturday": {
+   "label": "4:42 a. m.",
+   "min": 282
+  },
+  "sunday": {
+   "label": "5:45 a. m.",
+   "min": 345
+  },
+  "weekday": {
+   "label": "4:45 a. m.",
+   "min": 285
+  }
+ },
+ "K327": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "K328": {
+  "saturday": {
+   "label": "4:35 a. m.",
+   "min": 275
+  },
+  "sunday": {
+   "label": "5:03 a. m.",
+   "min": 303
+  },
+  "weekday": {
+   "label": "4:38 a. m.",
+   "min": 278
+  }
+ },
+ "K329": {
+  "saturday": {
+   "label": "4:42 a. m.",
+   "min": 282
+  },
+  "sunday": {
+   "label": "5:19 a. m.",
+   "min": 319
+  },
+  "weekday": {
+   "label": "4:50 a. m.",
+   "min": 290
+  }
+ },
+ "K331": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "K333": {
+  "weekday": {
+   "label": "4:33 a. m.",
+   "min": 273
+  }
+ },
+ "K337": {
+  "saturday": {
+   "label": "3:54 a. m.",
+   "min": 234
+  },
+  "sunday": {
+   "label": "3:55 a. m.",
+   "min": 235
+  },
+  "weekday": {
+   "label": "3:56 a. m.",
+   "min": 236
+  }
+ },
+ "K338": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "K43": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "K53": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "K54": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "K700": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "K707": {
+  "saturday": {
+   "label": "2:45 a. m.",
+   "min": 165
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "2:45 a. m.",
+   "min": 165
+  }
+ },
+ "K721": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "K724": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "K810": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "K86": {
+  "saturday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "sunday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  },
+  "weekday": {
+   "label": "4:10 a. m.",
+   "min": 250
+  }
+ },
+ "K916": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "KA306": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "KA319": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "KA324": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "KA332": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "KA334": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "KA336": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "KB309": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "KB326": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "KF333": {
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "KL304": {
+  "saturday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  },
+  "sunday": {
+   "label": "4:15 a. m.",
+   "min": 255
+  },
+  "weekday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  }
+ },
+ "KL307": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "L10": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "L149": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "L155": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "L18": {
+  "saturday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "L25": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "L312": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  }
+ },
+ "L325": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "L328": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "L329": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "L331": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "L41": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "L517": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "L613": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "L81": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "L810": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "L819": {
+  "saturday": {
+   "label": "4:46 a. m.",
+   "min": 286
+  },
+  "sunday": {
+   "label": "5:48 a. m.",
+   "min": 348
+  },
+  "weekday": {
+   "label": "3:47 a. m.",
+   "min": 227
+  }
+ },
+ "L820": {
+  "weekday": {
+   "label": "3:46 a. m.",
+   "min": 226
+  }
+ },
+ "L823": {
+  "saturday": {
+   "label": "10:22 p. m.",
+   "min": 1342
+  },
+  "sunday": {
+   "label": "10:16 p. m.",
+   "min": 1336
+  },
+  "weekday": {
+   "label": "11:06 p. m.",
+   "min": 1386
+  }
+ },
+ "L919": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "LA805": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LA809": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LA814": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "LA818": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LA821": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LA856": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LD800": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "LG807": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "LG816": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "LH803": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "LH811": {
+  "saturday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  },
+  "sunday": {
+   "label": "5:22 a. m.",
+   "min": 322
+  },
+  "weekday": {
+   "label": "3:25 a. m.",
+   "min": 205
+  }
+ },
+ "LH817": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LK812": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "6:00 a. m.",
+   "min": 360
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "LL312": {
+  "weekday": {
+   "label": "4:00 p. m.",
+   "min": 960
+  }
+ },
+ "LL808": {
+  "saturday": {
+   "label": "3:48 a. m.",
+   "min": 228
+  },
+  "sunday": {
+   "label": "4:48 a. m.",
+   "min": 288
+  },
+  "weekday": {
+   "label": "3:44 a. m.",
+   "min": 224
+  }
+ },
+ "LL815": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LL822": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "LL823": {
+  "saturday": {
+   "label": "3:38 a. m.",
+   "min": 218
+  },
+  "sunday": {
+   "label": "4:39 a. m.",
+   "min": 279
+  },
+  "weekday": {
+   "label": "3:39 a. m.",
+   "min": 219
+  }
+ },
+ "M47": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "M51": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "M82": {
+  "saturday": {
+   "label": "10:20 p. m.",
+   "min": 1340
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "10:25 p. m.",
+   "min": 1345
+  }
+ },
+ "M82-L82": {
+  "sunday": {
+   "label": "6:26 a. m.",
+   "min": 386
+  }
+ },
+ "M83": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "M86": {
+  "saturday": {
+   "label": "10:25 p. m.",
+   "min": 1345
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "10:25 p. m.",
+   "min": 1345
+  }
+ },
+ "M86-K86": {
+  "sunday": {
+   "label": "6:59 a. m.",
+   "min": 419
+  }
+ },
+ "MC84": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "MK86": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "8:19 p. m.",
+   "min": 1219
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "ML82": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "N16": {
+  "saturday": {
+   "label": "2:32 a. m.",
+   "min": 152
+  },
+  "sunday": {
+   "label": "3:57 a. m.",
+   "min": 237
+  },
+  "weekday": {
+   "label": "2:31 a. m.",
+   "min": 151
+  }
+ },
+ "P24": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  }
+ },
+ "P39": {
+  "saturday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  }
+ },
+ "P44": {
+  "saturday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  }
+ },
+ "P49": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "P500": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "P7": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "P85-M85": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "S41": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "S42": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "S43": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "S45": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "S46": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "S48": {
+  "saturday": {
+   "label": "10:00 a. m.",
+   "min": 600
+  },
+  "weekday": {
+   "label": "3:00 p. m.",
+   "min": 900
+  }
+ },
+ "SE10": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "SE14": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T04": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T06": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T08": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T12": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T13": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "T163": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T21": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T25": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "T26": {
+  "saturday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "3:15 a. m.",
+   "min": 195
+  }
+ },
+ "T27": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T30B": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ },
+ "T40": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T43A": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T48": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T52": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  }
+ },
+ "T53": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:30 a. m.",
+   "min": 330
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T55": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:29 a. m.",
+   "min": 269
+  }
+ },
+ "T62": {
+  "saturday": {
+   "label": "3:30 a. m.",
+   "min": 210
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "T795": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "TC10": {
+  "saturday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  }
+ },
+ "TC14": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "TC30": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "Z4B": {
+  "saturday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  },
+  "sunday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "weekday": {
+   "label": "4:00 a. m.",
+   "min": 240
+  }
+ },
+ "Z61": {
+  "saturday": {
+   "label": "12:00 p. m.",
+   "min": 720
+  },
+  "weekday": {
+   "label": "3:00 p. m.",
+   "min": 900
+  }
+ },
+ "Z63": {
+  "saturday": {
+   "label": "5:00 a. m.",
+   "min": 300
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "9:50 p. m.",
+   "min": 1310
+  }
+ },
+ "Z8": {
+  "saturday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  },
+  "sunday": {
+   "label": "4:30 a. m.",
+   "min": 270
+  },
+  "weekday": {
+   "label": "3:00 a. m.",
+   "min": 180
+  }
+ }
+}

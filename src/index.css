@@ -1,0 +1,1633 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+/* Tipografía autoalojada (ver index.html): sin CDN, sin túnel.
+   Quicksand es la fuente de D' UNA (logo, tablero, interfaz, día y
+   noche, incluido el eslogan del splash) — identidad azul aprobada
+   (muestra-d-una-azul-2). 100 % Quicksand en toda la app. */
+@font-face {
+  font-family: 'Quicksand';
+  src: url('/fonts/quicksand-variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   D' UNA — sistema de diseño aprobado AZUL (muestra-d-una-azul-2)
+   Azul Rey #0B4FFF + Azul Marino #0A1E4A + Amarillo #FFC400 · día fondo
+   blanco #FFFFFF · noche azul marino profundo #050F2A · Quicksand en
+   todo · tablero de solapas estilo aeropuerto · pin amarillo #FFC400.
+   Regla: amarillo y rey SOLO para resaltar (pin, YA, dos puntos del
+   cronómetro, píldora EN VIVO, apoyar). Nada más lleva amarillo ni rey.
+   ========================================================================== */
+
+@layer base {
+  :root, html.light {
+    --bg-app: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F1F5F9;
+    --bg-subtle-2: #E2E8F0;
+    --text-primary: #0A1E4A;
+    --text-secondary: #44557A;
+    --border-subtle: #E2E8F0;
+    --accent: #0B4FFF;
+    --accent-ink: #0A1E4A;
+    --brand: #0A1E4A;
+    --green: #0A1E4A;
+    --green-deep: #0A1E4A;
+    --lime: #FFC400;
+    --lime-strong: #0A1E4A;
+    --mustard: #0A1E4A;
+    --yellow: #FFC400;
+    --mustard-ink: #0A1E4A;
+    --amber: #0A1E4A;
+    --board: #0A1E4A;
+    --board-hi: #0A1E4A;
+    --board-bg: #FFFFFF;
+    --board-label: #44557A;
+    --flap-hi: #FFFFFF;
+    --flap-up: #FFFFFF;
+    --flap-lo: #FFFFFF;
+    --flap-bot: #FFFFFF;
+    --grad-start: #0B4FFF;
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 48px rgba(10, 30, 74, 0.10), 0 4px 12px rgba(10, 30, 74, 0.05);
+    --border-strong: #CBD5E1;
+  }
+
+  html.dark {
+    --bg-app: #050F2A;
+    --bg-card: #071733;
+    --bg-subtle: #0C1F4D;
+    --bg-subtle-2: #1E3A75;
+    --text-primary: #F4F6FF;
+    --text-secondary: #B9C6E8;
+    --border-subtle: #1E3570;
+    --accent: #FFC400;
+    --accent-ink: #FFFFFF;
+    --brand: #B9C6E8;
+    --green: #071733;
+    --green-deep: #071733;
+    --lime: #FFC400;
+    --lime-strong: #FFC400;
+    --mustard: #FFC400;
+    --yellow: #FFC400;
+    --mustard-ink: #FFC400;
+    --amber: #FFC400;
+    --board: #071733;
+    --board-hi: #071733;
+    --board-bg: #050F2A;
+    --board-label: #B9C6E8;
+    --flap-hi: #071733;
+    --flap-up: #071733;
+    --flap-lo: #071733;
+    --flap-bot: #071733;
+    --grad-start: #0B4FFF;
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
+    --border-strong: #1E3570;
+  }
+
+  body {
+    font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--bg-app) !important;
+    color: var(--text-primary) !important;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+}
+
+/* ==========================================================================
+   SISTEMA DE SUPERFICIES Y CONTRASTE AUTOMÁTICO (DÍA / NOCHE)
+   ========================================================================== */
+
+/* 1. Tarjetas y barras principales */
+html.dark .bg-white {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.light .bg-white {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* 2. Fondos secundarios e inputs */
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark input,
+html.dark select {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.light input,
+html.light select {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* En modo diurno, suavizar bloques oscuros fijos (protegiendo el logo).
+   EXCEPCIÓN: los elementos con bg-white (blancos de día, oscuros de
+   noche, como el splash) NO se suavizan. */
+html.light [class*="bg-[#0B131E]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#111C2E]"]:not(:has(img)):not(.bg-white),
+html.light .bg-slate-900:not(:has(img)):not(.bg-white) {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.light [class*="bg-[#0B131E]"]:not(:has(img)) *,
+html.light [class*="bg-[#111C2E]"]:not(:has(img)) *,
+html.light .bg-slate-900:not(:has(img)) * {
+  color: var(--text-primary) !important;
+}
+
+/* Pantalla de salida (FocusDepartureMode): tablero SIEMPRE oscuro, de día
+   y de noche, como un tablero de aeropuerto. NO usar bg-[#050F2A] en esa
+   pantalla: la regla de suavizado diurno de arriba lo convertiría en
+   claro y el texto blanco quedaría invisible (la regla no recolorea los
+   descendientes de bg-[#050F2A]). .focus-dark-bg es el mismo #050F2A sin
+   pasar por esa regla. El logo se achica en móvil para que quepan los 3
+   botones del header (campana, sonido, cerrar) a 390 px. */
+.focus-dark-bg { background-color: #050F2A; }
+.focus-mode .duna-wordmark { height: 52px; }
+@media (min-width: 640px) {
+  .focus-mode .duna-wordmark { height: 76px; }
+}
+
+/* 3. Jerarquía tipográfica garantizada (evita textos invisibles) */
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-gray-900,
+html.dark .text-gray-800 {
+  color: var(--text-primary) !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-gray-600,
+html.dark .text-gray-500 {
+  color: var(--text-secondary) !important;
+}
+
+html.light .text-slate-900,
+html.light .text-slate-800,
+html.light .text-slate-700 {
+  color: var(--text-primary) !important;
+}
+
+html.light .text-slate-600,
+html.light .text-slate-500 {
+  color: var(--text-secondary) !important;
+}
+
+/* 4. Bordes limpios */
+html.dark [class*="border-slate"],
+html.dark [class*="border-gray"] {
+  border-color: var(--border-subtle) !important;
+}
+
+html.light [class*="border-slate"],
+html.light [class*="border-gray"] {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Grises fríos heredados en fondos secundarios (diurno). */
+html.light .bg-slate-200,
+html.light .bg-slate-300,
+html.light .bg-gray-200,
+html.light .bg-gray-300 {
+  background-color: var(--bg-subtle) !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 30, 74, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 30, 74, 0.55);
+}
+
+/* Clases propias de la app (nombres históricos, hoy D' UNA). */
+.duna-shell {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+.duna-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 1.25rem;
+  box-shadow: var(--card-shadow);
+  color: var(--text-primary);
+}
+.duna-muted {
+  color: var(--text-secondary);
+}
+
+/* Foco visible accesible y moderno (teclado), sin peso extra. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #0B4FFF;
+  outline-offset: 2px;
+}
+
+/* Slogan: Quicksand 600, un poco más grande que el cuerpo. */
+.duna-slogan {
+  font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   WORDMARK D' UNA — SVG de solapas (muestra azul-2).
+   Sin fondo; día y noche del mismo tamaño: 76 px de alto en el
+   encabezado (un poco más grande que antes). El componente renderiza
+   las dos variantes y el CSS muestra la clara de día y la oscura
+   de noche. Día: solapas blancas + letras marino. Noche: solapas
+   marino + letras blancas. Pin amarillo pegado a la D.
+   ========================================================================== */
+.duna-wordmark {
+  display: inline-flex;
+  align-items: center;
+  height: 76px;
+  line-height: 1;
+}
+.duna-wordmark > span {
+  display: inline-flex;
+  height: 100%;
+}
+.duna-wordmark svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+html.dark .duna-wordmark .duna-logo-light {
+  display: none;
+}
+html.light .duna-wordmark .duna-logo-dark {
+  display: none;
+}
+
+/* Sin línea de degradado bajo el logo (muestra azul-2): la clase queda
+   sin uso; se conserva vacía para no romper referencias antiguas. */
+.duna-rule {
+  display: none;
+}
+
+/* Encabezado de la muestra azul-2: una fila, logo a la izquierda,
+   iconos a la derecha. */
+.app-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 20px 14px;
+}
+.app-head .hlogo {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+.app-head .hlogo svg {
+  height: 76px;
+  width: auto;
+}
+.head-icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+/* Iconos del encabezado: 34×34, radio 12, svg 17 px, fondo
+   TRANSPARENTE en día y noche (muestra azul-2). Marino de día,
+   blancos de noche. */
+.duna-icon-btn {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: none;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  padding: 0;
+}
+html.dark .duna-icon-btn {
+  box-shadow: none;
+}
+.duna-icon-btn:hover {
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+html.dark .duna-icon-btn:hover {
+  color: var(--lime);
+}
+.duna-icon-btn:active {
+  transform: scale(0.93);
+}
+.duna-icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+/* Lista de salida (Jose, 2026-11-29: "el icono de lista de
+   tareas no se reflejó"): el botón lleva fondo amarillo suave y
+   el icono en amarillo, para que se vea entre los otros dos
+   iconos transparentes. De día el icono es dorado oscuro para
+   que se lea sobre blanco. */
+.duna-icon-btn.btn-checklist {
+  background: rgba(255, 196, 0, 0.16);
+  border-color: rgba(255, 196, 0, 0.4);
+  color: #8A6500;
+}
+html.dark .duna-icon-btn.btn-checklist {
+  color: #FFC400;
+}
+.duna-icon-btn.btn-checklist svg {
+  width: 19px;
+  height: 19px;
+}
+/* Pantallas angostas (360 px, Jose 2026-12-01: "el icono de lista
+   no aparece"): el logo de 76 px (234 px de ancho) + 3 iconos de
+   34 px + relleno de 20 px sumaban 388 px, así que en un teléfono
+   de 360 px el tercer icono quedaba fuera de pantalla. En pantallas
+   de 400 px o menos el logo baja a 58 px y el relleno a 12 px. */
+@media (max-width: 400px) {
+  .app-head {
+    padding: 18px 12px 10px;
+  }
+  .app-head .hlogo,
+  .app-head .hlogo svg {
+    height: 58px;
+  }
+  .head-icons {
+    gap: 4px;
+  }
+}
+/* Contador de pendientes: solo el número, en amarillo. */
+.head-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #1A1400;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg-app), 0 3px 6px rgba(5, 15, 42, 0.25);
+}
+
+/* ==========================================================================
+   SPLASH — tablero de palabras + D' UNA fijo + pin + eslogan.
+   Fondo TODO azul marino, en día y en noche. ~6 s.
+   ========================================================================== */
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 34px 26px;
+  text-align: center;
+  background: #071733;
+  /* Fundido de salida limpio (pulido 2026-11-22): curva estándar
+     suave, solo opacidad (GPU); la visibilidad acompaña al final. */
+  transition: opacity 0.6s cubic-bezier(.4, 0, .2, 1), visibility 0.6s ease;
+}
+html.dark .boot-splash,
+.boot-splash-dark {
+  background: #071733;
+}
+.boot-splash.gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.boot-board {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  animation: bootin 0.7s ease both;
+  /* Entrada por transform+opacidad: ya es GPU; el aviso ayuda al
+     compositor a preparar la capa desde el primer fotograma. */
+  will-change: transform, opacity;
+}
+.boot-board .flap {
+  flex: none;
+  width: 64px;
+  height: 88px;
+}
+/* Hueco D–U ancho (corrección de nombre 2026-11-22): la D queda
+   fija y la U arranca 52 px después del hueco base, para que se lea
+   D' ␣UNA — pin pegado a la D (left 69 px) + espacio claro antes
+   de la U. Ancho total del tablero: 4×64 + 3×8 + 52 = 332 px. */
+.boot-board #bf-1 {
+  margin-left: 52px;
+}
+.boot-board .flap .fg {
+  font-size: 48px;
+}
+/* Solapas del inicio: SIEMPRE blancas con letras marino, en día y
+   en noche (el fondo del inicio es todo marino, como la muestra
+   azul-2). Sin remaches: solo la bisagra cruza el carácter. */
+.boot-splash .flap {
+  background: #FFFFFF;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+}
+.boot-splash .fh-top,
+.boot-splash .leaf-top {
+  background: #FFFFFF;
+}
+.boot-splash .fh-bot,
+.boot-splash .leaf-bot {
+  background: #FFFFFF;
+}
+.boot-splash .fg {
+  color: #071733;
+}
+.boot-splash .hinge {
+  background: rgba(0, 0, 0, 0.35);
+}
+.boot-pin {
+  position: absolute;
+  left: 69px;
+  top: -6px;
+  width: 22px;
+  height: 32px;
+  z-index: 8;
+  opacity: 0;
+  transform: translateY(6px) scale(0.6);
+  transform-origin: 50% 100%;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1.4);
+  pointer-events: none;
+}
+/* El pin NO es más grande (22×32 como siempre): se distingue por
+   esta sombra suave, que lo separa del fondo marino — se lee como
+   el apóstrofo. */
+.boot-pin svg {
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(5, 15, 42, 0.55));
+}
+/* Línea amarilla muy sutil bajo el tablero: UN solo llenado lineal
+   y suave (animación bootfill en el <i>) que se completa con UNA. */
+.boot-progress {
+  width: 332px;
+  height: 2px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.boot-progress i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 2px;
+  background: #FFC400;
+  /* UN solo llenado lineal y suave (Jose 2026-11-23): de scaleX(0)
+     a scaleX(1) durante TODO el inicio, sin pasos por palabra ni
+     paradas — la línea crece CON CALMA, poco a poco, y llega al
+     100% justo cuando queda D' UNA (con el pin y el eslogan).
+     150 ms de espera + 4.800 ms lineales = 4.950 ms = PIN_MS.
+     Solo transform (GPU); sin transition por pasos. */
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: bootfill 4800ms linear 150ms both;
+}
+@keyframes bootfill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-progress i {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+.boot-pin.show {
+  opacity: 1;
+  transform: none;
+  animation: pinfloat 2.2s ease-in-out 0.5s infinite;
+}
+@keyframes pinfloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.boot-splash .boot-slogan {
+  /* Eslogan en Quicksand 700, 20 px — 100 % Quicksand en toda la
+     app (muestra azul-2). Sobre fondo marino: blanco. */
+  font-family: 'Quicksand', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.boot-splash .boot-slogan.show {
+  opacity: 1;
+  transform: none;
+}
+html.dark .boot-splash .boot-slogan,
+.boot-splash-dark .boot-slogan {
+  color: #FFFFFF;
+}
+.boot-splash .splash-dots {
+  transition: opacity 0.4s ease;
+}
+.boot-splash .splash-dots.fade {
+  opacity: 0;
+}
+.splash-dots {
+  display: flex;
+  gap: 7px;
+}
+.splash-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.splash-dots i:first-child {
+  background: var(--lime);
+}
+.boot-splash .splash-dots i {
+  animation: bootdot 1.15s ease-in-out infinite;
+}
+.boot-splash .splash-dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.boot-splash .splash-dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes bootin {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bootdot {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ==========================================================================
+   TABLERO SPLIT-FLAP (muestra azul-2).
+   Panel noche: marino profundo #050F2A con borde #1E3570, radio
+   24-26 px. Panel día: TODO BLANCO con borde marino. Solapas
+   físicas con bisagra (SIN remaches: tapaban las letras) y sombra
+   que barre al girar. Dígitos blancos en solapas marino de noche,
+   marino sobre blanco de día; dos puntos amarillos; YA en amarillo.
+   ========================================================================== */
+.flapboard,
+.board {
+  background: #050F2A;
+  border: 1px solid #1E3570;
+  border-radius: 26px;
+  padding: 22px 16px 18px;
+  color: #F4F6FF;
+  box-shadow: 0 16px 34px rgba(5, 15, 42, 0.28);
+  position: relative;
+  overflow: hidden;
+}
+/* Encabezado del tablero DENTRO de la tarjeta — como la muestra azul-2:
+   chip de ruta + destino + sublínea a la izquierda, píldora EN VIVO
+   a la derecha. La píldora solo se renderiza con datos en vivo
+   (nunca miente); sin ella la fila queda solo con la ruta. */
+.board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  gap: 10px;
+  text-align: left;
+}
+.board-route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.route-chip {
+  background: #F1F5F9;
+  color: #071733;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+/* De noche el chip de ruta es azul #071733 exacto con letras
+   blancas, como el chip de favoritas (sin lavado azul pálido). */
+html.dark .route-chip {
+  background: #071733;
+  color: #FFFFFF;
+}
+.board.urgent .route-chip,
+.board.ya .route-chip {
+  background: var(--lime);
+  color: #1A1400;
+}
+.board-dest {
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.2;
+}
+.board-sub {
+  font-size: 12.5px;
+  color: #8FA3D9;
+  font-weight: 600;
+  margin-top: 1px;
+  line-height: 1.35;
+}
+html.light .board-sub {
+  color: #44557A;
+}
+/* Píldora EN VIVO (muestra azul-2): fondo azul rey, texto blanco,
+   punto amarillo. Se mantiene solo con datos en vivo (nunca miente). */
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #FFFFFF;
+  background: #0B4FFF;
+  border: 1px solid transparent;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+}
+html.light .live-pill {
+  color: #FFFFFF;
+  background: #0B4FFF;
+  border-color: transparent;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: pulse 1.6s infinite;
+}
+html.light .live-dot {
+  background: #FFC400;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+/* Con encabezado, las solapas bajan 16 px como en la muestra. */
+.board.has-top .flap-row {
+  margin-top: 16px;
+}
+.flap-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 0;
+  position: relative;
+  container-type: inline-size;
+}
+.flap-word {
+  width: 60px;
+  flex: none;
+  height: 92px;
+  border-radius: 12px;
+  position: relative;
+  /* Giro natural (Jose, 2026-12-02): la perspectiva era de 320 px y la
+     letra se aplastaba mucho al girar, se veía forzada. A 1000 px el
+     giro es suave y la letra casi no se deforma, como una solapa real. */
+  perspective: 1000px;
+  background: #071733;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.flaps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  justify-content: flex-end;
+}
+.flap {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 64px;
+  height: 92px;
+  border-radius: 11px;
+  position: relative;
+  /* Giro natural (Jose, 2026-12-02): la perspectiva era de 420 px y el
+     dígito se aplastaba mucho al girar, se veía forzado. A 1000 px el
+     giro es suave y la letra casi no se deforma, como una solapa real. */
+  perspective: 1000px;
+  background: #071733;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+}
+.fh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+}
+.fh-top {
+  top: 0;
+  border-radius: 11px 11px 0 0;
+  background-color: #071733;
+}
+.fh-bot {
+  bottom: 0;
+  border-radius: 0 0 11px 11px;
+  background-color: #071733;
+}
+.flap-word .fh-top {
+  border-radius: 12px 12px 0 0;
+}
+.flap-word .fh-bot {
+  border-radius: 0 0 12px 12px;
+}
+.fg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(38px, 20cqw, 64px);
+  font-weight: 700;
+  color: #F4F6FF;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.fh-top .fg,
+.leaf-top .fg {
+  top: 0;
+}
+.fh-bot .fg,
+.leaf-bot .fg {
+  top: -100%;
+}
+.leaf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  visibility: hidden;
+  z-index: 4;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Solo transform: el giro ya no anima filter (la sombra del giro
+     la da .flipshade por opacidad), así el compositor no repinta. */
+  will-change: transform;
+}
+.flipshade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(0, 0, 0, 0.28);
+}
+html.light .flipshade {
+  background: rgba(10, 30, 74, 0.25);
+}
+.leaf-top {
+  top: 0;
+  border-radius: 11px 11px 0 0;
+  transform-origin: 50% 100%;
+  background-color: #071733;
+}
+.leaf-bot {
+  bottom: 0;
+  border-radius: 0 0 11px 11px;
+  transform-origin: 50% 0%;
+  background-color: #071733;
+}
+.hinge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  z-index: 6;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+}
+/* Sin remaches en ninguna solapa (corrección definitiva de Jose:
+   los puntos tapaban las letras, sobre todo en favoritos). Solo la
+   bisagra cruza el carácter por la mitad. */
+.flap-word .fh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flap-word .leaf-bot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 12px 12px;
+}
+.flap-word .wg {
+  font-weight: 700;
+  line-height: 1;
+}
+.flap-word .w1 {
+  font-size: 20px;
+  letter-spacing: 0.07em;
+  color: #fff;
+}
+.flap-word .w2 {
+  font-size: 17px;
+  color: #F4F6FF;
+}
+.flap-colon {
+  font-size: clamp(32px, 13cqw, 52px);
+  font-weight: 700;
+  color: #FFC400;
+  align-self: center;
+  padding-bottom: 4px;
+}
+.flapboard.urgent .flap .fg,
+.board.urgent .flap .fg {
+  color: #F4F6FF;
+}
+.flapboard.urgent .flap-word .w2,
+.board.urgent .flap-word .w2 {
+  color: #F4F6FF;
+}
+.flapboard.urgent,
+.board.urgent {
+  box-shadow: 0 16px 34px rgba(5, 15, 42, 0.28), inset 0 0 0 1.5px #FFC400;
+}
+.flapboard.ya .flap-word,
+.board.ya .flap-word {
+  box-shadow: 0 0 0 4px #FFC400, 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.flapboard.ya .flap-word .fh-top,
+.flapboard.ya .flap-word .leaf-top,
+.board.ya .flap-word .fh-top,
+.board.ya .flap-word .leaf-top {
+  background: #FFC400;
+}
+.flapboard.ya .flap-word .fh-bot,
+.flapboard.ya .flap-word .leaf-bot,
+.board.ya .flap-word .fh-bot,
+.board.ya .flap-word .leaf-bot {
+  background: #FFC400;
+}
+.flapboard.ya .flap-word .w1,
+.board.ya .flap-word .w1 {
+  color: #1A1400;
+}
+.flapboard.ya .flap-word .w2,
+.board.ya .flap-word .w2 {
+  color: #1A1400;
+}
+/* YA: la bisagra sobre el amarillo NO es un velo negro — la línea
+   negra + el texto oscuro sobre el amarillo lo volvían mostaza a
+   simple vista. La bisagra sigue leyéndose por su línea fina, ahora
+   como pliegue en amarillo oscuro (#C79A00), y el amarillo queda
+   limpio en día y en noche (medido: rgb(255,196,0) en las dos
+   mitades, en los dos modos). */
+.flapboard.ya .flap-word .hinge,
+.board.ya .flap-word .hinge {
+  background: #C79A00;
+}
+
+/* YA: celda amarilla plana #FFC400, sin flash de brillo (regla mate). */
+
+/* --- Solapas de día: blancas, números en marino; panel TODO BLANCO --- */
+html.light .flap,
+html.light .flap-word {
+  background: #FFFFFF;
+}
+html.light .fh-top,
+html.light .leaf-top {
+  background: #FFFFFF;
+}
+html.light .fh-bot,
+html.light .leaf-bot {
+  background: #FFFFFF;
+}
+html.light .fg {
+  color: #071733;
+}
+html.light .hinge {
+  background: rgba(0, 0, 0, 0.35);
+}
+html.light .flap-word .w1 {
+  color: #071733;
+}
+html.light .flap-word .w2 {
+  color: #071733;
+}
+
+html.light .flap-colon {
+  color: #FFC400;
+}
+html.light .flapboard.urgent .flap .fg,
+html.light .board.urgent .flap .fg {
+  color: #071733;
+}
+html.light .flapboard.urgent .flap-word .w2,
+html.light .board.urgent .flap-word .w2 {
+  color: #071733;
+}
+html.light .flapboard.ya .flap-word .fh-top,
+html.light .flapboard.ya .flap-word .leaf-top,
+html.light .board.ya .flap-word .fh-top,
+html.light .board.ya .flap-word .leaf-top {
+  background: #FFC400;
+}
+html.light .flapboard.ya .flap-word .fh-bot,
+html.light .flapboard.ya .flap-word .leaf-bot,
+html.light .board.ya .flap-word .fh-bot,
+html.light .board.ya .flap-word .leaf-bot {
+  background: #FFC400;
+}
+html.light .flapboard.ya .flap-word .w1,
+html.light .board.ya .flap-word .w1 {
+  color: #1A1400;
+}
+html.light .flapboard.ya .flap-word .w2,
+html.light .board.ya .flap-word .w2 {
+  color: #1A1400;
+}
+
+html.light .flapboard,
+html.light .board {
+  background: #FFFFFF;
+  color: #0A1E4A;
+  border-color: #E2E8F0;
+  box-shadow: 0 12px 28px rgba(10, 30, 74, 0.13);
+}
+/* Solapas de día SIN BORDES (2026-11-23): el anillo interior
+   `inset 0 0 0 1px #E2E8F0` dibujaba un contorno gris alrededor de
+   cada celda — fuera. Queda solo la sombra suave de caída (levanta
+   la solapa, no dibuja contorno) y la bisagra. La noche conserva
+   su sombra propia (regla base, sin tocar). */
+html.light .flap,
+html.light .flap-word {
+  box-shadow: 0 3px 9px rgba(10, 30, 74, 0.14);
+}
+html.light .flapboard.urgent,
+html.light .board.urgent {
+  box-shadow: 0 12px 28px rgba(10, 30, 74, 0.13), inset 0 0 0 1.5px #FFC400;
+}
+html.light .flapboard.ya .flap-word,
+html.light .board.ya .flap-word {
+  box-shadow: 0 0 0 4px #FFC400, 0 4px 12px rgba(10, 30, 74, 0.18);
+}
+
+/* Palabra del tablero fuera de solapa (compatibilidad). */
+.flapboard-word {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Una sola línea bajo el tablero: parada, hora y honestidad — 13 px,
+   centrada, en marino. */
+.departure-arrival {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--brand);
+  text-align: center;
+}
+.departure-arrival .arr-time {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--brand);
+}
+html.dark .departure-arrival .arr-time {
+  color: #FFFFFF;
+}
+/* Variante compacta (comparar rutas): misma retícula, más pequeña. */
+.flapboard-sm {
+  padding: 12px 12px 10px;
+  gap: 6px;
+  border-radius: 16px;
+}
+.flapboard-sm .flap-word {
+  width: 44px;
+  height: 58px;
+}
+.flapboard-sm .flap-word .w1 {
+  font-size: 13px;
+}
+.flapboard-sm .flap-word .w2 {
+  font-size: 11px;
+}
+.flapboard-sm .flap {
+  height: 58px;
+  max-width: 44px;
+}
+.flapboard-sm .fg {
+  font-size: 28px;
+}
+.flapboard-sm .flap-colon {
+  font-size: 24px;
+}
+
+/* Títulos de sección: mayúsculas, rayita de acento azul rey de día
+   y amarilla de noche (kicker de la muestra azul-2). */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+}
+.section-label::before {
+  content: "";
+  width: 22px;
+  height: 3px;
+  border-radius: 99px;
+  background: #0B4FFF;
+  flex: none;
+}
+html.dark .section-label::before {
+  background: #FFC400;
+}
+/* Encabezado de Favoritas: guion en amarillo en día y noche, como
+   pide la muestra azul-2. */
+.section-label.fav-head::before {
+  background: #FFC400;
+}
+.section-label.tab-title {
+  margin-bottom: 14px;
+}
+.section-label.next {
+  color: #0A1E4A;
+  margin-top: 32px;
+  margin-bottom: 17px;
+}
+html.dark .section-label.next {
+  color: #FFC400;
+}
+.section-label.next::before {
+  background: #0A1E4A;
+}
+html.dark .section-label.next::before {
+  background: #FFC400;
+}
+
+/* Filas de "Más opciones": icono plano + nombre + chevron. */
+.more-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+}
+.more-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 13px 16px 13px 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.more-row + .more-row {
+  border-top: 1px solid var(--border-subtle);
+}
+.more-row:hover {
+  background: var(--bg-subtle);
+}
+.more-row:active {
+  transform: scale(0.99);
+}
+.more-row .more-ico {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+  background: transparent;
+  flex: none;
+}
+html.dark .more-row .more-ico {
+  color: #FFC400;
+}
+.more-row .more-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.more-row .more-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+/* Tarjetas de favoritas: tile estilo solapa marino, código en Quicksand. */
+.fav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fav-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 13px;
+  align-items: center;
+  padding: 16px;
+  min-height: 72px;
+  border-radius: 18px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 3px 10px rgba(5, 15, 42, 0.05);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+html.dark .fav-row {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.fav-row:active {
+  transform: scale(0.985);
+}
+.fav-row.selected {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  box-shadow: inset 3px 0 0 var(--accent), var(--card-shadow);
+}
+/* Chip plano de ruta en favoritas — como la muestra azul-2: fondo
+   superficie2 y texto marino de día / amarillo de noche, SIN solapa ni
+   bisagra (la solapa es solo del tablero y del logo). Ancho mínimo
+   52 px, padding 7 px, 14.5 px — como el rchip de la muestra. */
+.fav-tile {
+  min-width: 52px;
+  padding: 7px 0;
+  border-radius: 9px;
+  background: var(--bg-subtle-2);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: 0.05em;
+  color: var(--accent-ink);
+  flex: none;
+}
+/* De noche el chip de ruta es azul #071733 exacto (sin otro
+   azul); la píldora de la pestaña activa del dock sigue en
+   superficie2 para no desaparecer sobre el dock marino. */
+html.dark .fav-tile {
+  background: #071733;
+}
+.fav-tile .g {
+  position: relative;
+  z-index: 1;
+}
+.fav-dot {
+  background: #0A1E4A;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  flex: none;
+}
+html.dark .fav-dot {
+  background: #FFFFFF;
+}
+.fav-dest {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.fav-time {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex: none;
+  line-height: 1;
+}
+.fav-time .num {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.fav-time .min {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+/* YA de las favoritas: amarillo VIVO #FFC400 como el pin, en píldora
+   con texto oscuro (el amarillo puro como texto sobre blanco no se
+   lee; la píldora lo deja igual de vivo que el pin). Misma salida que
+   el tablero = mismo cálculo; ver FavoritesList. */
+.fav-time .ya-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1A1400;
+  background: #FFC400;
+  padding: 4px 10px;
+  border-radius: 999px;
+  line-height: 1;
+  display: inline-block;
+}
+html.dark .fav-time .ya-text {
+  color: #1A1400;
+  background: #FFC400;
+}
+.fav-time.urg .num {
+  color: var(--lime-strong);
+}
+html.dark .fav-time.urg .num {
+  color: #F4F6FF;
+}
+
+/* ==========================================================================
+   TRANSBORDO — RUTA DE EJEMPLO.
+   Tarjeta .trip con total y pasos H → T → B, línea de degradado
+   marino → amarillo entre pasos.
+   ========================================================================== */
+.trip {
+  border: 1.5px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--bg-card);
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+}
+.trip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+.trip-total {
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.trip-cost {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.trip-step {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 20px;
+}
+.trip-step:last-child {
+  padding-bottom: 0;
+}
+.trip-step::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 25px;
+  bottom: 1px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--green), var(--lime));
+}
+.trip-step:last-child::before {
+  display: none;
+}
+.trip-step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  z-index: 1;
+  /* Anillo blanco: de noche el círculo marino H/B se perdía sobre la
+     tarjeta marino; el anillo lo recorta sin cambiar la letra. De día
+     es invisible sobre la tarjeta blanca. */
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+.trip-step p {
+  margin: 0;
+}
+.trip-step-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.trip-step-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 1px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   MI TARJETA — TARJETA VISUAL (muestra azul-2).
+   Azul marino #0A1E4A exacto con velos (sin #12295E), marca D' UNA en
+   Quicksand, chip amarillo, número enmascarado, saldo y barra amarilla.
+   ========================================================================== */
+.card-visual {
+  border-radius: 22px;
+  padding: 20px;
+  color: #FFFFFF;
+  text-align: left;
+  background-color: #0A1E4A;
+  box-shadow: 0 16px 30px rgba(5, 15, 42, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+.card-visual::after {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  right: -110px;
+  top: -130px;
+}
+.card-visual p {
+  margin: 0;
+}
+.card-visual-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.card-visual-brand {
+  font-family: "Quicksand", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 17px;
+}
+.card-visual-chip {
+  width: 34px;
+  height: 24px;
+  border-radius: 5px;
+  background: #FFC400;
+}
+.card-visual-num {
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  margin: 20px 0 14px !important;
+  position: relative;
+  z-index: 1;
+}
+.card-visual-bal-label {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  font-weight: 600;
+}
+.card-visual-bal {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.card-visual-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.25);
+  margin-top: 12px;
+  overflow: hidden;
+}
+.card-visual-bar i {
+  display: block;
+  height: 100%;
+  background: #FFC400;
+  border-radius: 99px;
+}
+.card-visual-rows {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+.card-visual-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: var(--card-shadow);
+}
+.card-visual-row b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-pin.show,
+  .boot-splash .splash-dots i {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   ACCESIBILIDAD — Ajustes → Accesibilidad (src/utils/a11ySettings.ts).
+   Las clases se ponen en <html> desde App.tsx y persisten en
+   localStorage (claves duna_a11y_*). Sin estas reglas los
+   interruptores no harían nada: aquí está el efecto real.
+   ========================================================================== */
+
+/* 1. Tamaño de texto (Jose, 2026-12-01: el "más grande" único aún
+   se veía pequeño): tres tamaños de verdad — Mediana (100%, sin
+   clase), Grande (fuente base de 16 px a 19 px, ~119 %) y Más
+   grande (de 16 px a 21 px, ~131 %). Todo el texto en rem (Tailwind
+   text-xs/sm/base, eslogan, subtítulos) crece con la base. Los
+   dígitos del tablero son px, así que se suben aparte para que la
+   cuenta atrás también crezca. */
+html.a11y-text-grande {
+  font-size: 118.75%;
+}
+html.a11y-text-grande .flapboard .fg {
+  font-size: clamp(38px, 19cqw, 60px);
+}
+html.a11y-text-grande .flap-word .w1 {
+  font-size: 22px;
+}
+html.a11y-text-grande .flap-word .w2 {
+  font-size: 18px;
+}
+html.a11y-text-grande .flap-colon {
+  font-size: clamp(32px, 12cqw, 48px);
+}
+html.a11y-text-mas-grande {
+  font-size: 131.25%;
+}
+html.a11y-text-mas-grande .flapboard .fg {
+  font-size: clamp(44px, 22cqw, 68px);
+}
+html.a11y-text-mas-grande .flap-word .w1 {
+  font-size: 26px;
+}
+html.a11y-text-mas-grande .flap-word .w2 {
+  font-size: 21px;
+}
+html.a11y-text-mas-grande .flap-colon {
+  font-size: clamp(38px, 15cqw, 56px);
+}
+/* Ajustes con texto grande: las filas texto + botón (tema, lista,
+   ciudad, legal, contacto...) no caben en una línea cuando el botón
+   es ancho ("Cambiar a Modo Día" ~190 px en una fila de ~271 px) y
+   el texto quedaba a una palabra por línea: flex prefiere encoger
+   el texto antes que envolver. Con wrap + un ancho mínimo de 150 px
+   para el lado del texto, el botón baja a la siguiente línea solo
+   cuando no cabe, y el texto respira a todo el ancho. */
+html.a11y-text-grande .ajustes-modal .flex.items-center.justify-between,
+html.a11y-text-mas-grande .ajustes-modal .flex.items-center.justify-between {
+  flex-wrap: wrap;
+}
+html.a11y-text-grande .ajustes-modal .flex.items-center.justify-between > div:first-child,
+html.a11y-text-mas-grande .ajustes-modal .flex.items-center.justify-between > div:first-child {
+  min-width: 150px;
+  flex: 1 1 auto;
+}
+
+/* 2. Alto contraste: textos secundarios y bordes con más contraste,
+   en día y en noche. Los textos apagados de Tailwind (slate-500/400,
+   los más usados para subtítulos) también se oscurecen/aclaran, y el
+   foco de teclado se marca con 3 px para que se vea sin duda. */
+html.a11y-high-contrast {
+  --text-secondary: #1E293B;
+  --border-subtle: #8FA3D9;
+  --border-strong: #64748B;
+}
+html.dark.a11y-high-contrast {
+  --text-secondary: #F4F6FF;
+  --border-subtle: #44557A;
+  --border-strong: #8FA3D9;
+}
+html.a11y-high-contrast .text-slate-500,
+html.a11y-high-contrast .text-slate-400,
+html.a11y-high-contrast .text-gray-500,
+html.a11y-high-contrast .text-gray-400 {
+  color: #1E293B !important;
+}
+html.dark.a11y-high-contrast .text-slate-500,
+html.dark.a11y-high-contrast .text-slate-400,
+html.dark.a11y-high-contrast .text-gray-500,
+html.dark.a11y-high-contrast .text-gray-400 {
+  color: #F4F6FF !important;
+}
+html.a11y-high-contrast a:focus-visible,
+html.a11y-high-contrast button:focus-visible,
+html.a11y-high-contrast input:focus-visible,
+html.a11y-high-contrast select:focus-visible {
+  outline: 3px solid #0B4FFF;
+  outline-offset: 2px;
+}
+html.dark.a11y-high-contrast a:focus-visible,
+html.dark.a11y-high-contrast button:focus-visible,
+html.dark.a11y-high-contrast input:focus-visible,
+html.dark.a11y-high-contrast select:focus-visible {
+  outline-color: #FFC400;
+}
+
+/* 3. Reducir animaciones: apaga (casi a cero) toda animación y
+   transición CSS de la app — solapas, fundidos, giros, parpadeos —
+   y quita el desplazamiento suave. Las solapas del tablero animan
+   con WAAPI, no con CSS: FlapBoard.tsx consulta esta misma clase
+   (motionReduced()) y pone el dígito nuevo sin girar. */
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+   BARRA INFERIOR — píldora activa 44×30 detrás del icono (muestra azul-2).
+   Antes el botón activo entero llevaba el fondo; ahora solo una
+   píldora superficie2 de 44×30 en top:1px, como la muestra.
+   ========================================================================== */
+.dock-btn.on::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--bg-subtle-2);
+  z-index: -1;
+}
