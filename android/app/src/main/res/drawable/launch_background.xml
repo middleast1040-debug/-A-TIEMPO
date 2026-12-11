@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de lanzamiento (Jose, 2026-12-02): SIN imagen. Antes iba el
+     logo @drawable/splash centrado (200×300 dp), pero en el teléfono se
+     veía borroso y cortado (el drawable generado es de 320×480). El logo
+     lo forman las solapas del splash de la app, así que aquí solo va el
+     fondo marino sólido hasta que arranca la app. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/colorPrimaryDark" />
+</layer-list>

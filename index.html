@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Sin parpadeo al arrancar (pulido 2026-11-22): el tema se lee
+         de localStorage ANTES del primer pintado. El fondo inicial
+         es azul #071733 en AMBOS modos (2026-11-23): el inicio
+         es todo marino en día y en noche, así que no hay flash
+         blanco ni oscuro antes del inicio. El tema por defecto es
+         noche, igual que en App.tsx. El splash nativo de Capacitor
+         ya es del mismo color (azul marino), así que no hace falta
+         tocarlo. -->
+    <style>html{background:#071733}html.dark{background:#071733}</style>
+    <script>
+      try {
+        var __dunaTheme = localStorage.getItem('duna_theme');
+        if (__dunaTheme === 'light') document.documentElement.classList.remove('dark');
+        else document.documentElement.classList.add('dark');
+      } catch (e) { /* sin almacenamiento: queda el oscuro por defecto */ }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#071733" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="D' UNA" />
+    <title>D' UNA — Muévete, sin complicaciones</title>
+    <meta name="description" content="D' UNA: tu salida exacta en el transporte masivo de Colombia. TransMilenio, Metro de Medellín, MÍO Cali, Transmetro, Transcaribe y Megabús. Horarios estimados y datos en vivo cuando el feed los confirma." />
+    <meta property="og:title" content="D' UNA — Muévete, sin complicaciones" />
+    <meta property="og:description" content="D' UNA: tu salida exacta en el transporte masivo de Colombia." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Tailwind v4 va por @tailwindcss/vite (ver vite.config.ts); sin CDN doble. -->
+    <!-- Tipografía D' UNA autoalojada (ver src/index.css): sin CDN,
+         sin túnel. Quicksand (variable 300-700) para TODO el texto
+         de la app, incluido el eslogan del splash. Antes se cargaba
+         por CDN (Google Fonts / cdnfonts) y en varios entornos el
+         túnel fallaba y la app caía a una sans genérica: por eso
+         ahora vive en /public/fonts con @font-face. -->
+  </head>
+  <body class="bg-white dark:bg-[#050F2A] text-[#0A1E4A] dark:text-white antialiased selection:bg-[#0B4FFF] selection:text-white overflow-x-hidden w-full max-w-full">
+    <div id="root" class="w-full max-w-full overflow-x-hidden"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

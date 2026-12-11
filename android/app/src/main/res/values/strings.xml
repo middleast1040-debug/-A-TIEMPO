@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">D\' UNA</string>
+    <string name="title_activity_main">D\' UNA</string>
+    <string name="package_name">com.duna.app</string>
+    <string name="custom_url_scheme">com.duna.app</string>
+    <string name="widget_duna_description">Tu próxima salida en solapas, sin abrir la app</string>
+</resources>

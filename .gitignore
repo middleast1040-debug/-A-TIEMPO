@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# P2P Keet: las .so de bare-kit las baja tools/fetch-bare-kit.sh
+android/app/libs/bare-kit/jni/
+p2p-worklet/node_modules/

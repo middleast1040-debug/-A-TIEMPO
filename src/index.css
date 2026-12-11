@@ -1,0 +1,3527 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+/* Tipografía autoalojada (ver index.html): sin CDN, sin túnel.
+   Quicksand es la fuente de D' UNA (logo, tablero, interfaz, día y
+   noche, incluido el eslogan del splash) — identidad azul aprobada
+   (muestra-d-una-azul-2). 100 % Quicksand en toda la app. */
+@font-face {
+  font-family: 'Quicksand';
+  src: url('/fonts/quicksand-variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   D' UNA — sistema de diseño aprobado AZUL (muestra-d-una-azul-2)
+   Azul Rey #0B4FFF + Azul Marino #0A1E4A + Amarillo #FFC400 · día fondo
+   blanco #FFFFFF · noche azul marino profundo #050F2A · Quicksand en
+   todo · tablero de solapas estilo aeropuerto · pin amarillo #FFC400.
+   Regla: amarillo y rey SOLO para resaltar (pin, YA, dos puntos del
+   cronómetro, píldora EN VIVO, apoyar). Nada más lleva amarillo ni rey.
+   ========================================================================== */
+
+@layer base {
+  :root, html.light {
+    --bg-app: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F1F5F9;
+    --bg-subtle-2: #E2E8F0;
+    --text-primary: #0A1E4A;
+    --text-secondary: #44557A;
+    --border-subtle: #E2E8F0;
+    --accent: #0B4FFF;
+    --accent-ink: #0A1E4A;
+    --brand: #0A1E4A;
+    --green: #0A1E4A;
+    --green-deep: #0A1E4A;
+    --lime: #FFC400;
+    --lime-strong: #0A1E4A;
+    --mustard: #0A1E4A;
+    --yellow: #FFC400;
+    --mustard-ink: #0A1E4A;
+    --amber: #0A1E4A;
+    --board: #0A1E4A;
+    --board-hi: #0A1E4A;
+    --board-bg: #FFFFFF;
+    --board-label: #44557A;
+    --flap-hi: #FFFFFF;
+    --flap-up: #FFFFFF;
+    --flap-lo: #FFFFFF;
+    --flap-bot: #FFFFFF;
+    --grad-start: #0B4FFF;
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 48px rgba(10, 30, 74, 0.10), 0 4px 12px rgba(10, 30, 74, 0.05);
+    --border-strong: #CBD5E1;
+  }
+
+  html.dark {
+    --bg-app: #050F2A;
+    --bg-card: #071733;
+    --bg-subtle: #0C1F4D;
+    --bg-subtle-2: #1E3A75;
+    --text-primary: #F4F6FF;
+    --text-secondary: #B9C6E8;
+    --border-subtle: #1E3570;
+    --accent: #FFC400;
+    --accent-ink: #FFFFFF;
+    --brand: #B9C6E8;
+    --green: #071733;
+    --green-deep: #071733;
+    --lime: #FFC400;
+    --lime-strong: #FFC400;
+    --mustard: #FFC400;
+    --yellow: #FFC400;
+    --mustard-ink: #FFC400;
+    --amber: #FFC400;
+    --board: #071733;
+    --board-hi: #071733;
+    --board-bg: #050F2A;
+    --board-label: #B9C6E8;
+    --flap-hi: #071733;
+    --flap-up: #071733;
+    --flap-lo: #071733;
+    --flap-bot: #071733;
+    --grad-start: #0B4FFF;
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
+    --border-strong: #1E3570;
+  }
+
+  body {
+    font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--bg-app) !important;
+    color: var(--text-primary) !important;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+}
+
+/* ==========================================================================
+   SISTEMA DE SUPERFICIES Y CONTRASTE AUTOMÁTICO (DÍA / NOCHE)
+   ========================================================================== */
+
+/* 1. Tarjetas y barras principales */
+html.dark .bg-white {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.light .bg-white {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* 2. Fondos secundarios e inputs */
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark input,
+html.dark select {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.light input,
+html.light select {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* En modo diurno, suavizar bloques oscuros fijos (protegiendo el logo).
+   EXCEPCIÓN: los elementos con bg-white (blancos de día, oscuros de
+   noche, como el splash) NO se suavizan. */
+html.light [class*="bg-[#0B131E]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#050F2A]"]:not(:has(img)):not(.bg-white),
+html.light [class*="bg-[#111C2E]"]:not(:has(img)):not(.bg-white),
+html.light .bg-slate-900:not(:has(img)):not(.bg-white) {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.light [class*="bg-[#0B131E]"]:not(:has(img)) *,
+html.light [class*="bg-[#111C2E]"]:not(:has(img)) *,
+html.light .bg-slate-900:not(:has(img)) * {
+  color: var(--text-primary) !important;
+}
+
+/* Pantalla de salida (FocusDepartureMode): tablero SIEMPRE oscuro, de día
+   y de noche, como un tablero de aeropuerto. NO usar bg-[#050F2A] en esa
+   pantalla: la regla de suavizado diurno de arriba lo convertiría en
+   claro y el texto blanco quedaría invisible (la regla no recolorea los
+   descendientes de bg-[#050F2A]). .focus-dark-bg es el mismo #050F2A sin
+   pasar por esa regla. El logo se achica en móvil para que quepan los 3
+   botones del header (campana, sonido, cerrar) a 390 px. */
+.focus-dark-bg { background-color: #050F2A; }
+.focus-mode .duna-wordmark { height: 52px; }
+@media (min-width: 640px) {
+  .focus-mode .duna-wordmark { height: 76px; }
+}
+
+/* 3. Jerarquía tipográfica garantizada (evita textos invisibles) */
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-gray-900,
+html.dark .text-gray-800 {
+  color: var(--text-primary) !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-gray-600,
+html.dark .text-gray-500 {
+  color: var(--text-secondary) !important;
+}
+
+html.light .text-slate-900,
+html.light .text-slate-800,
+html.light .text-slate-700 {
+  color: var(--text-primary) !important;
+}
+
+html.light .text-slate-600,
+html.light .text-slate-500 {
+  color: var(--text-secondary) !important;
+}
+
+/* 4. Bordes limpios */
+html.dark [class*="border-slate"],
+html.dark [class*="border-gray"] {
+  border-color: var(--border-subtle) !important;
+}
+
+html.light [class*="border-slate"],
+html.light [class*="border-gray"] {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Grises fríos heredados en fondos secundarios (diurno). */
+html.light .bg-slate-200,
+html.light .bg-slate-300,
+html.light .bg-gray-200,
+html.light .bg-gray-300 {
+  background-color: var(--bg-subtle) !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 30, 74, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 30, 74, 0.55);
+}
+
+/* Clases propias de la app (nombres históricos, hoy D' UNA). */
+.duna-shell {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+.duna-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 1.25rem;
+  box-shadow: var(--card-shadow);
+  color: var(--text-primary);
+}
+.duna-muted {
+  color: var(--text-secondary);
+}
+
+/* Foco visible accesible y moderno (teclado), sin peso extra. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #0B4FFF;
+  outline-offset: 2px;
+}
+
+/* Slogan: Quicksand 600, un poco más grande que el cuerpo. */
+.duna-slogan {
+  font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   WORDMARK D' UNA — SVG de solapas (muestra azul-2).
+   Sin fondo; día y noche del mismo tamaño: 76 px de alto en el
+   encabezado (un poco más grande que antes). El componente renderiza
+   las dos variantes y el CSS muestra la clara de día y la oscura
+   de noche. Día: solapas blancas + letras marino. Noche: solapas
+   marino + letras blancas. Pin amarillo pegado a la D.
+   ========================================================================== */
+.duna-wordmark {
+  display: inline-flex;
+  align-items: center;
+  height: 76px;
+  line-height: 1;
+}
+.duna-wordmark > span {
+  display: inline-flex;
+  height: 100%;
+}
+.duna-wordmark svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+html.dark .duna-wordmark .duna-logo-light {
+  display: none;
+}
+html.light .duna-wordmark .duna-logo-dark {
+  display: none;
+}
+
+/* Sin línea de degradado bajo el logo (muestra azul-2): la clase queda
+   sin uso; se conserva vacía para no romper referencias antiguas. */
+.duna-rule {
+  display: none;
+}
+
+/* Encabezado de la muestra azul-2: una fila, logo a la izquierda,
+   iconos a la derecha. */
+.app-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 20px 14px;
+}
+.app-head .hlogo {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+.app-head .hlogo svg {
+  height: 76px;
+  width: auto;
+}
+.head-icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+/* Iconos del encabezado: 34×34, radio 12, svg 17 px, fondo
+   TRANSPARENTE en día y noche (muestra azul-2). Marino de día,
+   blancos de noche. */
+.duna-icon-btn {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: none;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  padding: 0;
+}
+html.dark .duna-icon-btn {
+  box-shadow: none;
+}
+.duna-icon-btn:hover {
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+html.dark .duna-icon-btn:hover {
+  color: var(--lime);
+}
+.duna-icon-btn:active {
+  transform: scale(0.93);
+}
+.duna-icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+/* Lista de salida (Jose, 2026-11-29: "el icono de lista de
+   tareas no se reflejó"): el botón lleva fondo amarillo suave y
+   el icono en amarillo, para que se vea entre los otros dos
+   iconos transparentes. De día el icono es dorado oscuro para
+   que se lea sobre blanco. */
+.duna-icon-btn.btn-checklist {
+  background: rgba(255, 196, 0, 0.16);
+  border-color: rgba(255, 196, 0, 0.4);
+  color: #8A6500;
+}
+html.dark .duna-icon-btn.btn-checklist {
+  color: #FFC400;
+}
+.duna-icon-btn.btn-checklist svg {
+  width: 19px;
+  height: 19px;
+}
+/* Pantallas angostas (360 px, Jose 2026-12-01: "el icono de lista
+   no aparece"): el logo de 76 px (234 px de ancho) + 3 iconos de
+   34 px + relleno de 20 px sumaban 388 px, así que en un teléfono
+   de 360 px el tercer icono quedaba fuera de pantalla. En pantallas
+   de 400 px o menos el logo baja a 58 px y el relleno a 12 px. */
+@media (max-width: 400px) {
+  .app-head {
+    padding: 18px 12px 10px;
+  }
+  .app-head .hlogo,
+  .app-head .hlogo svg {
+    height: 58px;
+  }
+  .head-icons {
+    gap: 4px;
+  }
+}
+/* Contador de pendientes: solo el número, en amarillo. */
+.head-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #1A1400;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg-app), 0 3px 6px rgba(5, 15, 42, 0.25);
+}
+
+/* ==========================================================================
+   SPLASH — ciudades que se forman poco a poco hasta D' UNA + pin
+   + eslogan que cambia como solapa (aprobado por Jose
+   2026-12-04). Fondo TODO azul marino, en día y en noche.
+   ~6,4 s. Solo transform/opacity: 60 fps.
+   ========================================================================== */
+.boot-splash {
+  /* Ancho de solapa grande y responsive: 70 px en pantallas
+     normales, se ajusta solo en pantallas estrechas. */
+  --fw: min(72px, 18.5vw);
+  --fgap: min(34px, 9vw);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 34px 22px;
+  text-align: center;
+  /* Inicio nocturno cerámica mate (Jose 2026-12-11): fondo marino
+     mate plano, sin resplandores; el relieve lo ponen las solapas
+     neumórficas. Esencia intacta: solapas formándose, eslogan y
+     pausa larga. */
+  background: #081831;
+  /* Fundido de salida limpio (pulido 2026-11-22): curva estándar
+     suave, solo opacidad (GPU); la visibilidad acompaña al final. */
+  transition: opacity 0.6s cubic-bezier(.4, 0, .2, 1), visibility 0.6s ease;
+}
+html.dark .boot-splash,
+.boot-splash-dark {
+  background: #081831;
+}
+.boot-splash.gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.boot-board {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  /* Sin bandeja (Jose 2026-12-11): el neumorfismo del inicio va
+     SOLO en las solapas y en las palabras cambiantes del eslogan. */
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: bootin 0.7s ease both;
+  /* Entrada por transform+opacidad: ya es GPU; el aviso ayuda al
+     compositor a preparar la capa desde el primer fotograma. */
+  will-change: transform, opacity;
+}
+.boot-board .flap {
+  flex: none;
+  max-width: none;
+  width: var(--fw);
+  height: calc(var(--fw) * 1.39);
+}
+/* Hueco D–U (corrección de nombre 2026-11-22): la D queda fija y
+   la U arranca después de un espacio claro, para que se lea
+   D' ␣UNA — pin pegado a la D + espacio antes de la U.
+   Ancho total: 4×70 + 3×8 + 34 = 338 px. */
+.boot-board #bf-1 {
+  margin-left: var(--fgap);
+}
+.boot-board .flap .fg {
+  font-size: min(58px, 15vw);
+}
+/* Solapas del inicio: SIEMPRE blancas con letras marino, en día y
+   en noche (el fondo del inicio es todo marino, como la muestra
+   azul-2). Sin remaches: solo la bisagra cruza el carácter. */
+.boot-splash .flap {
+  background: #0C2145;
+  border-radius: 16px;
+  /* Solapa normal: sombra suave normal, sin neumorfismo. */
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.boot-splash .fh-top,
+.boot-splash .leaf-top {
+  background: #0C2145;
+}
+.boot-splash .fh-bot,
+.boot-splash .leaf-bot {
+  background: #0A1E4A;
+}
+.boot-splash .fg {
+  color: #EDF1F8;
+}
+.boot-splash .hinge {
+  background: rgba(0, 0, 0, 0.45);
+}
+.boot-pin {
+  position: absolute;
+  left: calc(var(--fw) + 5px);
+  top: -10px;
+  width: 24px;
+  height: 35px;
+  z-index: 8;
+  opacity: 0;
+  transform: translateY(6px) scale(0.6);
+  transform-origin: 50% 100%;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1.4);
+  pointer-events: none;
+}
+/* El pin NO es más grande (22×32 como siempre): se distingue por
+   esta sombra suave, que lo separa del fondo marino — se lee como
+   el apóstrofo. */
+.boot-pin svg {
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(5, 15, 42, 0.55));
+}
+/* Línea amarilla bajo el tablero: UN solo llenado lineal y suave
+   (animación bootfill en el <i>) que se completa cuando aterriza
+   "complicaciones". Ancho = ancho del tablero. */
+.boot-progress {
+  width: calc(var(--fw) * 4 + 24px + var(--fgap));
+  height: 7px;
+  margin-top: -8px;
+  border-radius: 99px;
+  /* Sin surco (Jose 2026-12-11): línea plana, sin relieve. */
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+.boot-progress i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 2px;
+  background: #DFAF0A;
+  /* UN solo llenado lineal (Jose 2026-11-23): de scaleX(0) a
+     scaleX(1) durante TODO el inicio, sin pasos ni paradas, y
+     llega al 100% justo cuando aterriza "complicaciones"
+     (150 ms de espera + 8.950 ms lineales ≈ 9.100 ms).
+     Solo transform (GPU); sin transition por pasos. */
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: bootfill 8950ms linear 150ms both;
+}
+@keyframes bootfill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-progress i {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+.boot-pin.show {
+  opacity: 1;
+  transform: none;
+  animation: pinfloat 2.2s ease-in-out 0.5s infinite;
+}
+@keyframes pinfloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+/* Solo el eslogan bajo la línea (Jose 2026-12-08: ninguna ciudad
+   se menciona en el inicio). */
+.boot-splash .boot-caption {
+  display: grid;
+  justify-items: center;
+}
+.boot-splash .boot-caption > * {
+  grid-area: 1 / 1;
+}
+.boot-splash .boot-slogan {
+  /* Eslogan en Quicksand 700, 20 px — 100 % Quicksand en toda la
+     app. Sobre fondo marino: blanco. "Muévete, sin" queda ESTABLE
+     y la última palabra cambia como solapa (Jose 2026-12-04):
+     el hueco de la palabra mide siempre lo de "complicaciones"
+     (las tres palabras apiladas en la misma celda), así la parte
+     fija nunca se mueve. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  line-height: 1.28;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.boot-splash .boot-slogan.show {
+  opacity: 1;
+  transform: none;
+}
+.boot-splash .slogan-word-slot {
+  display: grid;
+  perspective: 600px;
+}
+.boot-splash .slogan-word {
+  grid-area: 1 / 1;
+  text-align: center;
+  color: #DFAF0A;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.boot-splash .slogan-word.on {
+  opacity: 1;
+}
+html.dark .boot-splash .boot-slogan,
+.boot-splash-dark .boot-slogan {
+  color: #FFFFFF;
+}
+.boot-splash .boot-sub {
+  margin-top: -8px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #C7D5F5;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease 0.15s, transform 0.5s ease 0.15s;
+}
+.boot-splash .boot-sub.show {
+  opacity: 1;
+  transform: none;
+}
+.boot-splash .boot-foot {
+  position: absolute;
+  bottom: 34px;
+  left: 0;
+  right: 0;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7E93C4;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.3s;
+}
+.boot-splash .boot-foot.show {
+  opacity: 1;
+}
+.boot-splash .splash-dots {
+  transition: opacity 0.4s ease;
+}
+.boot-splash .splash-dots.fade {
+  opacity: 0;
+}
+.splash-dots {
+  display: flex;
+  gap: 7px;
+}
+.splash-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.splash-dots i:first-child {
+  background: var(--lime);
+}
+.boot-splash .splash-dots i {
+  animation: bootdot 1.15s ease-in-out infinite;
+}
+.boot-splash .splash-dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.boot-splash .splash-dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes bootin {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bootdot {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ==========================================================================
+   TABLERO SPLIT-FLAP (muestra azul-2).
+   Panel noche: marino profundo #050F2A con borde #1E3570, radio
+   24-26 px. Panel día: TODO BLANCO con borde marino. Solapas
+   físicas con bisagra (SIN remaches: tapaban las letras) y sombra
+   que barre al girar. Dígitos blancos en solapas marino de noche,
+   marino sobre blanco de día; dos puntos amarillos; YA en amarillo.
+   ========================================================================== */
+.flapboard,
+.board {
+  background: #050F2A;
+  border: 1px solid #1E3570;
+  border-radius: 26px;
+  padding: 22px 16px 18px;
+  color: #F4F6FF;
+  box-shadow: 0 16px 34px rgba(5, 15, 42, 0.28);
+  position: relative;
+  overflow: hidden;
+}
+/* Encabezado del tablero DENTRO de la tarjeta — como la muestra azul-2:
+   chip de ruta + destino + sublínea a la izquierda, píldora EN VIVO
+   a la derecha. La píldora solo se renderiza con datos en vivo
+   (nunca miente); sin ella la fila queda solo con la ruta. */
+.board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  gap: 10px;
+  text-align: left;
+}
+.board-route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.route-chip {
+  background: #F1F5F9;
+  color: #071733;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+/* De noche el chip de ruta es azul #071733 exacto con letras
+   blancas, como el chip de favoritas (sin lavado azul pálido). */
+html.dark .route-chip {
+  background: #071733;
+  color: #FFFFFF;
+}
+.board.urgent .route-chip,
+.board.ya .route-chip {
+  background: var(--lime);
+  color: #1A1400;
+}
+.board-dest {
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.2;
+}
+.board-sub {
+  font-size: 12.5px;
+  color: #8FA3D9;
+  font-weight: 600;
+  margin-top: 1px;
+  line-height: 1.35;
+}
+html.light .board-sub {
+  color: #44557A;
+}
+/* Píldora EN VIVO (muestra azul-2): fondo azul rey, texto blanco,
+   punto amarillo. Se mantiene solo con datos en vivo (nunca miente). */
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #FFFFFF;
+  background: #0B4FFF;
+  border: 1px solid transparent;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+}
+html.light .live-pill {
+  color: #FFFFFF;
+  background: #0B4FFF;
+  border-color: transparent;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: pulse 1.6s infinite;
+}
+html.light .live-dot {
+  background: #FFC400;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+/* Con encabezado, las solapas bajan 16 px como en la muestra. */
+.board.has-top .flap-row {
+  margin-top: 16px;
+}
+.flap-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 0;
+  position: relative;
+  container-type: inline-size;
+}
+.flap-word {
+  width: 60px;
+  flex: none;
+  height: 92px;
+  border-radius: 12px;
+  position: relative;
+  /* Giro natural (Jose, 2026-12-02): la perspectiva era de 320 px y la
+     letra se aplastaba mucho al girar, se veía forzada. A 1000 px el
+     giro es suave y la letra casi no se deforma, como una solapa real. */
+  perspective: 1000px;
+  background: #071733;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.flaps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  justify-content: flex-end;
+}
+.flap {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 64px;
+  height: 92px;
+  border-radius: 11px;
+  position: relative;
+  /* Giro natural (Jose, 2026-12-02): la perspectiva era de 420 px y el
+     dígito se aplastaba mucho al girar, se veía forzado. A 1000 px el
+     giro es suave y la letra casi no se deforma, como una solapa real. */
+  perspective: 1000px;
+  background: #071733;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+}
+.fh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+}
+.fh-top {
+  top: 0;
+  border-radius: 11px 11px 0 0;
+  background-color: #071733;
+}
+.fh-bot {
+  bottom: 0;
+  border-radius: 0 0 11px 11px;
+  background-color: #071733;
+}
+.flap-word .fh-top {
+  border-radius: 12px 12px 0 0;
+}
+.flap-word .fh-bot {
+  border-radius: 0 0 12px 12px;
+}
+.fg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(38px, 20cqw, 64px);
+  font-weight: 700;
+  color: #F4F6FF;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.fh-top .fg,
+.leaf-top .fg {
+  top: 0;
+}
+.fh-bot .fg,
+.leaf-bot .fg {
+  top: -100%;
+}
+.leaf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  visibility: hidden;
+  z-index: 4;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Solo transform: el giro ya no anima filter (la sombra del giro
+     la da .flipshade por opacidad), así el compositor no repinta. */
+  will-change: transform;
+}
+.flipshade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(0, 0, 0, 0.28);
+}
+html.light .flipshade {
+  background: rgba(10, 30, 74, 0.25);
+}
+.leaf-top {
+  top: 0;
+  border-radius: 11px 11px 0 0;
+  transform-origin: 50% 100%;
+  background-color: #071733;
+}
+.leaf-bot {
+  bottom: 0;
+  border-radius: 0 0 11px 11px;
+  transform-origin: 50% 0%;
+  background-color: #071733;
+}
+.hinge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  z-index: 6;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+}
+/* Sin remaches en ninguna solapa (corrección definitiva de Jose:
+   los puntos tapaban las letras, sobre todo en favoritos). Solo la
+   bisagra cruza el carácter por la mitad. */
+.flap-word .fh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flap-word .leaf-bot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 12px 12px;
+}
+.flap-word .wg {
+  font-weight: 700;
+  line-height: 1;
+}
+.flap-word .w1 {
+  font-size: 20px;
+  letter-spacing: 0.07em;
+  color: #fff;
+}
+.flap-word .w2 {
+  font-size: 17px;
+  color: #F4F6FF;
+}
+.flap-colon {
+  font-size: clamp(32px, 13cqw, 52px);
+  font-weight: 700;
+  color: #FFC400;
+  align-self: center;
+  padding-bottom: 4px;
+}
+.flapboard.urgent .flap .fg,
+.board.urgent .flap .fg {
+  color: #F4F6FF;
+}
+.flapboard.urgent .flap-word .w2,
+.board.urgent .flap-word .w2 {
+  color: #F4F6FF;
+}
+.flapboard.urgent,
+.board.urgent {
+  box-shadow: 0 16px 34px rgba(5, 15, 42, 0.28), inset 0 0 0 1.5px #FFC400;
+}
+.flapboard.ya .flap-word,
+.board.ya .flap-word {
+  box-shadow: 0 0 0 4px #FFC400, 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.flapboard.ya .flap-word .fh-top,
+.flapboard.ya .flap-word .leaf-top,
+.board.ya .flap-word .fh-top,
+.board.ya .flap-word .leaf-top {
+  background: #FFC400;
+}
+.flapboard.ya .flap-word .fh-bot,
+.flapboard.ya .flap-word .leaf-bot,
+.board.ya .flap-word .fh-bot,
+.board.ya .flap-word .leaf-bot {
+  background: #FFC400;
+}
+.flapboard.ya .flap-word .w1,
+.board.ya .flap-word .w1 {
+  color: #1A1400;
+}
+.flapboard.ya .flap-word .w2,
+.board.ya .flap-word .w2 {
+  color: #1A1400;
+}
+/* YA: la bisagra sobre el amarillo NO es un velo negro — la línea
+   negra + el texto oscuro sobre el amarillo lo volvían mostaza a
+   simple vista. La bisagra sigue leyéndose por su línea fina, ahora
+   como pliegue en amarillo oscuro (#C79A00), y el amarillo queda
+   limpio en día y en noche (medido: rgb(255,196,0) en las dos
+   mitades, en los dos modos). */
+.flapboard.ya .flap-word .hinge,
+.board.ya .flap-word .hinge {
+  background: #C79A00;
+}
+
+/* YA: celda amarilla plana #FFC400, sin flash de brillo (regla mate). */
+
+/* --- Solapas de día: blancas, números en marino; panel TODO BLANCO --- */
+html.light .flap,
+html.light .flap-word {
+  background: #FFFFFF;
+}
+html.light .fh-top,
+html.light .leaf-top {
+  background: #FFFFFF;
+}
+html.light .fh-bot,
+html.light .leaf-bot {
+  background: #FFFFFF;
+}
+html.light .fg {
+  color: #071733;
+}
+html.light .hinge {
+  background: rgba(0, 0, 0, 0.35);
+}
+html.light .flap-word .w1 {
+  color: #071733;
+}
+html.light .flap-word .w2 {
+  color: #071733;
+}
+
+html.light .flap-colon {
+  color: #FFC400;
+}
+html.light .flapboard.urgent .flap .fg,
+html.light .board.urgent .flap .fg {
+  color: #071733;
+}
+html.light .flapboard.urgent .flap-word .w2,
+html.light .board.urgent .flap-word .w2 {
+  color: #071733;
+}
+html.light .flapboard.ya .flap-word .fh-top,
+html.light .flapboard.ya .flap-word .leaf-top,
+html.light .board.ya .flap-word .fh-top,
+html.light .board.ya .flap-word .leaf-top {
+  background: #FFC400;
+}
+html.light .flapboard.ya .flap-word .fh-bot,
+html.light .flapboard.ya .flap-word .leaf-bot,
+html.light .board.ya .flap-word .fh-bot,
+html.light .board.ya .flap-word .leaf-bot {
+  background: #FFC400;
+}
+html.light .flapboard.ya .flap-word .w1,
+html.light .board.ya .flap-word .w1 {
+  color: #1A1400;
+}
+html.light .flapboard.ya .flap-word .w2,
+html.light .board.ya .flap-word .w2 {
+  color: #1A1400;
+}
+
+html.light .flapboard,
+html.light .board {
+  background: #FFFFFF;
+  color: #0A1E4A;
+  border-color: #E2E8F0;
+  box-shadow: 0 12px 28px rgba(10, 30, 74, 0.13);
+}
+/* Solapas de día SIN BORDES (2026-11-23): el anillo interior
+   `inset 0 0 0 1px #E2E8F0` dibujaba un contorno gris alrededor de
+   cada celda — fuera. Queda solo la sombra suave de caída (levanta
+   la solapa, no dibuja contorno) y la bisagra. La noche conserva
+   su sombra propia (regla base, sin tocar). */
+html.light .flap,
+html.light .flap-word {
+  box-shadow: 0 3px 9px rgba(10, 30, 74, 0.14);
+}
+html.light .flapboard.urgent,
+html.light .board.urgent {
+  box-shadow: 0 12px 28px rgba(10, 30, 74, 0.13), inset 0 0 0 1.5px #FFC400;
+}
+html.light .flapboard.ya .flap-word,
+html.light .board.ya .flap-word {
+  box-shadow: 0 0 0 4px #FFC400, 0 4px 12px rgba(10, 30, 74, 0.18);
+}
+
+/* Palabra del tablero fuera de solapa (compatibilidad). */
+.flapboard-word {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Una sola línea bajo el tablero: parada, hora y honestidad — 13 px,
+   centrada, en marino. */
+.departure-arrival {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--brand);
+  text-align: center;
+}
+.departure-arrival .arr-time {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--brand);
+}
+html.dark .departure-arrival .arr-time {
+  color: #FFFFFF;
+}
+/* Variante compacta (comparar rutas): misma retícula, más pequeña. */
+.flapboard-sm {
+  padding: 12px 12px 10px;
+  gap: 6px;
+  border-radius: 16px;
+}
+.flapboard-sm .flap-word {
+  width: 44px;
+  height: 58px;
+}
+.flapboard-sm .flap-word .w1 {
+  font-size: 13px;
+}
+.flapboard-sm .flap-word .w2 {
+  font-size: 11px;
+}
+.flapboard-sm .flap {
+  height: 58px;
+  max-width: 44px;
+}
+.flapboard-sm .fg {
+  font-size: 28px;
+}
+.flapboard-sm .flap-colon {
+  font-size: 24px;
+}
+
+/* Títulos de sección: mayúsculas, rayita de acento azul rey de día
+   y amarilla de noche (kicker de la muestra azul-2). */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+}
+.section-label::before {
+  content: "";
+  width: 22px;
+  height: 3px;
+  border-radius: 99px;
+  background: #0B4FFF;
+  flex: none;
+}
+html.dark .section-label::before {
+  background: #FFC400;
+}
+/* Encabezado de Favoritas: guion en amarillo en día y noche, como
+   pide la muestra azul-2. */
+.section-label.fav-head::before {
+  background: #FFC400;
+}
+.section-label.tab-title {
+  margin-bottom: 14px;
+}
+.section-label.next {
+  color: #0A1E4A;
+  margin-top: 32px;
+  margin-bottom: 17px;
+}
+html.dark .section-label.next {
+  color: #FFC400;
+}
+.section-label.next::before {
+  background: #0A1E4A;
+}
+html.dark .section-label.next::before {
+  background: #FFC400;
+}
+
+/* Filas de "Más opciones": icono plano + nombre + chevron. */
+.more-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+}
+.more-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 13px 16px 13px 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.more-row + .more-row {
+  border-top: 1px solid var(--border-subtle);
+}
+.more-row:hover {
+  background: var(--bg-subtle);
+}
+.more-row:active {
+  transform: scale(0.99);
+}
+.more-row .more-ico {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+  background: transparent;
+  flex: none;
+}
+html.dark .more-row .more-ico {
+  color: #FFC400;
+}
+.more-row .more-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.more-row .more-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+/* Tarjetas de favoritas: tile estilo solapa marino, código en Quicksand. */
+.fav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fav-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 13px;
+  align-items: center;
+  padding: 16px;
+  min-height: 72px;
+  border-radius: 18px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 3px 10px rgba(5, 15, 42, 0.05);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+html.dark .fav-row {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.fav-row:active {
+  transform: scale(0.985);
+}
+.fav-row.selected {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  box-shadow: inset 3px 0 0 var(--accent), var(--card-shadow);
+}
+/* Chip plano de ruta en favoritas — como la muestra azul-2: fondo
+   superficie2 y texto marino de día / amarillo de noche, SIN solapa ni
+   bisagra (la solapa es solo del tablero y del logo). Ancho mínimo
+   52 px, padding 7 px, 14.5 px — como el rchip de la muestra. */
+.fav-tile {
+  min-width: 52px;
+  padding: 7px 0;
+  border-radius: 9px;
+  background: var(--bg-subtle-2);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: 0.05em;
+  color: var(--accent-ink);
+  flex: none;
+}
+/* De noche el chip de ruta es azul #071733 exacto (sin otro
+   azul); la píldora de la pestaña activa del dock sigue en
+   superficie2 para no desaparecer sobre el dock marino. */
+html.dark .fav-tile {
+  background: #071733;
+}
+.fav-tile .g {
+  position: relative;
+  z-index: 1;
+}
+.fav-dot {
+  background: #0A1E4A;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  flex: none;
+}
+html.dark .fav-dot {
+  background: #FFFFFF;
+}
+.fav-dest {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.fav-time {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex: none;
+  line-height: 1;
+}
+.fav-time .num {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.fav-time .min {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+/* YA de las favoritas: amarillo VIVO #FFC400 como el pin, en píldora
+   con texto oscuro (el amarillo puro como texto sobre blanco no se
+   lee; la píldora lo deja igual de vivo que el pin). Misma salida que
+   el tablero = mismo cálculo; ver FavoritesList. */
+.fav-time .ya-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1A1400;
+  background: #FFC400;
+  padding: 4px 10px;
+  border-radius: 999px;
+  line-height: 1;
+  display: inline-block;
+}
+html.dark .fav-time .ya-text {
+  color: #1A1400;
+  background: #FFC400;
+}
+.fav-time.urg .num {
+  color: var(--lime-strong);
+}
+html.dark .fav-time.urg .num {
+  color: #F4F6FF;
+}
+
+/* ==========================================================================
+   TRANSBORDO — RUTA DE EJEMPLO.
+   Tarjeta .trip con total y pasos H → T → B, línea de degradado
+   marino → amarillo entre pasos.
+   ========================================================================== */
+.trip {
+  border: 1.5px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--bg-card);
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+}
+.trip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+.trip-total {
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.trip-cost {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.trip-step {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 20px;
+}
+.trip-step:last-child {
+  padding-bottom: 0;
+}
+.trip-step::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 25px;
+  bottom: 1px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--green), var(--lime));
+}
+.trip-step:last-child::before {
+  display: none;
+}
+.trip-step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  z-index: 1;
+  /* Anillo blanco: de noche el círculo marino H/B se perdía sobre la
+     tarjeta marino; el anillo lo recorta sin cambiar la letra. De día
+     es invisible sobre la tarjeta blanca. */
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+.trip-step p {
+  margin: 0;
+}
+.trip-step-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.trip-step-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 1px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   MI TARJETA — TARJETA VISUAL (muestra azul-2).
+   Azul marino #0A1E4A exacto con velos (sin #12295E), marca D' UNA en
+   Quicksand, chip amarillo, número enmascarado, saldo y barra amarilla.
+   ========================================================================== */
+.card-visual {
+  border-radius: 22px;
+  padding: 20px;
+  color: #FFFFFF;
+  text-align: left;
+  background-color: #0A1E4A;
+  box-shadow: 0 16px 30px rgba(5, 15, 42, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+.card-visual::after {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  right: -110px;
+  top: -130px;
+}
+.card-visual p {
+  margin: 0;
+}
+.card-visual-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.card-visual-brand {
+  font-family: "Quicksand", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 17px;
+}
+.card-visual-chip {
+  width: 34px;
+  height: 24px;
+  border-radius: 5px;
+  background: #FFC400;
+}
+.card-visual-num {
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  margin: 20px 0 14px !important;
+  position: relative;
+  z-index: 1;
+}
+.card-visual-bal-label {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  font-weight: 600;
+}
+.card-visual-bal {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.card-visual-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.25);
+  margin-top: 12px;
+  overflow: hidden;
+}
+.card-visual-bar i {
+  display: block;
+  height: 100%;
+  background: #FFC400;
+  border-radius: 99px;
+}
+.card-visual-rows {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+.card-visual-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: var(--card-shadow);
+}
+.card-visual-row b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-pin.show,
+  .boot-splash .splash-dots i {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   ACCESIBILIDAD — Ajustes → Accesibilidad (src/utils/a11ySettings.ts).
+   Las clases se ponen en <html> desde App.tsx y persisten en
+   localStorage (claves duna_a11y_*). Sin estas reglas los
+   interruptores no harían nada: aquí está el efecto real.
+   ========================================================================== */
+
+/* 1. Tamaño de texto (Jose, 2026-12-01: el "más grande" único aún
+   se veía pequeño): tres tamaños de verdad — Mediana (100%, sin
+   clase), Grande (fuente base de 16 px a 19 px, ~119 %) y Más
+   grande (de 16 px a 21 px, ~131 %). Todo el texto en rem (Tailwind
+   text-xs/sm/base, eslogan, subtítulos) crece con la base. Los
+   dígitos del tablero son px, así que se suben aparte para que la
+   cuenta atrás también crezca. */
+html.a11y-text-grande {
+  font-size: 118.75%;
+}
+html.a11y-text-grande .flapboard .fg {
+  font-size: clamp(38px, 19cqw, 60px);
+}
+html.a11y-text-grande .flap-word .w1 {
+  font-size: 22px;
+}
+html.a11y-text-grande .flap-word .w2 {
+  font-size: 18px;
+}
+html.a11y-text-grande .flap-colon {
+  font-size: clamp(32px, 12cqw, 48px);
+}
+html.a11y-text-mas-grande {
+  font-size: 131.25%;
+}
+html.a11y-text-mas-grande .flapboard .fg {
+  font-size: clamp(44px, 22cqw, 68px);
+}
+html.a11y-text-mas-grande .flap-word .w1 {
+  font-size: 26px;
+}
+html.a11y-text-mas-grande .flap-word .w2 {
+  font-size: 21px;
+}
+html.a11y-text-mas-grande .flap-colon {
+  font-size: clamp(38px, 15cqw, 56px);
+}
+/* Ajustes con texto grande: las filas texto + botón (tema, lista,
+   ciudad, legal, contacto...) no caben en una línea cuando el botón
+   es ancho ("Cambiar a Modo Día" ~190 px en una fila de ~271 px) y
+   el texto quedaba a una palabra por línea: flex prefiere encoger
+   el texto antes que envolver. Con wrap + un ancho mínimo de 150 px
+   para el lado del texto, el botón baja a la siguiente línea solo
+   cuando no cabe, y el texto respira a todo el ancho. */
+html.a11y-text-grande .ajustes-modal .flex.items-center.justify-between,
+html.a11y-text-mas-grande .ajustes-modal .flex.items-center.justify-between {
+  flex-wrap: wrap;
+}
+html.a11y-text-grande .ajustes-modal .flex.items-center.justify-between > div:first-child,
+html.a11y-text-mas-grande .ajustes-modal .flex.items-center.justify-between > div:first-child {
+  min-width: 150px;
+  flex: 1 1 auto;
+}
+
+/* 2. Alto contraste: textos secundarios y bordes con más contraste,
+   en día y en noche. Los textos apagados de Tailwind (slate-500/400,
+   los más usados para subtítulos) también se oscurecen/aclaran, y el
+   foco de teclado se marca con 3 px para que se vea sin duda. */
+html.a11y-high-contrast {
+  --text-secondary: #1E293B;
+  --border-subtle: #8FA3D9;
+  --border-strong: #64748B;
+}
+html.dark.a11y-high-contrast {
+  --text-secondary: #F4F6FF;
+  --border-subtle: #44557A;
+  --border-strong: #8FA3D9;
+}
+html.a11y-high-contrast .text-slate-500,
+html.a11y-high-contrast .text-slate-400,
+html.a11y-high-contrast .text-gray-500,
+html.a11y-high-contrast .text-gray-400 {
+  color: #1E293B !important;
+}
+html.dark.a11y-high-contrast .text-slate-500,
+html.dark.a11y-high-contrast .text-slate-400,
+html.dark.a11y-high-contrast .text-gray-500,
+html.dark.a11y-high-contrast .text-gray-400 {
+  color: #F4F6FF !important;
+}
+html.a11y-high-contrast a:focus-visible,
+html.a11y-high-contrast button:focus-visible,
+html.a11y-high-contrast input:focus-visible,
+html.a11y-high-contrast select:focus-visible {
+  outline: 3px solid #0B4FFF;
+  outline-offset: 2px;
+}
+html.dark.a11y-high-contrast a:focus-visible,
+html.dark.a11y-high-contrast button:focus-visible,
+html.dark.a11y-high-contrast input:focus-visible,
+html.dark.a11y-high-contrast select:focus-visible {
+  outline-color: #FFC400;
+}
+
+/* 3. Reducir animaciones: apaga (casi a cero) toda animación y
+   transición CSS de la app — solapas, fundidos, giros, parpadeos —
+   y quita el desplazamiento suave. Las solapas del tablero animan
+   con WAAPI, no con CSS: FlapBoard.tsx consulta esta misma clase
+   (motionReduced()) y pone el dígito nuevo sin girar. */
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+   BARRA INFERIOR — píldora activa 44×30 detrás del icono (muestra azul-2).
+   Antes el botón activo entero llevaba el fondo; ahora solo una
+   píldora superficie2 de 44×30 en top:1px, como la muestra.
+   ========================================================================== */
+.dock-btn.on::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--bg-subtle-2);
+  z-index: -1;
+}
+
+/* Lógica de Rutas (Jose, 2026-12-06): al abrir un panel la
+   pantalla baja sola hasta él; este margen deja aire arriba. */
+#panel-planificador,
+#panel-seguir,
+#panel-paradero,
+#panel-recorrido,
+#panel-ruta,
+#resultadoCard {
+  scroll-margin-top: 14px;
+}
+
+/* ==========================================================================
+   REDISEÑO PREMIUM (aprobado por Jose 2026-12-08, muestras 03/06/08/09/10)
+   Tablero total: día claro #F4F7FC con resplandor suave azul/amarillo,
+   noche azul tablero; solapas BLANCAS mate con bisagra fina en ambos
+   modos (como las muestras aprobadas); chips en el color de su bus;
+   tarjetas blancas (día) / marino (noche) con sombra suave; barra
+   inferior en píldora flotante. Amarillo siempre #FFC400 exacto.
+   Esta capa va AL FINAL a propósito: gana sobre el sistema azul-2 sin
+   borrarlo (el splash y las solapas conservan su mecánica).
+   ========================================================================== */
+:root, html.light {
+  --bg-app: #F4F7FC;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EDF1F8;
+  --bg-subtle-2: #E2EAF6;
+  --text-secondary: #5B6B8C;
+  --border-subtle: #E3EAF4;
+  --card-shadow: 0 10px 26px rgba(10, 30, 74, 0.09), 0 2px 8px rgba(10, 30, 74, 0.05);
+}
+html.dark {
+  --bg-app: #050F2A;
+  --bg-card: #0B1F4B;
+  --bg-subtle: #0E2150;
+  --bg-subtle-2: #16295C;
+  --text-secondary: #A9BBE4;
+  --border-subtle: #1E3570;
+  --card-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+/* Resplandor suave arriba (día) / halo azul (noche), sin degradados
+   en solapas ni botones: solo ambiente de fondo. */
+.duna-shell {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(560px 380px at 50% -160px, rgba(11, 79, 255, 0.14), rgba(255, 196, 0, 0.10) 55%, transparent 72%);
+  background-repeat: no-repeat;
+}
+html.dark .duna-shell {
+  background-image:
+    radial-gradient(560px 380px at 50% -160px, rgba(11, 79, 255, 0.30), rgba(255, 196, 0, 0.06) 55%, transparent 72%);
+}
+
+/* --- Encabezado: logo grande y visible, iconos en armonía --- */
+.app-head { padding: 18px 4px 10px; }
+.app-head .hlogo, .app-head .hlogo svg { height: 72px; }
+.app-head .hlogo { margin-top: 0; filter: drop-shadow(0 4px 10px rgba(10, 30, 74, 0.18)); }
+html.dark .app-head .hlogo { filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)); }
+.head-icons { gap: 8px; }
+.duna-icon-btn {
+  width: 36px; height: 36px; min-height: 36px;
+  border-radius: 12px; border: none;
+  background: #FFFFFF; color: #0A1E4A;
+  box-shadow: 0 6px 16px rgba(10, 30, 74, 0.14);
+}
+.duna-icon-btn::after { content: ''; position: absolute; inset: -2px; }
+.duna-icon-btn svg { width: 18px; height: 18px; }
+html.dark .duna-icon-btn {
+  background: rgba(22, 34, 60, 0.92); color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.40);
+}
+.duna-icon-btn:hover { color: #0B4FFF; }
+html.dark .duna-icon-btn:hover { color: #FFC400; }
+.duna-icon-btn.btn-checklist {
+  background: #FFC400; color: #0A1E4A; border: none;
+  box-shadow: 0 8px 18px rgba(255, 196, 0, 0.38);
+}
+html.dark .duna-icon-btn.btn-checklist { background: #FFC400; color: #0A1E4A; }
+.duna-icon-btn.btn-checklist svg { width: 18px; height: 18px; }
+.head-badge { background: #0A1E4A; color: #FFFFFF; }
+@media (max-width: 400px) {
+  .app-head { padding: 14px 0 8px; }
+  .app-head .hlogo, .app-head .hlogo svg { height: 62px; }
+  .head-icons { gap: 7px; }
+  .duna-icon-btn { width: 36px; height: 36px; min-height: 36px; }
+}
+
+/* --- Tablero premium: sin tarjeta detrás, solapas blancas mate --- */
+.flapboard, .board {
+  background: transparent; border: none; box-shadow: none;
+  padding: 0; color: var(--text-primary); overflow: visible;
+}
+.flapboard.urgent, .board.urgent { box-shadow: none; }
+.flap, .flap-word {
+  background: #FFFFFF; border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(10, 30, 74, 0.16);
+}
+html.dark .flap, html.dark .flap-word {
+  background: #FFFFFF; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.fh-top, .fh-bot, .leaf-top, .leaf-bot,
+html.light .fh-top, html.light .fh-bot, html.light .leaf-top, html.light .leaf-bot {
+  background-color: #FFFFFF;
+}
+.fg, html.light .fg { color: #071733; }
+.flap { height: 84px; max-width: 62px; }
+.flap-word { height: 84px; width: 58px; }
+.flap-word .w1, .flap-word .w2,
+html.light .flap-word .w1, html.light .flap-word .w2 { color: #071733; }
+.hinge { background: rgba(10, 30, 74, 0.18); height: 1.5px; }
+.flap-colon { color: #E0A800; }
+html.dark .flap-colon { color: #FFC400; }
+.flapboard.urgent .flap .fg, .board.urgent .flap .fg,
+html.light .flapboard.urgent .flap .fg, html.light .board.urgent .flap .fg { color: #071733; }
+/* Urgente SIN marco amarillo (corrección 2026-12-08): el anillo
+   inset asomaba por las esquinas detrás de las mitades blancas y
+   se veía como un marco roto. Solapas limpias como las muestras
+   06/08 en todos los estados; la urgencia la dicen los dígitos. */
+.flapboard.urgent .flap, .board.urgent .flap {
+  box-shadow: 0 10px 24px rgba(10, 30, 74, 0.16);
+}
+html.dark .flapboard.urgent .flap, html.dark .board.urgent .flap {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+/* YA tampoco lleva anillo amarillo alrededor de la celda palabra:
+   la celda ya es amarilla sólida, el anillo sobraba. */
+.flapboard.ya .flap-word, .board.ya .flap-word,
+html.light .flapboard.ya .flap-word, html.light .board.ya .flap-word {
+  box-shadow: 0 10px 24px rgba(10, 30, 74, 0.16);
+}
+html.dark .flapboard.ya .flap-word, html.dark .board.ya .flap-word {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.board.has-top .flap-row { margin-top: 14px; }
+.route-chip { border-radius: 8px; font-size: 15px; padding: 4px 11px; }
+html.dark .route-chip { background: #0A1E4A; color: #FFFFFF; }
+.board.urgent .route-chip, .board.ya .route-chip { background: #FFC400; color: #0A1E4A; }
+.live-pill, html.light .live-pill {
+  background: transparent; color: #1FA85C; padding: 0; font-size: 12px; letter-spacing: 0.08em;
+}
+html.dark .live-pill { color: #7DE8A8; }
+.live-dot, html.light .live-dot { background: #1FA85C; }
+
+/* --- Héroe tablero (muestra 06) --- */
+.hero-eyebrow {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.24em;
+  text-transform: uppercase; color: #7A89A8; text-align: left;
+}
+html.dark .hero-eyebrow { color: #8FA5D6; }
+.hero-title {
+  font-size: 31px; font-weight: 700; line-height: 1.12;
+  color: var(--text-primary); text-align: left; margin-top: 5px;
+}
+.hero-row {
+  display: flex; align-items: center; gap: 14px; margin-top: 18px; text-align: left;
+}
+.hero-row .flapboard { flex: none; }
+.hero-row .flaps { justify-content: flex-start; }
+.hero-side { min-width: 0; }
+.hero-dest { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-top: 8px; line-height: 1.25; }
+.hero-sub { font-size: 12px; font-weight: 600; color: #7A89A8; margin-top: 3px; line-height: 1.4; }
+html.dark .hero-sub { color: #A9BBE4; }
+.btn-ya-me-subi {
+  display: block; width: 100%; margin-top: 18px;
+  background: #FFC400; color: #0A1E4A; border-radius: 17px;
+  padding: 16px; text-align: center; font-size: 17px; font-weight: 700;
+  box-shadow: 0 14px 30px rgba(255, 196, 0, 0.38); cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.btn-ya-me-subi:active { transform: scale(0.985); }
+.departure-arrival { justify-content: flex-start; text-align: left; color: #7A89A8; }
+html.dark .departure-arrival { color: #A9BBE4; }
+
+/* --- Títulos de sección discretos, como la muestra --- */
+.section-label {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.24em;
+  color: #7A89A8; gap: 0;
+}
+html.dark .section-label { color: #8FA5D6; }
+.section-label::before, html.dark .section-label::before,
+.section-label.fav-head::before, .section-label.next::before,
+html.dark .section-label.next::before { display: none; }
+.section-label.next { color: #7A89A8; margin-top: 26px; margin-bottom: 10px; }
+html.dark .section-label.next { color: #8FA5D6; }
+
+/* --- Más opciones: botones Planear (marino) / Seguir (blanco) --- */
+.more-card {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  background: transparent; border: none; box-shadow: none; overflow: visible;
+}
+.more-row {
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; border-radius: 16px; min-height: 52px;
+  padding: 14px 10px; background: #FFFFFF; color: #0A1E4A;
+  box-shadow: 0 8px 22px rgba(10, 30, 74, 0.08);
+}
+html.dark .more-row { background: #16295C; color: #FFFFFF; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+.more-row + .more-row { border-top: none; }
+.more-row:first-child { background: #0A1E4A; color: #FFFFFF; }
+html.dark .more-row:first-child { background: #FFC400; color: #0A1E4A; }
+.more-row:nth-child(3) { grid-column: span 2; }
+.more-row:hover { background: #FFFFFF; }
+.more-row:first-child:hover { background: #0A1E4A; }
+html.dark .more-row:hover { background: #1B3168; }
+html.dark .more-row:first-child:hover { background: #FFC400; }
+.more-row .more-ico, .more-row .more-sub, .more-row > svg { display: none; }
+.more-row .more-name { font-size: 14.5px; color: inherit; }
+
+/* --- Salidas / favoritas: tarjetas con chip en color de bus --- */
+.fav-list { gap: 10px; }
+.fav-row {
+  background: #FFFFFF; border: none; border-radius: 18px;
+  padding: 13px 15px; min-height: 64px;
+  box-shadow: 0 8px 22px rgba(10, 30, 74, 0.08);
+}
+html.dark .fav-row { background: #0E2150; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+.fav-row.selected {
+  background: #FFFFFF; border: none;
+  box-shadow: inset 0 0 0 2px #FFC400, 0 8px 22px rgba(10, 30, 74, 0.10);
+}
+html.dark .fav-row.selected { background: #12265A; }
+.fav-tile {
+  min-width: 52px; padding: 4px 9px; border: none; border-radius: 8px;
+  font-size: 14.5px; letter-spacing: 0.01em;
+}
+html.dark .fav-tile { background: #0A1E4A; }
+.fav-dot { display: none; }
+.fav-dest { font-size: 16px; }
+.fav-time { font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; color: #1FA85C; text-transform: uppercase; }
+html.dark .fav-time { color: #7DE8A8; }
+.fav-time .num { font-size: 12.5px; color: inherit; }
+.fav-time .min { font-size: 12.5px; color: inherit; letter-spacing: 0.05em; }
+.fav-time.urg, .fav-time.urg .num { color: #D97706; }
+html.dark .fav-time.urg, html.dark .fav-time.urg .num { color: #FFC400; }
+.fav-time.far, .fav-time.far .num, .fav-time.far .min { color: #7A89A8; }
+html.dark .fav-time.far, html.dark .fav-time.far .num, html.dark .fav-time.far .min { color: #8FA5D6; }
+
+/* --- Barra inferior: píldora flotante, activa amarilla --- */
+.dock-btn.on::before {
+  top: 2px; width: 54px; height: 32px; background: #FFC400;
+  box-shadow: 0 8px 18px rgba(255, 196, 0, 0.35);
+}
+
+/* --- Tarjeta tablero flotante sobre el mapa (muestras 08/09) --- */
+.map-board-card {
+  background: rgba(7, 23, 51, 0.95); color: #FFFFFF;
+  border-radius: 26px; padding: 16px 18px;
+  box-shadow: 0 20px 42px rgba(7, 23, 51, 0.45);
+  backdrop-filter: blur(16px);
+}
+.map-board-card .flap { height: 60px; max-width: 44px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+.map-board-card .fg { font-size: 38px; }
+.map-board-card .flap-colon { font-size: 28px; color: #FFC400; }
+.app-head .duna-wordmark { height: 72px; }
+@media (max-width: 400px) { .app-head .duna-wordmark { height: 62px; } }
+/* Logo grande SIN fondo sobre el mapa (muestras 08/09): solo sombra suave. */
+.map-logo .duna-wordmark { height: 64px; filter: drop-shadow(0 4px 10px rgba(10, 30, 74, 0.30)); }
+/* Corrección héroe premium: las solapas necesitan ancho fijo dentro
+   de la fila (con flex:1 colapsaban a 0 junto a la columna del chip). */
+.hero-row .flap { flex: none; width: 56px; max-width: 56px; }
+.hero-row .flaps { flex: none; }
+.map-board-card .flap { flex: none; width: 42px; max-width: 42px; }
+.map-board-card .flaps { flex: none; }
+@media (max-width: 380px) {
+  .hero-row .flap { width: 50px; max-width: 50px; height: 76px; }
+}
+/* Píldora activa del dock visible sobre la tarjeta flotante. */
+.dock-btn { isolation: isolate; }
+/* Buscador: sin caja gris dentro de la píldora. */
+#duna-destino { background: transparent !important; box-shadow: none !important; }
+.hero-row .flapboard { width: 256px; }
+.map-board-card .flapboard { width: 198px; }
+@media (max-width: 380px) { .hero-row .flapboard { width: 232px; } }
+.hero-row .flapboard, .map-board-card .flapboard { flex: none; }
+.map-board-card { padding: 15px 16px; }
+.map-board-card .flap { width: 38px; max-width: 38px; height: 54px; }
+.map-board-card .flapboard { width: 180px; }
+.map-board-card .fg { font-size: 32px; }
+/* Tarjeta tablero del mapa: solapas un poco menores para que el
+   destino y la línea De/A quepan completos sin truncar (2026-12-08). */
+.map-board-card .flap { width: 36px; max-width: 36px; height: 52px; }
+.map-board-card .flapboard { width: 170px; }
+.map-board-card .fg { font-size: 30px; }
+
+/* Revisión premium 2026-12-08: controles de zoom del mapa en armonía */
+.maplibregl-ctrl-group { border-radius: 14px !important; overflow: hidden; box-shadow: 0 8px 20px rgba(10,30,74,.18) !important; }
+html.dark .maplibregl-ctrl-group { background: rgba(16,28,52,.96) !important; }
+html.dark .maplibregl-ctrl-group button { filter: invert(1); }
+html.light .flapboard.urgent, html.light .board.urgent,
+html.dark .flapboard.urgent, html.dark .board.urgent { box-shadow: none; background: transparent; border: none; }
+
+/* Mapa ampliado pantalla completa (Jose 2026-12-08): los controles de
+   zoom bajan bajo el buscador flotante y quedan en armonía con el tema. */
+.map-fullscreen .maplibregl-ctrl-top-right { margin-top: 196px; margin-right: 14px; }
+.map-fullscreen .maplibregl-ctrl-group { border-radius: 16px !important; }
+.map-fullscreen .maplibregl-ctrl-group button { width: 42px; height: 42px; }
+
+/* Columna derecha del tablero (2026-12-08): destino y hora sin
+   partirse feo; la columna respira y las solapas ceden un poco
+   en pantallas estrechas. Solapas blancas día/noche, sin tocar. */
+.hero-side { flex: 1 1 auto; }
+.hero-dest { font-size: 14.5px; line-height: 1.3; text-wrap: balance; }
+.hero-sub { font-size: 12.5px; line-height: 1.45; }
+@media (max-width: 420px) {
+  .hero-row { gap: 12px; }
+  .hero-row .flapboard { width: 238px; }
+  .hero-row .flap { width: 52px; max-width: 52px; }
+}
+.map-fullscreen .map-top-controls { top: 196px; left: 14px; }
+
+/* ==========================================================================
+   EMBELLECIMIENTO PREMIUM (Jose, 2026-12-08)
+   Misma dirección aprobada, sin estructura tipo banco: tablero de
+   solapas, buscador primero, logo/iconos reales, amarillo #FFC400 y
+   marino/noche. Esta capa solo da profundidad, aire, superficies
+   consistentes y microinteracciones suaves a toda la app.
+   ========================================================================== */
+:root, html.light {
+  --bg-app: #F3F6FC;
+  --bg-subtle: #EDF2FA;
+  --bg-subtle-2: #E1EAF7;
+  --text-secondary: #526488;
+  --border-subtle: rgba(10, 30, 74, 0.09);
+  --border-strong: rgba(10, 30, 74, 0.16);
+  --card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 1px rgba(10, 30, 74, 0.055),
+    0 18px 42px rgba(10, 30, 74, 0.10),
+    0 3px 10px rgba(10, 30, 74, 0.055);
+  --surface-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 0 0 1px rgba(10, 30, 74, 0.055),
+    0 14px 34px rgba(10, 30, 74, 0.09),
+    0 2px 8px rgba(10, 30, 74, 0.045);
+  --lift-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(10, 30, 74, 0.06),
+    0 22px 48px rgba(10, 30, 74, 0.14),
+    0 4px 14px rgba(10, 30, 74, 0.07);
+  --yellow-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 14px 30px rgba(255, 196, 0, 0.34),
+    0 3px 10px rgba(214, 154, 0, 0.18);
+  --navy-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 34px rgba(10, 30, 74, 0.24),
+    0 3px 10px rgba(10, 30, 74, 0.14);
+}
+html.dark {
+  --bg-subtle: #0D214F;
+  --bg-subtle-2: #162B5E;
+  --text-secondary: #B7C7EA;
+  --border-subtle: rgba(143, 165, 214, 0.20);
+  --border-strong: rgba(143, 165, 214, 0.32);
+  --card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(143, 165, 214, 0.13),
+    0 20px 46px rgba(0, 0, 0, 0.46),
+    0 4px 14px rgba(0, 0, 0, 0.30);
+  --surface-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    inset 0 0 0 1px rgba(143, 165, 214, 0.12),
+    0 16px 38px rgba(0, 0, 0, 0.42),
+    0 3px 12px rgba(0, 0, 0, 0.28);
+  --lift-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(143, 165, 214, 0.16),
+    0 26px 56px rgba(0, 0, 0, 0.55),
+    0 5px 16px rgba(0, 0, 0, 0.34);
+  --yellow-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 16px 34px rgba(255, 196, 0, 0.27),
+    0 3px 12px rgba(0, 0, 0, 0.32);
+  --navy-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 18px 40px rgba(0, 0, 0, 0.46),
+    0 3px 12px rgba(0, 0, 0, 0.30);
+}
+/* Alto contraste conserva su contraste reforzado sobre esta capa. */
+html.a11y-high-contrast {
+  --text-secondary: #1E293B;
+  --border-subtle: #8FA3D9;
+  --border-strong: #64748B;
+}
+html.dark.a11y-high-contrast {
+  --text-secondary: #F4F6FF;
+  --border-subtle: #44557A;
+  --border-strong: #8FA3D9;
+}
+
+body { text-rendering: optimizeLegibility; }
+::selection { background: rgba(255, 196, 0, 0.42); color: #0A1E4A; }
+.duna-shell {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(620px 420px at 50% -180px, rgba(11, 79, 255, 0.16), rgba(255, 196, 0, 0.10) 54%, transparent 73%),
+    radial-gradient(440px 340px at -150px 560px, rgba(11, 79, 255, 0.075), transparent 72%),
+    radial-gradient(460px 360px at calc(100% + 170px) 1120px, rgba(255, 196, 0, 0.065), transparent 72%),
+    linear-gradient(180deg, #F8FAFE 0%, #F3F6FC 42%, #EEF3FA 100%);
+  background-repeat: no-repeat;
+}
+html.dark .duna-shell {
+  background-image:
+    radial-gradient(640px 440px at 50% -190px, rgba(11, 79, 255, 0.34), rgba(255, 196, 0, 0.065) 54%, transparent 74%),
+    radial-gradient(460px 360px at -160px 600px, rgba(11, 79, 255, 0.14), transparent 72%),
+    radial-gradient(480px 380px at calc(100% + 180px) 1180px, rgba(255, 196, 0, 0.045), transparent 72%),
+    linear-gradient(180deg, #071733 0%, #050F2A 44%, #030A1E 100%);
+}
+
+/* Aire y alineación: logo, buscador y tarjetas comparten el mismo eje. */
+.duna-shell > header > div { padding-left: 18px; padding-right: 18px; }
+.duna-shell .app-head { padding-left: 0; padding-right: 0; padding-top: 16px; padding-bottom: 12px; }
+.duna-shell main { padding-left: 18px; padding-right: 18px; }
+@media (max-width: 380px) {
+  .duna-shell > header > div { padding-left: 14px; padding-right: 14px; }
+  .duna-shell main { padding-left: 14px; padding-right: 14px; }
+}
+.duna-shell h1, .duna-shell h2, .duna-shell h3, .duna-shell h4 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.duna-shell p, .duna-shell li { text-wrap: pretty; }
+.section-label {
+  color: #66779B;
+  letter-spacing: 0.22em;
+  line-height: 1.45;
+}
+html.dark .section-label { color: #93A9D8; }
+
+/* Superficies: un mismo radio, borde interior y sombra en capas.
+   Solo contenedores; botones e inputs reciben su propio acabado. */
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[19px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[20px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[22px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[26px]"] {
+  border-radius: 24px;
+  box-shadow: var(--surface-shadow);
+}
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[26px]"] {
+  border-radius: 27px;
+  box-shadow: var(--lift-shadow);
+}
+.duna-shell main .bg-white[class*="rounded-"] {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(248, 250, 255, 0.16));
+}
+html.dark .duna-shell main .bg-white[class*="rounded-"] {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.038), rgba(255, 255, 255, 0.004));
+}
+.duna-card { border-radius: 24px; box-shadow: var(--surface-shadow); }
+.duna-shell main button[class*="rounded-2xl"] {
+  border-radius: 18px;
+  box-shadow: var(--surface-shadow);
+}
+.duna-shell main button[class*="rounded-full"],
+.duna-shell main a[class*="rounded-full"] {
+  box-shadow: 0 7px 18px rgba(10, 30, 74, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+html.dark .duna-shell main button[class*="rounded-full"],
+html.dark .duna-shell main a[class*="rounded-full"] {
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Botones: respuesta táctil serena y sombras según su color real. */
+.duna-shell button,
+.duna-shell a[href] {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.22s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    filter 0.2s ease;
+}
+.duna-shell button:active:not(.dock-btn):not(.duna-icon-btn):not([class*="-translate"]),
+.duna-shell a[href]:active:not([class*="-translate"]) {
+  transform: scale(0.985);
+}
+.duna-shell button[class*=" bg-[#FFC400]"],
+.duna-shell button[class^="bg-[#FFC400]"],
+.duna-shell a[class*=" bg-[#FFC400]"],
+.duna-shell a[class^="bg-[#FFC400]"],
+html.dark .duna-shell button[class*="dark:bg-[#FFC400]"],
+html.dark .duna-shell a[class*="dark:bg-[#FFC400]"] {
+  box-shadow: var(--yellow-shadow);
+}
+.duna-shell button[class*=" bg-[#0A1E4A]"],
+.duna-shell button[class^="bg-[#0A1E4A]"],
+.duna-shell a[class*=" bg-[#0A1E4A]"],
+.duna-shell a[class^="bg-[#0A1E4A]"] {
+  box-shadow: var(--navy-shadow);
+}
+.duna-shell button:disabled { box-shadow: none; }
+
+/* Campos: profundidad interior y foco amarillo inconfundible. */
+.duna-shell input:not(#duna-destino),
+.duna-shell select,
+.duna-shell textarea {
+  border-color: var(--border-subtle) !important;
+  box-shadow: inset 0 1px 3px rgba(10, 30, 74, 0.055), 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: border-color 0.2s ease, box-shadow 0.22s ease, background-color 0.2s ease;
+}
+html.dark .duna-shell input:not(#duna-destino),
+html.dark .duna-shell select,
+html.dark .duna-shell textarea {
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+.duna-shell input:not(#duna-destino):focus,
+.duna-shell select:focus,
+.duna-shell textarea:focus {
+  border-color: rgba(255, 196, 0, 0.78) !important;
+  box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.24), inset 0 1px 3px rgba(10, 30, 74, 0.045);
+  outline: none;
+}
+
+/* Encabezado: iconos gemelos, borde luminoso y badge con anillo. */
+.duna-icon-btn {
+  border: 1px solid rgba(10, 30, 74, 0.055);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 9px 22px rgba(10, 30, 74, 0.13),
+    0 2px 7px rgba(10, 30, 74, 0.07);
+}
+html.dark .duna-icon-btn {
+  border-color: rgba(143, 165, 214, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 11px 26px rgba(0, 0, 0, 0.42);
+}
+.duna-icon-btn.btn-checklist,
+html.dark .duna-icon-btn.btn-checklist {
+  border-color: rgba(214, 154, 0, 0.22);
+  box-shadow: var(--yellow-shadow);
+}
+.head-badge { box-shadow: 0 0 0 2.5px var(--bg-app), 0 5px 12px rgba(5, 15, 42, 0.28); }
+
+/* Rutas: buscador protagonista sin cambiar el orden aprobado. */
+.duna-shell label[for="duna-destino"] {
+  font-size: 18px;
+  letter-spacing: -0.018em;
+}
+.duna-shell main div[class*="rounded-[19px]"]:has(> #duna-destino) {
+  min-height: 58px;
+  border: 1px solid rgba(10, 30, 74, 0.055);
+  border-radius: 20px;
+  box-shadow: var(--lift-shadow);
+}
+html.dark .duna-shell main div[class*="rounded-[19px]"]:has(> #duna-destino) {
+  border-color: rgba(143, 165, 214, 0.16);
+}
+.duna-shell main div[class*="rounded-[19px]"]:has(> #duna-destino):focus-within {
+  border-color: rgba(255, 196, 0, 0.82);
+  box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.24), var(--lift-shadow);
+}
+.route-chip, .fav-tile {
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(5, 15, 42, 0.12),
+    0 7px 16px rgba(10, 30, 74, 0.16);
+  letter-spacing: 0.015em;
+}
+.live-pill { gap: 7px; }
+.live-dot { box-shadow: 0 0 0 3px rgba(31, 168, 92, 0.16); }
+html.dark .live-dot { box-shadow: 0 0 0 3px rgba(125, 232, 168, 0.15); }
+
+/* Tablero: halo ambiental detrás, solapas mate con sombra física. */
+.hero-row { position: relative; isolation: isolate; }
+.hero-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -22px;
+  right: 18%;
+  top: -24px;
+  bottom: -24px;
+  border-radius: 999px;
+  background:
+    radial-gradient(closest-side, rgba(255, 196, 0, 0.17), rgba(11, 79, 255, 0.075) 58%, transparent 76%);
+  pointer-events: none;
+}
+html.dark .hero-row::before {
+  background:
+    radial-gradient(closest-side, rgba(255, 196, 0, 0.13), rgba(11, 79, 255, 0.17) 58%, transparent 76%);
+}
+.hero-title { letter-spacing: -0.025em; }
+.flap, .flap-word { border-radius: 11px; }
+.fh-top, .leaf-top { border-radius: 11px 11px 0 0; }
+.fh-bot, .leaf-bot { border-radius: 0 0 11px 11px; }
+.flap, .flap-word,
+.flapboard.urgent .flap, .board.urgent .flap,
+.flapboard.ya .flap-word, .board.ya .flap-word {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 16px 32px rgba(10, 30, 74, 0.17),
+    0 3px 9px rgba(10, 30, 74, 0.10);
+}
+html.dark .flap, html.dark .flap-word,
+html.dark .flapboard.urgent .flap, html.dark .board.urgent .flap,
+html.dark .flapboard.ya .flap-word, html.dark .board.ya .flap-word {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 18px 36px rgba(0, 0, 0, 0.50),
+    0 3px 10px rgba(0, 0, 0, 0.34);
+}
+.boot-splash .flap {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 24px 48px rgba(0, 0, 0, 0.52);
+}
+.hinge { background: rgba(10, 30, 74, 0.16); }
+.btn-ya-me-subi {
+  border-radius: 18px;
+  box-shadow: var(--yellow-shadow);
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, filter 0.2s ease;
+}
+.btn-ya-me-subi:active {
+  transform: scale(0.985);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(255, 196, 0, 0.30);
+}
+
+/* Opciones y favoritas: filas con aire y respuesta al tacto. */
+.more-card { gap: 11px; }
+.more-row {
+  min-height: 56px;
+  border-radius: 18px;
+  box-shadow: var(--surface-shadow);
+}
+.more-row:first-child { box-shadow: var(--navy-shadow); }
+html.dark .more-row:first-child { box-shadow: var(--yellow-shadow); }
+.fav-list { gap: 11px; }
+.fav-row {
+  border-radius: 20px;
+  padding: 14px 15px;
+  box-shadow: var(--surface-shadow);
+}
+html.dark .fav-row { box-shadow: var(--surface-shadow); }
+.fav-row.selected {
+  box-shadow: inset 0 0 0 2px #FFC400, var(--lift-shadow);
+}
+.more-row[aria-expanded] > svg:last-child,
+.duna-shell button[aria-expanded] > svg:last-child {
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Iconos en casillas: mismo acabado en servicios, tarjeta y alertas. */
+.duna-shell main :where(span, div)[class*="rounded-xl"][class*=" bg-[#0A1E4A]"],
+.duna-shell main :where(span, div)[class*="rounded-2xl"][class*=" bg-[#0A1E4A]"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px rgba(10, 30, 74, 0.22);
+}
+.duna-shell main :where(span, div)[class*="rounded-xl"][class*=" bg-[#FFC400]"],
+.duna-shell main :where(span, div)[class*="rounded-2xl"][class*=" bg-[#FFC400]"],
+html.dark .duna-shell main :where(span, div)[class*="rounded-xl"][class*="dark:bg-[#FFC400]"],
+html.dark .duna-shell main :where(span, div)[class*="rounded-2xl"][class*="dark:bg-[#FFC400]"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 10px 22px rgba(255, 196, 0, 0.28);
+}
+
+/* Mi Tarjeta visual: profundidad propia sin cambiar su identidad. */
+.card-visual {
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 26px;
+  padding: 22px;
+  background-image:
+    radial-gradient(300px 220px at 108% -18%, rgba(255, 196, 0, 0.30), transparent 68%),
+    radial-gradient(340px 260px at -18% 118%, rgba(11, 79, 255, 0.38), transparent 72%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 48px rgba(5, 15, 42, 0.34),
+    0 5px 16px rgba(5, 15, 42, 0.20);
+}
+.card-visual-chip {
+  box-shadow:
+    inset 0 0 0 1px rgba(122, 83, 0, 0.28),
+    inset 0 -7px 0 rgba(122, 83, 0, 0.14),
+    0 5px 12px rgba(0, 0, 0, 0.22);
+}
+.card-visual-bar { height: 7px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.24); }
+.card-visual-bar i { box-shadow: 0 0 12px rgba(255, 196, 0, 0.48); }
+.card-visual-row { border-radius: 18px; box-shadow: var(--surface-shadow); }
+
+/* Apoyo: píldora final y tarjeta mensual con el mismo brillo cálido. */
+.duna-shell button[aria-label^="Apoyar a D' UNA"] {
+  min-height: 54px;
+  border-color: rgba(255, 255, 255, 0.10);
+  background-image: radial-gradient(260px 90px at 18% 0%, rgba(255, 196, 0, 0.07), transparent 72%);
+  box-shadow: var(--navy-shadow);
+}
+.duna-shell main section[aria-label="Apoya a D' UNA"] {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 24px 52px rgba(7, 23, 51, 0.38),
+    0 5px 16px rgba(7, 23, 51, 0.20);
+}
+
+/* Barra inferior: cristal suave, activa amarilla y etiqueta legible. */
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  border: 1px solid rgba(10, 30, 74, 0.065);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 22px 48px rgba(10, 30, 74, 0.20),
+    0 4px 14px rgba(10, 30, 74, 0.10);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+html.dark .duna-shell nav[aria-label^="Navegación principal"] > div {
+  border-color: rgba(143, 165, 214, 0.18);
+  background: rgba(10, 30, 74, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 24px 52px rgba(0, 0, 0, 0.55),
+    0 4px 16px rgba(0, 0, 0, 0.34);
+}
+.dock-btn { min-height: 54px; }
+.dock-btn.on::before {
+  top: 2px;
+  width: 58px;
+  height: 34px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 10px 22px rgba(255, 196, 0, 0.38);
+}
+.dock-btn > span { font-size: 10.5px; }
+.dock-btn:not(.on) { color: #68799C; }
+html.dark .dock-btn:not(.on) { color: #9DB1DC; }
+
+/* Mapa: controles flotantes en armonía y tablero con borde luminoso. */
+.map-board-card {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 26px 56px rgba(7, 23, 51, 0.50),
+    0 5px 18px rgba(7, 23, 51, 0.28);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+.duna-shell div[role="dialog"][aria-label^="Mapa ampliado"] button[class*="rounded-[14px]"],
+.duna-shell div[role="dialog"][aria-label^="Mapa ampliado"] button[class*="rounded-[19px]"] {
+  border: 1px solid rgba(10, 30, 74, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 13px 30px rgba(10, 30, 74, 0.20),
+    0 3px 10px rgba(10, 30, 74, 0.10);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+html.dark .duna-shell div[role="dialog"][aria-label^="Mapa ampliado"] button[class*="rounded-[14px]"],
+html.dark .duna-shell div[role="dialog"][aria-label^="Mapa ampliado"] button[class*="rounded-[19px]"] {
+  border-color: rgba(143, 165, 214, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 15px 34px rgba(0, 0, 0, 0.46);
+}
+.map-top-controls > div,
+.map-top-controls > button {
+  box-shadow: 0 10px 24px rgba(10, 30, 74, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.maplibregl-ctrl-group {
+  border: 1px solid rgba(10, 30, 74, 0.07) !important;
+  box-shadow: 0 14px 32px rgba(10, 30, 74, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+html.dark .maplibregl-ctrl-group {
+  border-color: rgba(143, 165, 214, 0.18) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Modales y paneles: entrada suave, superficie refinada, fondo con velo. */
+@keyframes duna-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes duna-rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes duna-modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-in, .animate-fade-in {
+  animation: duna-fade-in 0.24s ease both;
+}
+.duna-shell main > * {
+  animation: duna-rise-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.duna-shell main > *:nth-child(2) { animation-delay: 0.035s; }
+.duna-shell main > *:nth-child(3) { animation-delay: 0.07s; }
+.duna-shell main [id^="panel-"] {
+  animation: duna-rise-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"]) {
+  background-color: rgba(3, 10, 30, 0.64);
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+}
+.duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"]) > div[class*="rounded-"] {
+  border-radius: 26px;
+  border-color: rgba(10, 30, 74, 0.08);
+  box-shadow: var(--lift-shadow);
+  animation: duna-modal-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html.dark .duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"]) > div[class*="rounded-"] {
+  border-color: rgba(143, 165, 214, 0.20);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.004));
+}
+
+/* Movimiento reducido: sin entradas ni microescalas añadidas. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in, .animate-fade-in,
+  .duna-shell main > *,
+  .duna-shell main [id^="panel-"],
+  .duna-shell div.fixed.inset-0 > div[class*="rounded-"] {
+    animation: none !important;
+  }
+  .duna-shell button:active,
+  .duna-shell a[href]:active,
+  .btn-ya-me-subi:active {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   OPCIÓN 3 DÍA+NOCHE (aprobada por Jose 2026-12-10, muestras
+   opcion-3-dia / opcion-3-noche-corregida) — TODA la interfaz.
+   Space Grotesk en títulos, dígitos y botones principales; Inter en
+   texto. Logo e iconos de pestañas SIN tocar (Quicksand solo en el
+   logo). Amarillo #FFC400 exacto. Inicio siempre nocturno.
+   ========================================================================== */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk-variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-variable.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+:root, html.light {
+  --bg-app: #EAF1FE;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EDF3FE;
+  --bg-subtle-2: #DFEAFB;
+  --text-primary: #0A1E4A;
+  --text-secondary: #5B6B8F;
+  --border-subtle: #D6E2FA;
+  --border-strong: #BFD2F5;
+}
+html.dark {
+  --bg-app: #050F2A;
+  --bg-card: #0A1E4A;
+  --bg-subtle: #0C2456;
+  --bg-subtle-2: #122C63;
+  --text-primary: #FFFFFF;
+  --text-secondary: #9DB4E4;
+  --border-subtle: #1E3570;
+  --border-strong: #2A4688;
+}
+body, .duna-shell, button, input, select, textarea {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.duna-shell h1, .duna-shell h2, .duna-shell h3, .duna-shell h4,
+.hero-title, .board-dest, .route-chip, .fav-tile, .btn-ya-me-subi,
+.duna-slogan, .head-slogan, .section-label, .more-name,
+.boot-splash .boot-slogan {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+/* Dígitos del tablero en Space Grotesk (muestra); logo intacto. */
+.flap .fg, .flap-word .w1, .flap-word .w2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+.boot-splash .flap .fg { font-family: 'Quicksand', sans-serif; }
+
+/* Fondo con resplandores suaves de la muestra, en toda la app. */
+.duna-shell {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(340px 340px at calc(100% + 110px) -130px, rgba(11, 79, 255, 0.30), transparent 65%),
+    radial-gradient(300px 300px at -150px 330px, rgba(255, 196, 0, 0.34), transparent 65%),
+    linear-gradient(180deg, #E3EDFF 0%, #F2F7FF 45%, #EAF1FE 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+html.dark .duna-shell {
+  background-image:
+    radial-gradient(340px 340px at calc(100% + 110px) -130px, rgba(11, 79, 255, 0.50), transparent 65%),
+    radial-gradient(300px 300px at -150px 330px, rgba(255, 196, 0, 0.28), transparent 65%),
+    linear-gradient(180deg, #050F2A 0%, #050F2A 100%);
+}
+
+/* Encabezado: logo + eslogan pegado; iconos lista/ajustes/modo 40×40 r14 */
+.app-head { align-items: flex-start; padding-top: 20px; }
+.head-brand { display: flex; flex-direction: column; }
+.head-slogan {
+  font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em;
+  color: #0B4FFF; margin: -7px 0 0 10px; line-height: 1.2;
+}
+html.dark .head-slogan { color: #FFC400; }
+.head-icons { gap: 9px; padding-top: 8px; }
+.duna-icon-btn {
+  width: 40px; height: 40px; min-height: 40px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85); border: 1px solid #D6E2FA;
+  color: #0A1E4A; box-shadow: 0 6px 16px rgba(10, 30, 74, 0.10);
+}
+.duna-icon-btn svg { width: 20px; height: 20px; }
+html.dark .duna-icon-btn {
+  background: rgba(255, 255, 255, 0.07); border: 1px solid #1E3570;
+  color: #FFFFFF; box-shadow: none;
+}
+/* Lista igual que los demás (muestra): sin relleno amarillo. */
+.duna-icon-btn.btn-checklist, html.dark .duna-icon-btn.btn-checklist {
+  background: rgba(255, 255, 255, 0.85); color: #0A1E4A;
+  border: 1px solid #D6E2FA; box-shadow: 0 6px 16px rgba(10, 30, 74, 0.10);
+}
+html.dark .duna-icon-btn.btn-checklist {
+  background: rgba(255, 255, 255, 0.07); color: #FFFFFF; border-color: #1E3570; box-shadow: none;
+}
+.duna-icon-btn.btn-checklist svg { width: 20px; height: 20px; }
+.head-badge { background: #FFC400; color: #071733; font-family: 'Space Grotesk', sans-serif; }
+@media (max-width: 400px) {
+  .app-head { padding-top: 16px; }
+  .head-slogan { font-size: 12px; margin-left: 8px; }
+  .head-icons { gap: 7px; }
+  .duna-icon-btn { width: 38px; height: 38px; min-height: 38px; }
+}
+
+/* Tarjetas y superficies de TODAS las pestañas como la muestra */
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[19px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[20px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[22px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[26px]"] {
+  border: 1px solid #D6E2FA;
+  box-shadow: 0 12px 28px rgba(10, 30, 74, 0.10);
+}
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[19px]"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[20px]"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[22px]"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[26px]"] {
+  border-color: #1E3570;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+html.light .duna-shell main .bg-white[class*="rounded-"] { background-color: rgba(255,255,255,0.92); background-image: none; }
+html.dark .duna-shell main .bg-white[class*="rounded-"] { background-color: rgba(10,30,74,0.72); background-image: none; }
+
+/* Buscador protagonista (muestra) */
+.duna-shell main div[class*="rounded-[19px]"]:has(> #duna-destino) {
+  border-radius: 22px; border: 1px solid #D6E2FA;
+  background: rgba(255,255,255,0.92);
+  box-shadow: 0 16px 36px rgba(10, 30, 74, 0.14);
+}
+html.dark .duna-shell main div[class*="rounded-[19px]"]:has(> #duna-destino) {
+  background: rgba(10,30,74,0.72); border-color: #1E3570;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+}
+.duna-shell label[for="duna-destino"] { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+
+/* Tablero: tarjeta marino con solapas (día blancas / noche marino) */
+.flapboard, .board {
+  background: linear-gradient(165deg, #0C2560, #071733);
+  border: 1px solid rgba(30, 53, 112, 0.6);
+  border-radius: 28px; padding: 20px; color: #FFFFFF;
+  box-shadow: 0 24px 48px rgba(7, 23, 51, 0.34), 0 0 44px rgba(11, 79, 255, 0.20);
+}
+html.dark .flapboard, html.dark .board {
+  background: linear-gradient(165deg, rgba(10,30,74,0.92), rgba(7,23,51,0.96));
+  border-color: #1E3570;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.55), 0 0 44px rgba(11,79,255,0.22);
+}
+.board-dest, .hero-dest { color: #FFFFFF; }
+.board-sub, .hero-sub { color: #C7D5F5; }
+.hero-eyebrow { color: #9DB4E4; }
+.flap, .flap-word { background: #FFFFFF; border-radius: 13px; box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
+.fh-top, .fh-bot, .leaf-top, .leaf-bot { background-color: #FFFFFF; }
+.fg, .flap-word .w1, .flap-word .w2 { color: #071733; }
+.hinge { background: rgba(10,30,74,0.28); }
+html.dark .flap, html.dark .flap-word {
+  background: #0A1E4A; border: 1px solid #1E3570; box-shadow: 0 10px 22px rgba(0,0,0,0.5);
+}
+html.dark .fh-top, html.dark .fh-bot, html.dark .leaf-top, html.dark .leaf-bot { background-color: #0A1E4A; }
+html.dark .fg, html.dark .flap-word .w1, html.dark .flap-word .w2 { color: #FFFFFF; }
+html.dark .hinge { background: rgba(0,0,0,0.5); }
+.flap-colon, html.dark .flap-colon { color: #FFC400; text-shadow: 0 0 10px rgba(255,196,0,0.8); }
+.live-pill, html.light .live-pill, html.dark .live-pill {
+  background: #FFC400; color: #071733; border-radius: 999px;
+  padding: 5px 10px; font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; letter-spacing: 0.12em;
+  box-shadow: 0 0 18px rgba(255,196,0,0.55);
+}
+.live-dot { background: #071733; box-shadow: none; }
+.btn-ya-me-subi {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17.5px;
+  border-radius: 17px; box-shadow: 0 10px 26px rgba(255,196,0,0.38);
+}
+
+/* Barra inferior: dock de la muestra, etiquetas legibles día y noche */
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  border-radius: 27px; border: 1px solid #D6E2FA;
+  background: rgba(255,255,255,0.96);
+  box-shadow: 0 18px 40px rgba(10,30,74,0.18);
+}
+html.dark .duna-shell nav[aria-label^="Navegación principal"] > div {
+  border-color: #1E3570; background: rgba(10,30,74,0.96);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+}
+.dock-btn { font-family: 'Inter', sans-serif; }
+.dock-btn > span { font-size: 11px; font-weight: 700; }
+.dock-btn:not(.on) { color: #7A89A8; }
+html.dark .dock-btn:not(.on) { color: #D7E3FC; }
+.dock-btn.on { color: #0A1E4A; }
+html.dark .dock-btn.on { color: #FFC400; }
+.dock-btn.on > span { color: #0A1E4A !important; font-weight: 800; }
+html.dark .dock-btn.on > span { color: #FFC400 !important; }
+.dock-btn.on::before { width: 46px; height: 34px; top: 0; border-radius: 17px; background: #FFC400; }
+
+/* Splash SIEMPRE nocturno, eslogan pegado al logo */
+.boot-splash, html.light .boot-splash, html.dark .boot-splash {
+  background:
+    radial-gradient(380px 380px at calc(100% + 120px) -140px, rgba(11,79,255,0.55), transparent 65%),
+    radial-gradient(340px 340px at -160px calc(100% - 60px), rgba(255,196,0,0.30), transparent 65%),
+    #050F2A;
+  gap: 14px;
+}
+.boot-splash .boot-slogan { color: #FFC400; font-weight: 700; }
+.boot-splash .slogan-word { color: #FFC400; }
+.boot-splash .boot-sub { font-family: 'Inter', sans-serif; color: #C7D5F5; margin-top: 2px; }
+.boot-progress { margin-top: 10px; }
+/* Campos Desde/Hasta limpios como la muestra: sin caja interior. */
+.duna-shell main input { background-color: transparent !important; box-shadow: none !important; }
+/* Splash anterior, solo mejoras: eslogan pegado al logo. */
+.boot-splash { gap: 10px; }
+.boot-progress { margin-top: 4px; }
+.boot-splash .boot-caption { margin-top: -2px; }
+/* Tablero héroe dentro de su tarjeta marino sin desbordar. */
+.hero-row .flapboard { width: auto; }
+/* Tablero héroe como la muestra opción 3: tarjeta marino completa. */
+.board-hero {
+  margin-top: 16px; border-radius: 28px; padding: 20px;
+  background: linear-gradient(165deg, #0C2560, #071733);
+  border: 1px solid rgba(30,53,112,0.6); color: #FFFFFF;
+  box-shadow: 0 24px 48px rgba(7,23,51,0.34), 0 0 44px rgba(11,79,255,0.20);
+}
+html.dark .board-hero {
+  background: linear-gradient(165deg, rgba(10,30,74,0.92), rgba(7,23,51,0.96));
+  border-color: #1E3570;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.55), 0 0 44px rgba(11,79,255,0.22);
+}
+.board-hero .flapboard, .board-hero .board {
+  background: transparent; border: none; box-shadow: none; padding: 0;
+}
+.board-hero .hero-row { margin-top: 0; }
+.board-hero .departure-arrival { color: #C7D5F5; text-align: center; margin-top: 12px; }
+.board-hero .btn-ya-me-subi { margin-top: 14px; }
+.board-hero .hero-row .flapboard { width: 238px; flex: none; }
+@media (min-width: 421px) { .board-hero .hero-row .flapboard { width: 256px; } }
+html.dark .flapboard.urgent .flap .fg, html.dark .board.urgent .flap .fg,
+html.dark .flapboard.urgent .flap-word .w2, html.dark .board.urgent .flap-word .w2 { color: #FFFFFF; }
+.board-hero .departure-arrival span { color: #C7D5F5 !important; }
+.board-hero .departure-arrival .live-pill { color: #071733 !important; }
+
+/* === Pulido Jose 2026-12-10: iconos superiores transparentes y simétricos,
+   eslogan azul rey diurno, interfaz más fina en todas las pestañas === */
+/* Eslogan: azul rey exacto de la identidad en diurno; amarillo de noche. */
+html.light .head-slogan, .head-slogan { color: #0B4FFF; font-weight: 700; }
+html.dark .head-slogan { color: #FFC400; }
+/* Header alineado: logo+eslogan a la izquierda, iconos centrados con el logo. */
+.app-head { align-items: flex-start; }
+.head-icons {
+  display: flex; align-items: center; gap: 2px;
+  padding-top: 0; margin-top: 14px; margin-right: -8px;
+}
+/* Iconos sin fondo ni borde ni sombra: solo el trazo, simétricos. */
+.duna-icon-btn,
+.duna-icon-btn.btn-checklist,
+html.dark .duna-icon-btn,
+html.dark .duna-icon-btn.btn-checklist {
+  width: 42px; height: 42px; min-height: 42px; border-radius: 50%;
+  background: transparent; border: none; box-shadow: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #0A1E4A; transition: color .18s ease, transform .18s ease, background .18s ease;
+}
+html.dark .duna-icon-btn, html.dark .duna-icon-btn.btn-checklist { color: #FFFFFF; }
+.duna-icon-btn svg, .duna-icon-btn.btn-checklist svg {
+  width: 22px; height: 22px; stroke-width: 1.9; flex: none;
+}
+.duna-icon-btn:hover { background: rgba(11,79,255,.08); color: #0B4FFF; }
+html.dark .duna-icon-btn:hover { background: rgba(255,196,0,.12); color: #FFC400; }
+.duna-icon-btn:active { transform: scale(.92); background: rgba(11,79,255,.12); }
+html.dark .duna-icon-btn:active { background: rgba(255,196,0,.16); }
+.head-badge {
+  position: absolute; top: 1px; right: 0; min-width: 17px; height: 17px;
+  padding: 0 4px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(255,196,0,.5);
+}
+@media (max-width: 400px) {
+  .head-icons { margin-top: 10px; gap: 0; }
+  .duna-icon-btn, .duna-icon-btn.btn-checklist { width: 40px; height: 40px; min-height: 40px; }
+}
+/* Pulido general: jerarquía, aire y sombras más suaves */
+.duna-shell main { padding-bottom: 118px; }
+.duna-shell h1, .duna-shell h2 { letter-spacing: -0.02em; }
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"] {
+  box-shadow: 0 10px 30px rgba(10,30,74,.09), 0 2px 8px rgba(10,30,74,.05);
+}
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"] {
+  box-shadow: 0 14px 34px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.duna-shell main button { transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+.duna-shell main button:active { transform: scale(.985); }
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 38px rgba(10,30,74,.16), inset 0 1px 0 rgba(255,255,255,.7);
+}
+html.dark .duna-shell nav[aria-label^="Navegación principal"] > div {
+  box-shadow: 0 16px 38px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* === Limpieza tipo BBVA (Jose 2026-12-10): orden, aire, jerarquía clara,
+   nada recargado; identidad D' UNA intacta (logo, #FFC400, tablero) === */
+.duna-shell {
+  background-image:
+    radial-gradient(420px 300px at calc(100% + 160px) -180px, rgba(11,79,255,.14), transparent 65%),
+    linear-gradient(180deg, #EEF3FE 0%, #F7FAFF 40%, #F2F6FE 100%);
+}
+html.dark .duna-shell {
+  background-image:
+    radial-gradient(420px 300px at calc(100% + 160px) -180px, rgba(11,79,255,.28), transparent 65%),
+    linear-gradient(180deg, #050F2A 0%, #061233 100%);
+}
+.duna-shell main { padding-top: 6px; }
+.duna-shell main > * + * { margin-top: 18px; }
+.duna-shell h1 { font-size: 26px; line-height: 1.15; font-weight: 700; }
+.duna-shell h2 { font-size: 19px; line-height: 1.25; font-weight: 700; }
+.duna-shell main p { line-height: 1.5; }
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"] {
+  border-color: #E1EAFB; box-shadow: 0 4px 18px rgba(10,30,74,.06);
+}
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"] {
+  border-color: #1C3268; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+.board-hero, .flapboard, .board { box-shadow: 0 14px 34px rgba(7,23,51,.22); }
+html.dark .board-hero, html.dark .flapboard, html.dark .board { box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+.btn-ya-me-subi { box-shadow: 0 6px 18px rgba(255,196,0,.30); }
+.live-pill { box-shadow: none; }
+.duna-shell nav[aria-label^="Navegación principal"] > div { box-shadow: 0 10px 28px rgba(10,30,74,.12); }
+html.dark .duna-shell nav[aria-label^="Navegación principal"] > div { box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+
+/* === Corrección Jose 2026-12-10 (2): azul ORIGINAL del eslogan +
+   simetría real de iconos superiores ===
+   El eslogan original de la app (.duna-slogan, antes de la opción 3)
+   era var(--text-secondary) = #44557A de día, no el azul rey.
+   Se restaura ese azul; de noche sigue amarillo #FFC400. */
+html.light .head-slogan, .head-slogan { color: #44557A; font-weight: 600; }
+html.dark .head-slogan { color: #FFC400; font-weight: 600; }
+/* Tres iconos: cajas idénticas 42×42, hueco igual de 6 px, sin
+   márgenes negativos; grupo centrado verticalmente con el logo
+   (logo 72 px → (72-42)/2 = 15; ≤400 px logo 62 → 10). */
+.head-icons {
+  display: grid; grid-template-columns: repeat(3, 42px);
+  align-items: center; justify-items: center;
+  gap: 6px; padding: 0; margin: 15px 0 0 0;
+}
+.duna-icon-btn, .duna-icon-btn.btn-checklist {
+  width: 42px; height: 42px; min-height: 42px;
+  margin: 0; padding: 0; background: transparent; border: none;
+  box-shadow: none; position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.duna-icon-btn svg { width: 22px; height: 22px; display: block; flex: none; }
+.head-badge { top: 2px; right: 2px; }
+@media (max-width: 400px) {
+  .head-icons { grid-template-columns: repeat(3, 42px); gap: 6px; margin-top: 10px; }
+  .duna-icon-btn, .duna-icon-btn.btn-checklist { width: 42px; height: 42px; min-height: 42px; }
+}
+
+/* === Simetría pestañas inferiores (Jose 2026-12-10) ===
+   Iconos reales sin tocar; solo alineación: 5 columnas iguales,
+   caja de icono idéntica 46×34 en todas, mismo tamaño óptico
+   (sin escala en la activa), etiquetas a la misma altura y
+   píldora activa centrada sobre su icono. */
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  align-items: stretch; padding: 8px 8px 10px;
+}
+.dock-btn {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; gap: 4px;
+  min-height: 56px; margin: 0; padding: 0;
+}
+.dock-btn > div {
+  width: 46px; height: 34px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.dock-btn svg { width: 23px; height: 23px; display: block; transform: none !important; }
+.dock-btn > span {
+  height: 14px; line-height: 14px; font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; white-space: nowrap;
+}
+.dock-btn.on::before {
+  width: 46px; height: 34px; top: 0; left: 50%;
+  transform: translateX(-50%); border-radius: 17px; background: #FFC400;
+}
+
+.dock-btn svg { scale: 1 !important; }
+
+/* === Corrección Jose 2026-12-10 (3): eslogan azul oscuro marino +
+   iconos superiores pegados a la derecha ===
+   Eslogan diurno en azul oscuro como el de la app (marino #0A1E4A),
+   no grisáceo ni rey; de noche amarillo #FFC400.
+   Iconos: grupo desplazado a la derecha para que el margen óptico
+   del último icono iguale el margen izquierdo del logo (la caja
+   42×42 con glifo 22 dejaba ~10 px de aire invisible a la derecha,
+   por eso se veían cerca del logo). Simetría interna intacta:
+   cajas 42×42, hueco igual de 6 px, fondo transparente, centro
+   vertical = centro del logo. */
+html.light .head-slogan, .head-slogan { color: #0A1E4A; font-weight: 700; }
+html.dark .head-slogan { color: #FFC400; font-weight: 700; }
+.app-head { justify-content: space-between; }
+.head-icons { margin-right: -10px; margin-left: auto; }
+
+/* === Limpia y hermosa (Jose 2026-12-10, 4): pestañas con tamaño
+   óptico uniforme de verdad + limpieza general tipo BBVA ===
+   Los dibujos de los iconos NO se tocan; se compensa su tamaño
+   óptico: Ciudades/Mi Tarjeta son anchos y bajos (se ven pequeños),
+   Más servicios es cuadrado y pesado (se ve grande). Cada uno
+   lleva su tamaño para que la tinta ocupe lo mismo a la vista. */
+.duna-shell nav[aria-label^="Navegación principal"] { left: 14px; right: 14px; bottom: 12px; }
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  padding: 7px 6px 8px; border-radius: 24px;
+  background: #FFFFFF; border: 1px solid #E6EBF4;
+  box-shadow: 0 8px 24px rgba(10,30,74,.10);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html.dark .duna-shell nav[aria-label^="Navegación principal"] > div {
+  background: #0A1E4A; border-color: #1E3570;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+.dock-btn { gap: 3px; min-height: 54px; }
+.dock-btn > div { width: 48px; height: 32px; }
+.dock-btn.on::before {
+  width: 48px; height: 32px; border-radius: 16px;
+  background: #FFC400; box-shadow: none;
+}
+/* Tamaño óptico por icono (caja del svg; tinta resultante ~17 px) */
+.dock-btn:nth-child(1) svg { width: 24px; height: 24px; }                    /* Rutas */
+.dock-btn:nth-child(2) svg { width: 27px; height: 27px; stroke-width: 1.6; transform: translateY(-1px) !important; } /* Ciudades */
+.dock-btn:nth-child(3) svg { width: 22px; height: 22px; stroke-width: 1.8; } /* Más servicios */
+.dock-btn:nth-child(4) svg { width: 27px; height: 27px; stroke-width: 1.6; transform: translateY(-0.5px) !important; } /* Mi Tarjeta */
+.dock-btn:nth-child(5) svg { width: 24.5px; height: 24.5px; }                /* Alertas */
+.dock-btn:not(.on) { color: #8494B3; }
+html.dark .dock-btn:not(.on) { color: #A9BBE0; }
+.dock-btn > span { font-size: 10.5px; font-weight: 600; letter-spacing: 0; height: 13px; line-height: 13px; }
+.dock-btn.on > span { font-weight: 700; }
+
+/* Limpieza general: fondo sereno sin resplandores, tarjetas planas
+   con borde fino, sombras mínimas, jerarquía clara, más aire. */
+.duna-shell { background-image: none; background-color: #F6F8FC; }
+html.dark .duna-shell { background-image: none; background-color: #050F2A; }
+.duna-shell main { padding-bottom: 112px; }
+.duna-shell main > * + * { margin-top: 16px; }
+.duna-shell h1 { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+.duna-shell h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[19px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[20px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[22px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[26px]"] {
+  border: 1px solid #E6EBF4; box-shadow: none;
+}
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[19px]"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[20px]"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[22px]"],
+html.dark .duna-shell main :where(div, section, article, form, aside)[class*="rounded-[26px]"] {
+  border-color: #1C3268; box-shadow: none;
+}
+html.light .duna-shell main .bg-white[class*="rounded-"] { background-color: #FFFFFF; }
+html.dark .duna-shell main .bg-white[class*="rounded-"] { background-color: #0A1E4A; }
+/* Botones planos, sin brillo */
+.duna-shell main button { box-shadow: none !important; }
+.btn-ya-me-subi, .live-pill { box-shadow: none; }
+.flap-colon, html.dark .flap-colon { text-shadow: none; }
+/* Tablero sereno: marino plano, sombra mínima */
+.board-hero, .flapboard, .board {
+  background: #0A1E4A; border: 1px solid #0A1E4A;
+  box-shadow: 0 10px 26px rgba(10,30,74,.18);
+}
+html.dark .board-hero, html.dark .flapboard, html.dark .board {
+  background: #0A1E4A; border-color: #1E3570;
+  box-shadow: 0 10px 26px rgba(0,0,0,.40);
+}
+.flap, .flap-word { box-shadow: none; }
+html.dark .flap, html.dark .flap-word { box-shadow: none; }
+/* Chips de lugares: borde sólido fino, sin punteado */
+.duna-shell main button[class*="border-dashed"] {
+  border-style: solid !important; border-color: #E1E8F5 !important; background: #FFFFFF;
+}
+html.dark .duna-shell main button[class*="border-dashed"] {
+  border-color: #1E3570 !important; background: #0A1E4A;
+}
+
+/* Header más a la derecha (Jose insiste): grupo pegado al borde,
+   margen óptico del último glifo ~16 px, simetría interna intacta. */
+.head-icons { margin-right: -14px; margin-left: auto; }
+.head-badge { box-shadow: none; }
+.app-head .hlogo, html.dark .app-head .hlogo { filter: none; }
+/* Chips sin punteado también cuando el borde va en el contenedor */
+.duna-shell main [class*="border-dashed"] { border-style: solid !important; }
+
+/* === SIMETRÍA VISIBLE (Jose 2026-12-10, en serio) ===
+   Arriba: grupo COMPACTO pegado al borde derecho. Antes cajas 42 con
+   hueco 6 = 20 px de aire entre glifos: se veían separados y al centro.
+   Ahora cajas 36, hueco 2 (14 px entre glifos), margen óptico derecho
+   16 px = margen izquierdo del logo. Abajo: centros en grid 1fr×5 y
+   equilibrio ÓPTICO de etiquetas/iconos para que ningún hueco (Mi
+   Tarjeta→Alertas) se vea más grande que los demás. */
+.app-head { justify-content: space-between; width: 100%; }
+.head-icons {
+  display: grid; grid-template-columns: repeat(3, 36px);
+  gap: 2px; margin: 15px -7px 0 auto; padding: 0;
+  align-items: center; justify-items: center; flex: none;
+}
+.duna-icon-btn, .duna-icon-btn.btn-checklist {
+  width: 36px; height: 42px; min-height: 42px;
+  background: transparent; border: none; box-shadow: none;
+}
+.duna-icon-btn svg { width: 22px; height: 22px; }
+.head-badge { top: 0; right: -3px; }
+@media (max-width: 400px) {
+  .head-icons { grid-template-columns: repeat(3, 36px); gap: 2px; margin-top: 10px; }
+  .duna-icon-btn, .duna-icon-btn.btn-checklist { width: 36px; height: 42px; min-height: 42px; }
+}
+/* Dock: columnas idénticas, centros reales, equilibrio óptico */
+.duna-shell nav[aria-label^="Navegación principal"] { left: 12px; right: 12px; }
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 7px 2px 8px; align-items: stretch;
+}
+.dock-btn { min-width: 0; width: 100%; padding: 0; margin: 0; }
+.dock-btn > div { margin-inline: auto; }
+.dock-btn > span { width: 100%; text-align: center; justify-content: center; letter-spacing: .01em; }
+/* Etiquetas cortas un punto más grandes, la larga un punto menor:
+   los bloques de texto ocupan parecido y los huecos se ven iguales. */
+.dock-btn:nth-child(1) > span { font-size: 11px; }
+.dock-btn:nth-child(2) > span { font-size: 10.5px; }
+.dock-btn:nth-child(3) > span { font-size: 10px; }
+.dock-btn:nth-child(4) > span { font-size: 10.5px; }
+.dock-btn:nth-child(5) > span { font-size: 11px; }
+/* Iconos: tinta parecida; campana y tarjeta un poco más anchas */
+.dock-btn:nth-child(1) svg { width: 24px; height: 24px; }
+.dock-btn:nth-child(2) svg { width: 26px; height: 26px; }
+.dock-btn:nth-child(3) svg { width: 21px; height: 21px; }
+.dock-btn:nth-child(4) svg { width: 26px; height: 26px; }
+.dock-btn:nth-child(5) svg { width: 26px; height: 26px; }
+/* Identidad con moderación: pin amarillo ante el eslogan y etiquetas,
+   línea de ruta punteada bajo el tablero, bisagra fina en tarjetas. */
+.head-slogan { display: flex; align-items: center; gap: 6px; }
+.head-slogan::before {
+  content: ''; width: 7px; height: 7px; flex: none;
+  background: #FFC400; border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg); margin-left: 2px;
+}
+.section-label { display: inline-flex; align-items: center; gap: 6px; }
+.section-label::before {
+  content: ''; width: 6px; height: 6px; flex: none;
+  background: #FFC400; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+}
+.board-hero { position: relative; }
+.board-hero::after {
+  content: ''; position: absolute; left: 22px; right: 22px; bottom: 10px;
+  border-top: 2px dotted rgba(255,196,0,.55); pointer-events: none;
+}
+.duna-shell main h1 { letter-spacing: -0.025em; }
+
+/* === NEUMORFISMO SUAVE (Jose eligió material 5, 2026-12-10) ===
+   Relieve: luz arriba-izquierda, sombra abajo-derecha. Tarjetas del
+   color del fondo, píldora activa hundida, botones con relieve,
+   tablero marino con relieve. Legibilidad primero: texto marino/
+   blanco de alto contraste, amarillo #FFC400 exacto. */
+:root, html.light {
+  --neu-bg: #E9EEF6;
+  --neu-light: rgba(255,255,255,.95);
+  --neu-dark: rgba(163,177,198,.55);
+  --neu-raised: -8px -8px 18px var(--neu-light), 9px 9px 20px var(--neu-dark);
+  --neu-raised-sm: -5px -5px 12px var(--neu-light), 6px 6px 14px var(--neu-dark);
+  --neu-inset: inset 4px 4px 9px rgba(163,177,198,.50), inset -4px -4px 9px rgba(255,255,255,.92);
+  --bg-app: #E9EEF6; --bg-card: #E9EEF6; --bg-subtle: #E9EEF6; --bg-subtle-2: #DFE7F3;
+  --border-subtle: transparent; --border-strong: transparent;
+}
+html.dark {
+  --neu-bg: #081A3D;
+  --neu-light: rgba(38,68,135,.55);
+  --neu-dark: rgba(0,0,0,.60);
+  --neu-raised: -8px -8px 18px var(--neu-light), 9px 9px 20px var(--neu-dark);
+  --neu-raised-sm: -5px -5px 12px var(--neu-light), 6px 6px 14px var(--neu-dark);
+  --neu-inset: inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(38,68,135,.50);
+  --bg-app: #081A3D; --bg-card: #081A3D; --bg-subtle: #081A3D; --bg-subtle-2: #0C2456;
+  --border-subtle: transparent; --border-strong: transparent;
+}
+.duna-shell { background-color: var(--neu-bg); background-image: none; }
+/* Tarjetas: mismo color que el fondo, relieve suave, sin borde */
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-2xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-3xl"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[19px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[20px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[22px]"],
+.duna-shell main :where(div, section, article, form, aside)[class*="rounded-[26px]"] {
+  background-color: var(--neu-bg) !important; background-image: none !important;
+  border: none !important; box-shadow: var(--neu-raised);
+}
+html.light .duna-shell main .bg-white[class*="rounded-"],
+html.dark .duna-shell main .bg-white[class*="rounded-"] { background-color: var(--neu-bg); }
+/* Tablero marino con relieve (excepción de identidad) */
+.board-hero, .flapboard, .board {
+  background: linear-gradient(155deg, #0D2763, #071733) !important;
+  border: none !important;
+  box-shadow: -8px -8px 20px rgba(255,255,255,.75), 12px 14px 30px rgba(10,30,74,.42) !important;
+}
+html.dark .board-hero, html.dark .flapboard, html.dark .board {
+  box-shadow: -8px -8px 20px rgba(38,68,135,.45), 12px 14px 30px rgba(0,0,0,.65) !important;
+}
+.board-hero .flapboard, .board-hero .board { background: transparent !important; box-shadow: none !important; }
+.flap, .flap-word { box-shadow: inset 2px 2px 5px rgba(163,177,198,.45), inset -2px -2px 5px rgba(255,255,255,.9); }
+html.dark .flap, html.dark .flap-word { box-shadow: inset 2px 2px 6px rgba(0,0,0,.55), inset -2px -2px 6px rgba(38,68,135,.5); }
+/* Botones con relieve; amarillo protagonista, hundido al tocar */
+.duna-shell main button {
+  box-shadow: var(--neu-raised-sm) !important;
+  border-color: transparent !important;
+}
+.duna-shell main button:active { box-shadow: var(--neu-inset) !important; }
+.duna-shell main button[class*="bg-[#FFC400]"], .btn-ya-me-subi {
+  background: #FFC400 !important; color: #0A1E4A !important;
+  box-shadow: -6px -6px 14px rgba(255,255,255,.8), 8px 10px 20px rgba(214,164,0,.45) !important;
+}
+html.dark .duna-shell main button[class*="bg-[#FFC400]"], html.dark .btn-ya-me-subi {
+  box-shadow: -6px -6px 14px rgba(38,68,135,.4), 8px 10px 22px rgba(0,0,0,.6) !important;
+}
+.btn-ya-me-subi:active { box-shadow: inset 4px 4px 10px rgba(180,135,0,.55), inset -4px -4px 10px rgba(255,230,140,.8) !important; }
+/* Chips de lugares: relieve suave sobre el fondo */
+.duna-shell main button[class*="border-dashed"] {
+  background: var(--neu-bg) !important; border: none !important;
+  box-shadow: var(--neu-raised-sm) !important;
+}
+/* Campos de entrada hundidos (se escribe dentro del relieve) */
+.duna-shell main input, .duna-shell main select, .duna-shell main textarea {
+  background-color: var(--neu-bg) !important; border: none !important;
+  box-shadow: var(--neu-inset) !important; border-radius: 14px;
+}
+/* Dock neumórfico; píldora activa amarilla HUNDIDA */
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  background: var(--neu-bg) !important; border: none !important;
+  box-shadow: var(--neu-raised);
+}
+.dock-btn.on::before {
+  background: #FFC400;
+  box-shadow: inset 3px 3px 7px rgba(180,135,0,.60), inset -3px -3px 7px rgba(255,236,160,.85);
+}
+.dock-btn:not(.on) { color: #5B6B8F; }
+html.dark .dock-btn:not(.on) { color: #B9C9EC; }
+/* Iconos superiores: transparentes y simétricos (sin relieve) */
+.duna-icon-btn, .duna-icon-btn.btn-checklist {
+  background: transparent !important; box-shadow: none !important; border: none !important;
+}
+.duna-icon-btn:active { box-shadow: var(--neu-inset) !important; border-radius: 50%; }
+/* Eslogan: azul oscuro día / amarillo noche, pegado al logo, con pin */
+html.light .head-slogan, .head-slogan { color: #0A1E4A; font-weight: 700; }
+html.dark .head-slogan { color: #FFC400; font-weight: 700; }
+/* Modales con relieve sobre su velo */
+.duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"]) > div[class*="rounded-"] {
+  background-color: var(--neu-bg) !important; border: none !important;
+  box-shadow: var(--neu-raised);
+}
+
+/* Neumorfismo en tablero y cronómetro (precisión Jose): tarjeta
+   elevada con luz/sombra, solapas de dígitos hundidas en el tablero
+   con relieve interior, bisagra fina, dígitos legibles. */
+.board-hero {
+  background: linear-gradient(155deg, #0E2A68, #071733) !important;
+  box-shadow:
+    -10px -10px 24px rgba(255,255,255,.80),
+    14px 16px 34px rgba(10,30,74,.45),
+    inset 1px 1px 0 rgba(255,255,255,.14),
+    inset -1px -1px 0 rgba(0,0,0,.35) !important;
+}
+html.dark .board-hero {
+  box-shadow:
+    -10px -10px 24px rgba(38,68,135,.50),
+    14px 16px 34px rgba(0,0,0,.70),
+    inset 1px 1px 0 rgba(255,255,255,.10),
+    inset -1px -1px 0 rgba(0,0,0,.45) !important;
+}
+/* Solapas del cronómetro: hundidas en la tarjeta marino */
+.flap, .flap-word {
+  border: none !important;
+  box-shadow:
+    inset 4px 4px 9px rgba(10,30,74,.28),
+    inset -4px -4px 9px rgba(255,255,255,.95),
+    3px 4px 10px rgba(0,0,0,.35) !important;
+}
+html.dark .flap, html.dark .flap-word {
+  background: #0A1E4A !important;
+  box-shadow:
+    inset 4px 4px 10px rgba(0,0,0,.65),
+    inset -4px -4px 10px rgba(46,80,155,.55),
+    3px 4px 10px rgba(0,0,0,.50) !important;
+}
+.hinge { background: rgba(10,30,74,.30); box-shadow: 0 1px 0 rgba(255,255,255,.55); }
+html.dark .hinge { background: rgba(0,0,0,.55); box-shadow: 0 1px 0 rgba(120,155,225,.35); }
+.flap-colon { color: #FFC400; text-shadow: 2px 2px 4px rgba(0,0,0,.45); }
+.live-pill {
+  box-shadow: inset 2px 2px 5px rgba(180,135,0,.55), inset -2px -2px 5px rgba(255,236,160,.85) !important;
+}
+
+/* Campos dentro de tarjeta elevada: sin caja interior, solo texto */
+.duna-shell main input, .duna-shell main select, .duna-shell main textarea {
+  background-color: transparent !important; box-shadow: none !important;
+}
+
+/* === Iconos limpios sin texto (Jose aprobó muestra iconos-limpios,
+   2026-12-11): línea fina uniforme 1.5 estilo Muse, pestañas solo
+   iconos, seleccionada resaltada píldora amarilla hundida + trazo
+   grueso. Arriba compactos a la derecha simétricos. Neumorfismo e
+   identidad marino/amarillo intactos. === */
+.dock-btn { min-height: 48px; gap: 0; }
+.dock-btn > div { width: 52px; height: 36px; }
+.dock-btn.on::before {
+  width: 52px; height: 36px; border-radius: 18px; background: #FFC400;
+  box-shadow: inset 3px 3px 7px rgba(180,135,0,.60), inset -3px -3px 7px rgba(255,236,160,.85);
+}
+.dock-btn svg { stroke-width: 1.5; }
+.dock-btn.on svg { stroke-width: 2.1; color: #0A1E4A; }
+html.dark .dock-btn.on svg { color: #0A1E4A; }
+.dock-btn:nth-child(1) svg { width: 25px; height: 25px; }
+.dock-btn:nth-child(2) svg { width: 27px; height: 27px; }
+.dock-btn:nth-child(3) svg { width: 23px; height: 23px; }
+.dock-btn:nth-child(4) svg { width: 27px; height: 27px; }
+.dock-btn:nth-child(5) svg { width: 25px; height: 25px; }
+.duna-icon-btn svg { stroke-width: 1.5; }
+
+/* === ACABADO FINAL cerámica mate + relieve (Jose 2026-12-11) ===
+   Referencia rutas-light.png: tamaños de logo/eslogan/título y relieve
+   neumórfico elegante INTACTOS. Solo cambia el acabado: mate cerámica
+   en toda la app (sin brillos ni glows, sombras suaves difusas),
+   día marino/amarillo mate, noche acento azul oscuro del eslogan
+   #0A1E4A en vez del amarillo chillón; pin amarillo mate siempre,
+   eslogan día azul oscuro / noche amarillo mate. */
+:root, html.light {
+  --neu-bg: #EAEEF5;
+  --neu-light: rgba(255,255,255,.92);
+  --neu-dark: rgba(163,177,198,.48);
+  --bg-app: #EAEEF5; --bg-card: #EAEEF5; --bg-subtle: #EAEEF5;
+}
+html.dark {
+  --neu-bg: #081831;
+  --neu-light: rgba(38,68,135,.48);
+  --neu-dark: rgba(0,0,0,.55);
+  --bg-app: #081831; --bg-card: #081831; --bg-subtle: #081831;
+}
+/* Amarillo mate diurno en botones, píldora, EN VIVO, badge y pines */
+html.light .duna-shell main button[class*="bg-[#FFC400]"],
+html.light .btn-ya-me-subi {
+  background: #E3B505 !important;
+  box-shadow: -6px -6px 14px rgba(255,255,255,.85), 8px 10px 20px rgba(176,138,4,.38) !important;
+}
+html.light .dock-btn.on::before { background: #E3B505; }
+html.light .live-pill { background: #E3B505; }
+.head-badge { background: #E3B505; }
+.head-slogan::before, .section-label::before { background: #DFAF0A; }
+html.light .head-slogan, .head-slogan { color: #0A1E4A; }
+html.dark .head-slogan { color: #DFAF0A; }
+.flap-colon, html.dark .flap-colon { color: #DFAF0A; text-shadow: none; }
+/* Noche: acento azul oscuro del eslogan en vez de amarillo chillón */
+html.dark .duna-shell main button[class*="bg-[#FFC400]"],
+html.dark .duna-shell main button[class*="dark:bg-[#FFC400]"],
+html.dark .btn-ya-me-subi {
+  background: #0A1E4A !important; color: #FFFFFF !important;
+  box-shadow: -6px -6px 14px rgba(38,68,135,.45), 8px 10px 22px rgba(0,0,0,.55),
+    inset 1px 1px 0 rgba(255,255,255,.10) !important;
+}
+html.dark .duna-shell main button[class*="bg-[#FFC400]"] *,
+html.dark .btn-ya-me-subi * { color: #FFFFFF !important; }
+html.dark .dock-btn.on::before {
+  background: #0A1E4A;
+  box-shadow: inset 3px 3px 7px rgba(0,0,0,.55), inset -3px -3px 7px rgba(46,80,155,.55);
+}
+html.dark .dock-btn.on svg { color: #FFFFFF; }
+html.dark .live-pill {
+  background: #0A1E4A; color: #FFFFFF;
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,.55), inset -2px -2px 5px rgba(46,80,155,.55) !important;
+}
+html.dark .live-dot { background: #DFAF0A; }
+html.dark .head-badge { background: #0A1E4A; color: #FFFFFF; }
+/* Tablero mate: marino plano con relieve, sin degradado brillante */
+.board-hero, .flapboard, .board {
+  background: #0A1E4A !important;
+}
+html.dark .board-hero, html.dark .flapboard, html.dark .board {
+  background: #0A1E4A !important;
+}
+.board-hero .flapboard, .board-hero .board { background: transparent !important; }
+
+/* Neumorfismo a TODO, hasta el cronómetro (Jose 2026-12-11):
+   tablero elevado con luz/sombra y solapas de dígitos con relieve
+   neumórfico hundido, día y noche, acabado mate cerámica. */
+.board-hero {
+  box-shadow:
+    -10px -10px 24px rgba(255,255,255,.85),
+    14px 16px 34px rgba(10,30,74,.40),
+    inset 1px 1px 0 rgba(255,255,255,.12),
+    inset -1px -1px 0 rgba(0,0,0,.30) !important;
+}
+html.dark .board-hero {
+  box-shadow:
+    -10px -10px 24px rgba(38,68,135,.45),
+    14px 16px 34px rgba(0,0,0,.65),
+    inset 1px 1px 0 rgba(255,255,255,.08),
+    inset -1px -1px 0 rgba(0,0,0,.40) !important;
+}
+.flap, .flap-word {
+  box-shadow:
+    inset 4px 4px 9px rgba(10,30,74,.26),
+    inset -4px -4px 9px rgba(255,255,255,.95),
+    3px 4px 10px rgba(0,0,0,.32) !important;
+}
+html.dark .flap, html.dark .flap-word {
+  box-shadow:
+    inset 4px 4px 10px rgba(0,0,0,.62),
+    inset -4px -4px 10px rgba(46,80,155,.52),
+    3px 4px 10px rgba(0,0,0,.48) !important;
+}
+
+/* Inicio NORMAL, sin neumorfismo (Jose 2026-12-11): solapas
+   normales marino con letras blancas y sombra suave normal;
+   la palabra cambiante del eslogan va plana, sin caja. */
+.boot-splash, html.light .boot-splash, html.dark .boot-splash { background: #081831; }
+.boot-splash .boot-board { background: transparent; box-shadow: none; }
+.boot-splash .boot-progress { background: transparent; box-shadow: none; }
+.boot-splash .flap, .boot-splash .fh-top, .boot-splash .leaf-top { background: #0C2145; }
+.boot-splash .fh-bot, .boot-splash .leaf-bot { background: #0A1E4A; }
+.boot-splash .flap,
+html.dark .boot-splash .flap,
+html.light .boot-splash .flap {
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35) !important;
+}
+.boot-splash .boot-pin svg { filter: drop-shadow(0 2px 3px rgba(5,15,42,0.55)); }
+.boot-splash .fg { color: #EDF1F8; }
+.boot-splash .boot-slogan { color: #EDF1F8; }
+.boot-splash .slogan-word {
+  color: #DFAF0A;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none !important;
+}
+
+/* === Dock compacto y simétrico (Jose 2026-12-11) ===
+   Al quitar las etiquetas quedó el hueco de las palabras abajo:
+   los iconos iban pegados arriba (justify-content: flex-start,
+   píldora en top: 0) y sobraban ~20 px bajo la píldora.
+   Ahora: dock más bajo (52 px en vez de 63), iconos centrados
+   verticalmente y píldora seleccionada centrada sobre su icono,
+   con el mismo aire arriba y abajo (8 px). Día y noche. */
+.duna-shell nav[aria-label^="Navegación principal"] > div {
+  padding: 4px 2px;
+  align-items: center;
+}
+.dock-btn {
+  min-height: 44px;
+  height: 44px;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+}
+.dock-btn > div {
+  width: 52px;
+  height: 36px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dock-btn.on::before {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 36px;
+}
+/* El dock bajó 11 px: el contenido recupera ese aire al final. */
+.duna-shell main { padding-bottom: 100px; }
+
+/* === Neumorfismo en TODO: modales (Jose 2026-12-11) ===
+   Ajustes, Lista de Salida y demás modales: el contenedor ya era
+   neumórfico, pero dentro todo iba plano (tarjetas, filas, botones,
+   segmentado e interruptores sin relieve). Ahora: tarjetas y filas
+   elevadas, botones con relieve (hundidos al tocar), segmentado e
+   interruptores en surco hundido, campos hundidos, fila marcada de
+   la lista hundida. Día y noche, mate cerámica. */
+.duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"])
+  :is(div, form)[class*="rounded-xl"][class*="border"] {
+  background: var(--neu-bg) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-raised-sm);
+}
+/* Chips pequeños de icono dentro de una fila: hundidos */
+.duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"])
+  div[class*="w-7"][class*="rounded-lg"][class*="border"] {
+  background: var(--neu-bg) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-inset);
+}
+/* Botones de modal con relieve; los principales de color se quedan */
+.duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"])
+  button:not([role="switch"]):not([class*="bg-[#FFC400]"]):not([class*="bg-[#0A1E4A]"]) {
+  background: var(--neu-bg);
+  border-color: transparent !important;
+  box-shadow: var(--neu-raised-sm);
+}
+.duna-shell div.fixed.inset-0:not(.focus-mode):not([aria-label^="Mapa ampliado"])
+  button:not([role="switch"]):active {
+  box-shadow: var(--neu-inset);
+}
+/* Segmentado (tamaño de texto): surco hundido, elegida hundida */
+.duna-shell div.fixed.inset-0 [role="group"][aria-label="Tamaño de texto"] {
+  background: var(--neu-bg) !important;
+  box-shadow: var(--neu-inset);
+}
+.duna-shell div.fixed.inset-0 [role="group"][aria-label="Tamaño de texto"] button {
+  background: transparent;
+  box-shadow: none;
+}
+.duna-shell div.fixed.inset-0 [role="group"][aria-label="Tamaño de texto"]
+  button[aria-pressed="true"] {
+  background: #E3B505;
+  color: #0A1E4A;
+  box-shadow: inset 3px 3px 7px rgba(180,135,0,.55), inset -3px -3px 7px rgba(255,236,160,.80);
+}
+html.dark .duna-shell div.fixed.inset-0 [role="group"][aria-label="Tamaño de texto"]
+  button[aria-pressed="true"] {
+  background: #0A1E4A;
+  color: #FFFFFF;
+  box-shadow: inset 3px 3px 7px rgba(0,0,0,.55), inset -3px -3px 7px rgba(46,80,155,.55);
+}
+/* Interruptores: pista hundida, perilla elevada */
+.duna-shell div.fixed.inset-0 button[role="switch"] {
+  background: var(--neu-bg) !important;
+  box-shadow: var(--neu-inset);
+}
+.duna-shell div.fixed.inset-0 button[role="switch"][aria-checked="true"] {
+  background: #E3B505 !important;
+  box-shadow: inset 3px 3px 7px rgba(180,135,0,.55), inset -3px -3px 7px rgba(255,236,160,.80);
+}
+html.dark .duna-shell div.fixed.inset-0 button[role="switch"][aria-checked="true"] {
+  background: #0A1E4A !important;
+  box-shadow: inset 3px 3px 7px rgba(0,0,0,.55), inset -3px -3px 7px rgba(46,80,155,.55);
+}
+.duna-shell div.fixed.inset-0 button[role="switch"] > div {
+  box-shadow: -3px -3px 7px var(--neu-light), 4px 4px 9px var(--neu-dark);
+}
+/* Campos de modal hundidos */
+.duna-shell div.fixed.inset-0 :is(input, select, textarea) {
+  background: var(--neu-bg) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-inset);
+}
+/* Fila ya marcada de la lista: hundida */
+.duna-shell div.fixed.inset-0 div[class*="rounded-xl"][class*="opacity-75"] {
+  box-shadow: var(--neu-inset);
+}
+/* Noche mate en modales: fuera el amarillo chillón */
+html.dark .duna-shell div.fixed.inset-0 [class*="dark:text-[#FFC400]"] {
+  color: #DFAF0A !important;
+}
+html.dark .duna-shell div.fixed.inset-0 span[class*="dark:bg-[#FFC400]"] {
+  background: #DFAF0A !important;
+}
+html.dark .duna-shell div.fixed.inset-0 svg[class*="dark:fill-[#FFC400]"] {
+  fill: #DFAF0A;
+}
+
+/* Ajustes finos modales: perilla del interruptor visible y chip de
+   encabezado de la lista legible de noche (antes iba sobre amarillo). */
+.duna-shell div.fixed.inset-0 button[role="switch"] > div {
+  background: #FFFFFF !important;
+}
+html.dark .duna-shell div.fixed.inset-0 button[role="switch"] > div {
+  background: #D7E3FC !important;
+}
+html.dark .duna-shell div.fixed.inset-0
+  div[class*="w-8"][class*="rounded-xl"][class*="border"] {
+  color: #DFAF0A;
+}
