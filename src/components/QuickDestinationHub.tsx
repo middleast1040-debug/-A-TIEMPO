@@ -36,9 +36,10 @@ function loadRecents(): string[] {
 const iconFor = (k: IconKind) => k === 'home' ? <Home className="w-4 h-4" /> : k === 'work' ? <Briefcase className="w-4 h-4" /> : k === 'study' ? <GraduationCap className="w-4 h-4" /> : k === 'airport' ? <Plane className="w-4 h-4" /> : <MapPin className="w-4 h-4" />;
 
 /** Campo de búsqueda reutilizable: paradas oficiales + lugares (aprox.). */
-function SearchField({ cityId, isBogota, label, value, placeholder, accent, onPick, rightButton }: {
+function SearchField({ cityId, isBogota, label, value, placeholder, accent, onPick, rightButton, inputId, nextInputId }: {
   cityId: string; isBogota: boolean; label: string; value: string; placeholder: string;
   accent: 'origin' | 'dest'; onPick: (name: string) => void; rightButton?: React.ReactNode;
+  inputId?: string; nextInputId?: string;
 }) {
   const [query, setQuery] = useState<string | null>(null);
   const [places, setPlaces] = useState<PlaceResult[]>([]);
@@ -55,13 +56,22 @@ function SearchField({ cityId, isBogota, label, value, placeholder, accent, onPi
     }
     return () => { cancelled = true; };
   }, [query, debounced, isBogota]);
-  const pick = (name: string) => { onPick(name); setQuery(null); setPlaces([]); setStops([]); setFocused(false); };
+  // Orden lógico (Jose, 2026-12-12): al elegir Desde se pasa a
+  // Hasta; al elegir Hasta se cierra el teclado y queda a la
+  // vista «Ver cómo llegar». Sin saltos de scroll.
+  const pick = (name: string) => {
+    onPick(name); setQuery(null); setPlaces([]); setStops([]); setFocused(false);
+    window.setTimeout(() => {
+      if (nextInputId) document.getElementById(nextInputId)?.focus({ preventScroll: true });
+      else (document.activeElement as HTMLElement | null)?.blur();
+    }, 60);
+  };
   return (
     <div className="relative">
       <div className="flex items-center gap-2.5 bg-white dark:bg-[#101C34]/95 rounded-[17px] px-4 py-3 shadow-[0_10px_24px_rgba(10,30,74,0.12)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.45)] focus-within:ring-2 focus-within:ring-[#FFC400]">
         <span aria-hidden className={`shrink-0 w-2.5 h-2.5 ${accent === 'origin' ? 'rounded-full bg-[#0A1E4A] dark:bg-white ring-4 ring-[#0A1E4A]/10 dark:ring-white/15' : 'rounded-[3px] bg-[#FFC400] ring-4 ring-[#FFC400]/25'}`} />
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A89A8] dark:text-[#8FA5D6] w-11 shrink-0">{label}</span>
-        <input type="text" aria-label={label} value={query ?? value} placeholder={placeholder}
+        <input id={inputId} type="text" aria-label={label} value={query ?? value} placeholder={placeholder}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={(e) => { setFocused(true); setQuery(''); }}
           onBlur={() => window.setTimeout(() => { setFocused(false); setQuery(null); }, 180)}
@@ -138,7 +148,7 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
       <label className="block text-[19px] font-bold text-[#0A1E4A] dark:text-white">¿Adónde vas?</label>
 
       <div className="relative space-y-2">
-        <SearchField cityId={citySystem.id} isBogota={isBogota} label="Desde" accent="origin"
+        <SearchField inputId="duna-desde" nextInputId="duna-hasta" cityId={citySystem.id} isBogota={isBogota} label="Desde" accent="origin"
           value={currentOrigin} placeholder="Mi ubicación o tu parada…"
           onPick={(name) => onSelectDestination(currentDestination, name)}
           rightButton={<button type="button" onClick={useGps} disabled={gpsBusy} aria-label="Usar mi ubicación" title="Mi ubicación"
@@ -149,7 +159,7 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
           className="absolute right-16 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#0A1E4A] dark:bg-[#FFC400] text-white dark:text-[#0A1E4A] shadow-lg flex items-center justify-center active:scale-95 transition">
           <ArrowUpDown className="w-4 h-4" />
         </button>
-        <SearchField cityId={citySystem.id} isBogota={isBogota} label="Hasta" accent="dest"
+        <SearchField inputId="duna-hasta" cityId={citySystem.id} isBogota={isBogota} label="Hasta" accent="dest"
           value={currentDestination} placeholder="Estación, dirección o lugar…"
           onPick={(name) => { addRecent(name); onSelectDestination(name, currentOrigin); }} />
       </div>

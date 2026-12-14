@@ -1000,13 +1000,68 @@ export default function App() {
                   if (orig) setOriginStop(orig);
                   handleCalculate();
                   setShowMore(true);
-                  toggleRutasPanel('planner');
-                  window.setTimeout(() => {
-                    document.querySelector('#panel-planificador')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }, 250);
+                  setOpenRutasPanel('planner');
                 }}
               />
             </div>
+            {/* Opciones de viaje JUSTO bajo el planner (Jose,
+                2026-12-12): al tocar «Ver cómo llegar» aparecen
+                aquí, en orden lógico, sin bajar de golpe hasta
+                «Más opciones». */}
+                  {openRutasPanel === 'planner' && (
+                    <div id="panel-planificador" className="mt-3">
+                      <MultimodalPlanner
+                        cityId={selectedCityId}
+                        cityName={currentCitySystem.name}
+                        defaultOriginStopId={
+                          (GTFS_STOPS[selectedCityId] || GTFS_STOPS.bogota || []).find(
+                            (s) => s.stop_name.toLowerCase() === originStop.toLowerCase(),
+                          )?.stop_id ?? 'BOG-01'
+                        }
+                        defaultDestinationStopId={
+                          (GTFS_STOPS[selectedCityId] || GTFS_STOPS.bogota || []).find(
+                            (s) => s.stop_name.toLowerCase() === destinationStop.toLowerCase(),
+                          )?.stop_id ?? 'BOG-05'
+                        }
+                        userLat={journeyPosition?.lat}
+                        userLon={journeyPosition?.lon}
+                      />
+                      {/* Comparar rutas (simplificación 2026-11-24): antes
+                          era fila del hub «Tu viaje»; ahora vive aquí, en
+                          Rutas, junto al planificador que la alimenta. */}
+                      <div className="mt-3">
+                        <button
+                          type="button"
+                          onClick={() => setShowCompare((v) => !v)}
+                          aria-expanded={showCompare}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold text-[#0A1E4A] dark:text-[#FFC400]"
+                        >
+                          <ArrowLeftRight className="w-4 h-4" />
+                          {showCompare ? 'Ocultar comparación' : 'Comparar rutas'}
+                        </button>
+                      </div>
+                      {showCompare && (
+                        <div className="mt-3">
+                          <RouteCompare
+                            routes={routes}
+                            currentRouteId={selectedRouteId}
+                            originStop={originStop}
+                            destinationStop={destinationStop}
+                            walkingMinutes={walkingMinutes}
+                            bufferMinutes={bufferMinutes}
+                            currentTimeMs={currentTimeMs}
+                            onSelectRoute={(routeId) => {
+                              setSelectedRouteId(routeId);
+                              handleCalculate();
+                              window.setTimeout(() => {
+                                document.querySelector('#resultadoCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }, 120);
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
             {currentRoute && (
               <SelectionSummary
                 originStop={originStop}
@@ -1016,10 +1071,7 @@ export default function App() {
                 routeType={currentRoute.type}
                 onPlanTrip={() => {
                   setShowMore(true);
-                  toggleRutasPanel('planner');
-                  window.setTimeout(() => {
-                    document.querySelector('#panel-planificador')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }, 200);
+                  setOpenRutasPanel('planner');
                 }}
               />
             )}
@@ -1104,14 +1156,6 @@ export default function App() {
               </h3>
               <>
                   <div className="more-card mt-3">
-                    <button type="button" onClick={() => toggleRutasPanel('planner')} aria-expanded={openRutasPanel === 'planner'} className="more-row">
-                      <span className="more-ico"><RouteIcon className="w-5 h-5" /></span>
-                      <span>
-                        <span className="more-name block">Planear viaje</span>
-                        <span className="more-sub block">Origen → destino · 4 criterios</span>
-                      </span>
-                      {openRutasPanel === 'planner' ? <ChevronDown className="w-4 h-4 duna-muted" /> : <ChevronRight className="w-4 h-4 duna-muted" />}
-                    </button>
                     <button type="button" onClick={() => toggleRutasPanel('followed')} aria-expanded={openRutasPanel === 'followed'} className="more-row">
                       <span className="more-ico"><Bell className="w-5 h-5" /></span>
                       <span>
@@ -1147,60 +1191,6 @@ export default function App() {
                         initialCode={trackedBusCode ?? undefined}
                         followRequestId={trackedBusNonce}
                       />
-                    </div>
-                  )}
-                  {openRutasPanel === 'planner' && (
-                    <div id="panel-planificador" className="mt-3">
-                      <MultimodalPlanner
-                        cityId={selectedCityId}
-                        cityName={currentCitySystem.name}
-                        defaultOriginStopId={
-                          (GTFS_STOPS[selectedCityId] || GTFS_STOPS.bogota || []).find(
-                            (s) => s.stop_name.toLowerCase() === originStop.toLowerCase(),
-                          )?.stop_id ?? 'BOG-01'
-                        }
-                        defaultDestinationStopId={
-                          (GTFS_STOPS[selectedCityId] || GTFS_STOPS.bogota || []).find(
-                            (s) => s.stop_name.toLowerCase() === destinationStop.toLowerCase(),
-                          )?.stop_id ?? 'BOG-05'
-                        }
-                        userLat={journeyPosition?.lat}
-                        userLon={journeyPosition?.lon}
-                      />
-                      {/* Comparar rutas (simplificación 2026-11-24): antes
-                          era fila del hub «Tu viaje»; ahora vive aquí, en
-                          Rutas, junto al planificador que la alimenta. */}
-                      <div className="mt-3">
-                        <button
-                          type="button"
-                          onClick={() => setShowCompare((v) => !v)}
-                          aria-expanded={showCompare}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold text-[#0A1E4A] dark:text-[#FFC400]"
-                        >
-                          <ArrowLeftRight className="w-4 h-4" />
-                          {showCompare ? 'Ocultar comparación' : 'Comparar rutas'}
-                        </button>
-                      </div>
-                      {showCompare && (
-                        <div className="mt-3">
-                          <RouteCompare
-                            routes={routes}
-                            currentRouteId={selectedRouteId}
-                            originStop={originStop}
-                            destinationStop={destinationStop}
-                            walkingMinutes={walkingMinutes}
-                            bufferMinutes={bufferMinutes}
-                            currentTimeMs={currentTimeMs}
-                            onSelectRoute={(routeId) => {
-                              setSelectedRouteId(routeId);
-                              handleCalculate();
-                              window.setTimeout(() => {
-                                document.querySelector('#resultadoCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                              }, 120);
-                            }}
-                          />
-                        </div>
-                      )}
                     </div>
                   )}
                   {openRutasPanel === 'followed' && (
