@@ -74,7 +74,7 @@ export function getCardTypeDisplay(card: TuLlaveCard, cityId?: string): CardType
 
   // Bogotá (TuLlave / SITP)
   if (card.transMiPassPlan?.isActive) {
-    return { label: 'TransMiPass', desc: 'Abono 65 Ingresos / 30 Días (ejemplo)' };
+    return { label: 'TransMiPass', desc: 'Abono 65 ingresos / 30 días' };
   }
 
   switch (card.type) {
@@ -83,11 +83,17 @@ export function getCardTypeDisplay(card: TuLlaveCard, cityId?: string): CardType
     case 'basica':
       return { label: 'TuLlave Básica', desc: 'Al Portador • Tarifa Estándar' };
     case 'sisben':
-      return { label: 'TuLlave Sisbén', desc: 'Tarifa reducida (ejemplo)' };
+      return { label: 'TuLlave Sisbén', desc: 'Pasajes gratis mensuales según perfil' };
     case 'adulto_mayor':
       return { label: 'TuLlave Adulto Mayor', desc: 'Beneficio Preferencial +62' };
     case 'estudiantil':
-      return { label: 'TuLlave Estudiantil', desc: 'Beneficio Escolar Distrital' };
+      return { label: 'TuLlave personalizada · Estudiante', desc: 'Subsidio escolar sobre tarjeta personalizada' };
+    case 'hibrida':
+      return { label: 'Híbrida bancaria', desc: 'Plástico bancario aliado' };
+    case 'discapacidad':
+      return { label: 'TuLlave Discapacidad', desc: 'Pasajes gratis mensuales según perfil' };
+    case 'transmipass':
+      return { label: 'TransMiPass', desc: 'Abono 65 ingresos / 30 días' };
     case 'eventual':
       return { label: 'TuLlave Univiaje', desc: 'Viaje Único / Turista' };
     default:
@@ -149,28 +155,11 @@ export const TuLlaveCardGraphic: React.FC<TuLlaveCardGraphicProps> = ({
       };
     }
 
-    // Bogotá TuLlave variants:
-    if (card.type === 'basica') {
-      // TuLlave Básica (gráfica en azul, identidad D' UNA)
-      return {
-        name: 'TuLlave Básica',
-        subtitle: 'Tarjeta Básica Clásica • Al Portador',
-        gradient: 'from-[#0A1E4A] via-[#0B4FFF] to-[#0A1E4A]',
-        border: 'border-[#FFC400]',
-        accent: 'text-[#FFC400]',
-        glow: 'bg-[#0B4FFF]/20',
-      };
-    }
-
-    // Default: Iconic TuLlave Personalizada Roja Física
-    return {
-      name: 'TuLlave Plus',
-      subtitle: 'Tarjeta Roja Personalizada • SITP / TransMilenio',
-      gradient: 'from-[#0A1E4A] via-[#0B4FFF] to-[#0A1E4A]',
-      border: 'border-[#FFC400]',
-      accent: 'text-[#FFC400]',
-      glow: 'bg-[#0B4FFF]/20',
-    };
+    // Bogotá: el color físico lo elige el usuario (verde anterior,
+    // roja nueva, otro); el tipo va en la insignia, no en el color.
+    if (card.color === 'verde') return { name: 'TuLlave', subtitle: 'Tarjeta verde · SITP / TransMilenio', gradient: 'from-[#0B5D3B] via-[#12805C] to-[#073B26]', border: 'border-emerald-300/60', accent: 'text-emerald-200', glow: 'bg-emerald-400/20' };
+    if (card.color === 'roja') return { name: 'TuLlave', subtitle: 'Tarjeta roja · SITP / TransMilenio', gradient: 'from-[#7F1D1D] via-[#C62828] to-[#5F1212]', border: 'border-red-300/60', accent: 'text-red-200', glow: 'bg-red-400/20' };
+    return { name: 'TuLlave', subtitle: 'SITP / TransMilenio', gradient: 'from-[#0A1E4A] via-[#0B4FFF] to-[#0A1E4A]', border: 'border-[#FFC400]', accent: 'text-[#FFC400]', glow: 'bg-[#0B4FFF]/20' };
   };
 
   const cardTheme = getCardStyle();

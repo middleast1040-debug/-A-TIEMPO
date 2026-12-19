@@ -98,6 +98,7 @@ import { MultimodalPlanner } from './components/MultimodalPlanner';
    «Más servicios» (2 grupos cerrados, sin sexta pestaña). */
 import { MoreServicesHub } from './components/MoreServicesHub';
 import { TuLlaveNfcPanel } from './components/TuLlaveNfcPanel';
+import { SchematicMapPanel, BackupPanel, LanguagePanel } from './components/QueMasPanels';
 import type { NfcCardRead } from './services/tullaveNfcService';
 import { ServiceAlertsForRoute } from './components/ServiceAlertBanner';
 import { CancelledTripList } from './components/CancelledTripRow';
@@ -428,7 +429,11 @@ export default function App() {
   const [walkingMinutes, setWalkingMinutes] = useState<number>(5);
   const [bufferMinutes, setBufferMinutes] = useState<number>(1);
   const [intermediateStops, setIntermediateStops] = useState<string[]>([]);
-  const [favorites, setFavorites] = useState<FavoriteDestination[]>(INITIAL_FAVORITES);
+  const [favorites, setFavorites] = useState<FavoriteDestination[]>(() => {
+    try { const raw = localStorage.getItem('duna_favoritas_v1'); if (raw) return JSON.parse(raw); } catch { /* sin respaldo */ }
+    return INITIAL_FAVORITES;
+  });
+  useEffect(() => { try { localStorage.setItem('duna_favoritas_v1', JSON.stringify(favorites)); } catch { /* solo sesión */ } }, [favorites]);
   const [checklist, setChecklist] = useState<ExitChecklistItem[]>(INITIAL_CHECKLIST);
   const [isAlarmActive, setIsAlarmActive] = useState<boolean>(true);
   /** La alarma y el monitoreo van juntos: si no está monitoreando, el
@@ -490,6 +495,8 @@ export default function App() {
     | 'nearbyServices'
     | 'holidays'
     | 'communityReports'
+    | 'schematic'
+    | 'backupLang'
     | null;
   const [openServicePanel, setOpenServicePanel] = useState<ServicePanel>(null);
   const toggleServicePanel = (p: Exclude<ServicePanel, null>) =>
@@ -932,6 +939,20 @@ export default function App() {
   const handleUpdateCards = (updated: TuLlaveCard[]) => {
     setTullaveCards(updated);
     saveStoredCards(updated);
+  };
+
+  // Alias local (Jose, 2026-12-19): el NFC lee saldo/número/movimientos,
+  // no el nombre de la personalizada. El nombre que escriba queda solo
+  // en este teléfono y se muestra como titular/alias de esa tarjeta.
+  const handleRenameCard = (cardId: string, alias: string) => {
+    const cleanAlias = alias.trim().slice(0, 40);
+    handleUpdateCards(
+      tullaveCards.map((card) =>
+        card.id === cardId
+          ? { ...card, alias: cleanAlias || 'Mi TuLlave', cardholderName: cleanAlias }
+          : card,
+      ),
+    );
   };
 
   // Lectura NFC real: actualiza la tarjeta coincidente o crea Mi TuLlave.
@@ -1669,6 +1690,7 @@ export default function App() {
                 activeCardId={activeTuLlaveCard?.id}
                 onSelect={handleSelectCard}
                 onAddAnother={() => { setTuLlaveInitialTab('saldo'); setTuLlaveStartAdding(true); setIsTuLlaveModalOpen(true); }}
+                onRename={handleRenameCard}
               />
               <WeeklySpendCard transactions={tullaveTransactions} card={activeTuLlaveCard} />
               {selectedCityId === 'bogota' && <RechargeExternalButtons />}
@@ -1802,6 +1824,24 @@ export default function App() {
                       href: 'tel:123',
                     },
                     {
+                      id: 'mapa-esquematico',
+                      name: 'Mapa esquemático troncal',
+                      sub: 'Estaciones por corredor, sin conexión',
+                      icon: <MapPin className="w-5 h-5" />,
+                      kind: 'toggle',
+                      open: openServicePanel === 'schematic',
+                      onClick: () => toggleServicePanel('schematic'),
+                    },
+                    {
+                      id: 'respaldo-idioma',
+                      name: 'Respaldo e idioma / Backup & language',
+                      sub: 'Favoritas sin cuenta · English',
+                      icon: <Smartphone className="w-5 h-5" />,
+                      kind: 'toggle',
+                      open: openServicePanel === 'backupLang',
+                      onClick: () => toggleServicePanel('backupLang'),
+                    },
+                    {
                       id: 'reportes',
                       name: 'Reportes de la comunidad',
                       sub: 'Avisos de otros pasajeros: bus lleno, tarde o desvío',
@@ -1912,6 +1952,8 @@ export default function App() {
               )}
             </div>
           )}
+          {openServicePanel === 'schematic' && (<div className="mt-3"><SchematicMapPanel /></div>)}
+          {openServicePanel === 'backupLang' && (<div className="mt-3 space-y-3"><BackupPanel /><LanguagePanel /></div>)}
           {openServicePanel === 'communityReports' && currentRoute && (
             <div className="mt-3">
               <CommunityReportsPanel

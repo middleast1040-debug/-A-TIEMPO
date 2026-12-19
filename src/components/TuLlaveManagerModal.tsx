@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   TuLlaveCard,
   TuLlaveTransaction,
@@ -47,7 +47,6 @@ import {
   Camera,
   Bike,
   Ticket,
-  QrCode,
   Search,
   Sparkles,
   HelpCircle,
@@ -137,9 +136,13 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
   const [newCardType, setNewCardType] = useState<TuLlaveCardType>('personalizada');
   const [isScannerOpen, setIsScannerOpen] = useState(false);
 
-  // TuLlave Virtual QR State (Dynamic token with countdown)
-  const [isVirtualQrOpen, setIsVirtualQrOpen] = useState(false);
-  const [qrCountdownSeconds, setQrCountdownSeconds] = useState(60);
+  // Alias editable de la tarjeta guardada. El NFC no lee el nombre de
+  // la personalizada; este nombre es local, solo en este teléfono.
+  const [aliasDraft, setAliasDraft] = useState('');
+  const [aliasSaved, setAliasSaved] = useState(false);
+  const [colorDraft, setColorDraft] = useState<'verde'|'roja'|'otro'>('otro');
+  const [typeDraft, setTypeDraft] = useState<TuLlaveCardType>('personalizada');
+  const aliasCardIdRef = useRef<string | undefined>(undefined);
 
   // TransMiBici State
   const [biciSearchFilter, setBiciSearchFilter] = useState('');
@@ -169,23 +172,30 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
   };
   const [myLostReports, setMyLostReports] = useState<MyLostReport[]>(loadMyLostReports);
 
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isVirtualQrOpen) {
-      setQrCountdownSeconds(60);
-      interval = setInterval(() => {
-        setQrCountdownSeconds((prev) => (prev > 1 ? prev - 1 : 60));
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [isVirtualQrOpen]);
-
   // Un solo toque (2026-11-25): al abrir el modal con
   // initialAddCard, el formulario de añadir ya viene visible; al
   // abrirlo desde cualquier otro sitio, el formulario NO se abre
   // solo y se llega con su botón de siempre.
   useEffect(() => {
     if (isOpen) setIsAddingCard(initialAddCard);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  useEffect(() => {
+    const selected = cards.find((c) => c.id === selectedCardId) || cards[0];
+    if (aliasCardIdRef.current === selected?.id) return;
+    aliasCardIdRef.current = selected?.id;
+    setAliasDraft(selected?.alias === 'Mi TuLlave' ? '' : selected?.alias || ''); setColorDraft(selected?.color || 'otro'); setTypeDraft(selected?.type || 'personalizada');
+    setAliasSaved(false);
+  }, [cards, selectedCardId]);
+
+  // Al abrir Gestionar, refleja el alias guardado en Mi Tarjeta.
+  useEffect(() => {
+    if (!isOpen) return;
+    const selected = cards.find((c) => c.id === selectedCardId) || cards[0];
+    aliasCardIdRef.current = selected?.id;
+    setAliasDraft(selected?.alias === 'Mi TuLlave' ? '' : selected?.alias || ''); setColorDraft(selected?.color || 'otro'); setTypeDraft(selected?.type || 'personalizada');
+    setAliasSaved(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
@@ -196,6 +206,15 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
   const currentSystem = COLOMBIA_SYSTEMS[currentCardCity] || COLOMBIA_SYSTEMS.bogota;
   const currentCardFare = currentSystem.fare || 3550;
   const cardBrand = currentCard?.systemBrand || currentSystem.cardBrand;
+
+  const handleSaveAlias = () => {
+    if (!currentCard) return;
+    const cleanAlias = aliasDraft.trim().slice(0, 40);
+    onUpdateCards(cards.map((card) => card.id === currentCard.id
+      ? { ...card, alias: cleanAlias || 'Mi TuLlave', cardholderName: cleanAlias, color: colorDraft, type: typeDraft }
+      : card));
+    setAliasSaved(true);
+  };
 
   const handleScanCard = (scannedSerial: string, detectedType?: TuLlaveCardType) => {
     setIsAddingCard(true);
@@ -372,7 +391,7 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
 
   const handleRenewTransMiPass = () => {
     if (!currentCard) {
-      setStatusMessage({ type: 'info', text: 'Añade primero tu tarjeta para simular la activación de TransMiPass.' });
+      setStatusMessage({ type: 'info', text: 'Añade primero tu tarjeta ' });
       return;
     }
     const res = renewOrActivateTransMiPass(currentCard.id);
@@ -767,96 +786,47 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                 />
               )}
 
-              {/* Quick Actions Bar (solo con tarjeta) */}
               {currentCard && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleSimulateSwipe('transmilenio')}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-bold transition flex flex-col items-center gap-1.5 cursor-pointer text-center"
+                <form
+                  className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#1E3570] dark:bg-[#071733]"
+                  onSubmit={(event) => { event.preventDefault(); handleSaveAlias(); }}
                 >
-                  <Building2 className="w-4 h-4 text-[#0A1E4A] dark:text-[#FFC400]" />
-                  <span>Ingreso Troncal</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSimulateSwipe('sitp')}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-bold transition flex flex-col items-center gap-1.5 cursor-pointer text-center"
-                >
-                  <Radio className="w-4 h-4 text-[#0A1E4A]" />
-                  <span>Ingreso SITP</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSimulateSwipe('transbordo')}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-bold transition flex flex-col items-center gap-1.5 cursor-pointer text-center"
-                >
-                  <Clock className="w-4 h-4 text-[#0A1E4A] dark:text-[#FFC400]" />
-                  <span>Transbordo $0</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsVirtualQrOpen(!isVirtualQrOpen)}
-                  className="p-3 rounded-2xl bg-[#F5F5F5] dark:bg-[#050F2A] hover:bg-[#EEEEEE] dark:hover:bg-[#050F2A] border border-[#E5E5E5] dark:border-[#FFC400] text-[#0A1E4A] dark:text-[#FFC400] font-bold transition flex flex-col items-center gap-1.5 cursor-pointer text-center"
-                >
-                  <QrCode className="w-4 h-4" />
-                  <span>TuLlave QR</span>
-                </button>
-              </div>
-              )}
-
-              {/* TuLlave Virtual QR Section (If Toggled, solo con tarjeta) */}
-              {currentCard && isVirtualQrOpen && (
-                <div className="p-5 bg-gradient-to-br from-slate-900 to-slate-950 border border-[#FFC400] rounded-3xl text-center space-y-3 animate-in fade-in text-white shadow-xl">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-xs">
-                    <span className="font-bold flex items-center gap-1.5 text-[#FFC400]">
-                      <QrCode className="w-4 h-4" />
-                      Acceso Digital TuLlave QR
-                    </span>
-                    <span className="text-[10px] font-mono bg-[#0A1E4A] text-[#FFC400] px-2 py-0.5 rounded border border-[#FFC400]">
-                      Expira en {qrCountdownSeconds}s
-                    </span>
-                  </div>
-
-                  <p className="text-[11px] text-slate-300">
-                    Acerca este código al lector de barras 2D del torniquete para ingresar sin sacar el plástico físico.
+                  <label htmlFor="duna-manager-card-alias" className="text-sm font-black text-[#0A1E4A] dark:text-white">
+                    Nombre de esta tarjeta
+                  </label>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    El NFC no trae tu nombre, aunque esté personalizada. Escríbelo como alias; solo queda en tu teléfono.
                   </p>
-
-                  <div className="w-48 h-48 bg-white rounded-2xl p-3 mx-auto shadow-md flex items-center justify-center">
-                    {/* Simulated SVG QR Barcode with Animated Scan Line */}
-                    <div className="relative w-full h-full flex flex-col items-center justify-center">
-                      <div className="grid grid-cols-6 gap-1 w-full h-full p-1 opacity-90">
-                        {Array.from({ length: 36 }).map((_, i) => (
-                          <div
-                            key={i}
-                            className={`rounded-xs ${
-                              (i % 2 === 0 && i % 3 === 0) || i % 7 === 0 || i === 0 || i === 5 || i === 30 || i === 35
-                                ? 'bg-slate-950'
-                                : 'bg-slate-200'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <div className="absolute inset-x-0 h-1 bg-[#FFC400] shadow-[0_0_8px_#FFC400] animate-pulse" />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
-                    <span>Cédula: {currentCard?.documentNumber || '—'}</span>
-                    <button
-                      type="button"
-                      onClick={() => setQrCountdownSeconds(60)}
-                      className="text-[#FFC400] hover:underline flex items-center gap-1 font-bold cursor-pointer"
-                    >
-                      <RefreshCw className="w-3 h-3" />
-                      <span>Regenerar</span>
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      id="duna-manager-card-alias"
+                      type="text"
+                      value={aliasDraft}
+                      maxLength={40}
+                      onChange={(event) => { setAliasDraft(event.target.value); setAliasSaved(false); }}
+                      placeholder="Ej.: Jose"
+                      autoComplete="name"
+                      className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-[#0A1E4A] outline-none focus:border-[#0B4FFF] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white"
+                    />
+                    <button type="submit" className="shrink-0 rounded-xl bg-[#0A1E4A] px-3 py-2.5 text-sm font-black text-white dark:bg-[#FFC400] dark:text-[#071733]">
+                      Guardar
                     </button>
                   </div>
-                </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Color físico
+                      <select aria-label="Color físico de la tarjeta" value={colorDraft} onChange={(e)=>{setColorDraft(e.target.value as 'verde'|'roja'|'otro'); setAliasSaved(false);}} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-[#1E3570] bg-white dark:bg-[#0E2150] px-2 py-2 text-sm font-semibold text-[#0A1E4A] dark:text-white">
+                        <option value="verde">Verde</option><option value="roja">Roja (nueva)</option><option value="otro">Otro diseño</option>
+                      </select></label>
+                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Tipo / perfil
+                      <select aria-label="Tipo o perfil de la tarjeta" value={typeDraft} onChange={(e)=>{setTypeDraft(e.target.value as TuLlaveCardType); setAliasSaved(false);}} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-[#1E3570] bg-white dark:bg-[#0E2150] px-2 py-2 text-sm font-semibold text-[#0A1E4A] dark:text-white">
+                        <option value="basica">Básica</option><option value="personalizada">Plus personalizada</option><option value="adulto_mayor">Adulto Mayor</option><option value="sisben">Sisbén</option><option value="discapacidad">Discapacidad</option><option value="estudiantil">Estudiante (subsidio)</option><option value="transmipass">TransMiPass</option><option value="hibrida">Híbrida bancaria</option>
+                      </select></label>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">El color no define el tipo: verde y roja pueden ser básica o personalizada. Toca Guardar.</p>
+                  {aliasSaved && <p role="status" className="mt-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Guardado en este teléfono.</p>}
+                </form>
               )}
+
             </div>
           )}
 
@@ -879,7 +849,7 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                        El paquete mensual para usuarios frecuentes (ejemplo). Válido por 30 días calendario a partir del primer uso.
+                        El paquete mensual para usuarios frecuentes. Válido por 30 días calendario a partir del primer uso.
                       </p>
                     </div>
                   </div>
@@ -917,43 +887,14 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                       </span>
                     </div>
 
-                    {/* Action button to simulate passing the turnstile with TransMiPass */}
-                    <div className="pt-2 flex flex-col sm:flex-row gap-2">
-                      <button
-                        type="button"
-                        onClick={handleUseTransMiPass}
-                        className="flex-1 py-2.5 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
-                      >
-                        <Ticket className="w-4 h-4" />
-                        <span>Validar Paso con TransMiPass ($0 Saldo)</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleRenewTransMiPass}
-                        className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition cursor-pointer border border-slate-200 dark:border-slate-700"
-                      >
-                        Renovar 65 Viajes
-                      </button>
-                    </div>
                   </div>
                 ) : (
                   <div className="p-4 bg-white/90 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-3 text-xs">
                     <p className="text-slate-600 dark:text-slate-300">
                       {currentCard
-                        ? 'Esta tarjeta aún no tiene un plan TransMiPass vinculado. Esto es solo una simulación en tu teléfono: la activación real no ocurre dentro de D\' UNA.'
-                        : 'Aún no tienes tarjeta añadida. Añade tu tarjeta en la pestaña Mi Tarjeta para simular la activación de TransMiPass. La información oficial del abono (65 pasos, $160.000, 30 días) está en Mi Tarjeta, sin necesidad de tarjeta.'}
+                        ? 'Esta tarjeta aún no tiene un plan TransMiPass vinculado. La activación real se hace en Maas; D\' UNA solo informa.'
+                        : 'Aún no tienes tarjeta añadida. Añade tu tarjeta en la pestaña Mi Tarjeta  La información oficial del abono (65 pasos, $160.000, 30 días) está en Mi Tarjeta, sin necesidad de tarjeta.'}
                     </p>
-                    {currentCard && (
-                    <button
-                      type="button"
-                      onClick={handleRenewTransMiPass}
-                      className="w-full py-3 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-2 shadow-sm"
-                    >
-                      <Ticket className="w-4 h-4" />
-                      <span>Simular activación en esta tarjeta</span>
-                    </button>
-                    )}
                   </div>
                 )}
               </div>
@@ -1038,31 +979,6 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                     </span>
                   </div>
 
-                  {/* Simulator action button to register bike swipe */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center gap-2">
-                    <div className="relative flex-1 w-full">
-                      <select
-                        value={selectedBiciStation}
-                        onChange={(e) => setSelectedBiciStation(e.target.value)}
-                        className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl py-2 px-3 text-xs text-slate-800 dark:text-white font-medium cursor-pointer focus:border-[#0A1E4A]"
-                      >
-                        {BOGOTA_CICLOPARQUEADEROS.map((b) => (
-                          <option key={b.id} value={b.portalOrStation}>
-                            {b.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleRegisterBiciSwipe}
-                      className="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0A1E4A] to-[#0A1E4A] hover:from-[#0A1E4A] hover:to-[#0A1E4A] text-white font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-[#0A1E4A]/20 whitespace-nowrap active:scale-95"
-                    >
-                      <Bike className="w-4 h-4" />
-                      <span>Registrar Bici + Bus Hoy (+1)</span>
-                    </button>
-                  </div>
                 </div>
               </div>
 
@@ -1129,111 +1045,13 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
             </div>
           )}
 
-          {/* TAB 4: RECARGAS WEB */}
+          {/* TAB 4: RECARGA REAL EXTERNA (sin simulación) */}
           {activeTab === 'recargar' && (
-            <div className="space-y-5">
-              <p className="rounded-xl border border-slate-200 dark:border-[#1E3570] bg-slate-50 dark:bg-[#050F2A] px-3 py-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-                <strong>Simulación local:</strong> esto no cobra nada ni
-                recarga tu tarjeta de verdad. La recarga real se hace en el
-                portal oficial de TuLlave; aquí solo pruebas cómo se vería.
-              </p>
-              {!currentCard && (
-                <p className="rounded-xl border border-dashed border-slate-300 dark:border-[#1E3570] px-3 py-2.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                  Aún no tienes tarjeta añadida. Añade tu tarjeta en la
-                  pestaña Mi Tarjeta para simular una recarga.
-                </p>
-              )}
-              <form onSubmit={handleExecuteRecharge} className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                    Selecciona el monto a recargar:
-                  </label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {PRESET_AMOUNTS.map((amt) => (
-                      <button
-                        key={amt}
-                        type="button"
-                        onClick={() => {
-                          setRechargeAmount(amt);
-                          setCustomAmountText('');
-                        }}
-                        className={`py-2 px-1 text-xs font-bold rounded-xl border transition cursor-pointer text-center ${
-                          rechargeAmount === amt && !customAmountText
-                            ? 'bg-gradient-to-r from-[#0A1E4A] to-[#0A1E4A] text-white border-[#0A1E4A] shadow-xs'
-                            : 'bg-[#F5F5F5] dark:bg-[#050F2A] border-[#E5E5E5] dark:border-[#1E3570] text-slate-700 dark:text-slate-300 hover:bg-[#EEEEEE] dark:hover:bg-[#050F2A]'
-                        }`}
-                      >
-                        {formatCopCurrency(amt)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Payment Gateway Options */}
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                    Método de pago financiero:
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    {[
-                      { id: 'nequi', label: 'Nequi', sub: 'Celular directo' },
-                      { id: 'daviplata', label: 'Daviplata', sub: 'Davivienda' },
-                      { id: 'breb', label: 'Bre-B', sub: 'Interoperable' },
-                      { id: 'pse', label: 'PSE', sub: 'Bancos' },
-                    ].map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setPaymentMethod(m.id as PaymentMethod)}
-                        className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
-                          paymentMethod === m.id
-                            ? 'bg-gradient-to-r from-[#0A1E4A] to-[#0A1E4A] text-white border-[#0A1E4A] shadow-xs ring-1 ring-[#0A1E4A]'
-                            : 'bg-[#F5F5F5] dark:bg-[#050F2A] border-[#E5E5E5] dark:border-[#1E3570] text-slate-700 dark:text-slate-300 hover:bg-[#EEEEEE] dark:hover:bg-[#050F2A]'
-                        }`}
-                      >
-                        <span className={`font-bold block ${paymentMethod === m.id ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{m.label}</span>
-                        <span className={`text-[10px] ${paymentMethod === m.id ? 'text-[#FFC400]' : 'text-slate-500 dark:text-slate-400'}`}>{m.sub}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Instant NFC Activation Toggle */}
-                <div className="p-3.5 bg-slate-50 dark:bg-[#050F2A] border border-slate-200 dark:border-[#1E3570] rounded-2xl flex items-center justify-between gap-3 text-xs">
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white block">
-                      Activación Instantánea NFC
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Acredita el saldo inmediatamente sin necesidad de pasar por un tótem
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={instantNfcActivation}
-                    onChange={(e) => setInstantNfcActivation(e.target.checked)}
-                    className="w-4 h-4 accent-[#0A1E4A] cursor-pointer"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isProcessing || !currentCard}
-                  className="w-full py-3.5 px-4 bg-gradient-to-r from-[#0A1E4A] to-[#0A1E4A] hover:from-[#0A1E4A] hover:to-[#0A1E4A] text-white font-black text-sm rounded-xl transition cursor-pointer shadow-md shadow-[#0A1E4A]/20 active:scale-95 flex items-center justify-center gap-2"
-                >
-                  {isProcessing ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>Simulando recarga…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Zap className="w-4 h-4 fill-white" />
-                      <span>Recargar {formatCopCurrency(rechargeAmount)} COP</span>
-                    </>
-                  )}
-                </button>
-              </form>
+            <div className="space-y-3 text-sm text-slate-700 dark:text-slate-200">
+              <p>D' UNA lee tu saldo por NFC, pero no recarga: eso lo hace Maas o TransMi App, aliadas de Recaudo Bogotá.</p>
+              <a href="intent://#Intent;package=com.vettica.maas.app;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.vettica.maas.app;end" className="block rounded-xl bg-[#0A1E4A] dark:bg-[#FFC400] dark:text-[#071733] text-white py-3 text-center font-black">Recargar en Maas</a>
+              <a href="https://play.google.com/store/apps/details?id=com.nexura.transmilenio" target="_blank" rel="noreferrer" className="block rounded-xl border border-slate-300 dark:border-[#1E3570] py-3 text-center font-black text-[#0A1E4A] dark:text-white">Recargar en TransMi App</a>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Después de recargar, activa el saldo acercando la tarjeta al teléfono en Maas/TransMi o en un tótem de estación.</p>
             </div>
           )}
 
@@ -1260,16 +1078,6 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                   Si recargas por PSE o Nequi tradicional, debes acercar tu tarjeta física a cualquiera de los tótems automáticos en estaciones para activar el saldo en el chip.
                 </p>
 
-                {currentCard?.pendingWebRecharge > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => handleActivateTotem('Tótem Portal')}
-                    className="w-full py-2.5 px-3 bg-gradient-to-r from-[#0A1E4A] to-[#0A1E4A] hover:from-[#0A1E4A] hover:to-[#0A1E4A] text-white font-bold rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm active:scale-95"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Simular Activación en Tótem Ahora</span>
-                  </button>
-                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
                   {POPULAR_TOTEM_STATIONS.slice(0, 6).map((totem, i) => (

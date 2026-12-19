@@ -37,12 +37,13 @@ export const MiTarjetaSimple: React.FC<MiTarjetaSimpleProps> = ({
       <p className="section-label tab-title">Mi Tarjeta</p>
 
       {/* Tarjeta visual vinotinto (muestra) */}
-      <div className="card-visual">
+      <div className="card-visual" style={card.color === 'verde' ? { backgroundColor: '#0B5D3B' } : card.color === 'roja' ? { backgroundColor: '#A61E1E' } : undefined}>
         <div className="card-visual-top">
           <span className="card-visual-brand">D' UNA</span>
           <span className="card-visual-chip" aria-hidden="true" />
         </div>
         <p className="card-visual-num">•••• •••• •••• {last4}</p>
+        <p className="mt-1 truncate text-sm font-bold text-white/90">{card.alias || 'Mi TuLlave'}{card.color ? ` · ${card.color === 'otro' ? 'Otro diseño' : card.color}` : ''}</p>
         <p className="card-visual-bal-label">Saldo</p>
         <p className="card-visual-bal">{formatCopCurrency(card.balance)}</p>
         <div className="card-visual-bar" aria-hidden="true">

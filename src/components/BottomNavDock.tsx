@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { IconRutas, IconCiudades, IconTarjeta, IconAlertas } from './TabIcons';
+import { getLang, TAB_LABELS } from '../utils/language';
 
 export type AppNavTab = 'planear' | 'ciudades' | 'servicios' | 'tarjetas' | 'noticias';
 
@@ -28,6 +29,12 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
     } catch { return true; }
   });
   const [hintTab, setHintTab] = useState<AppNavTab | null>(null);
+  const [lang, setLangState] = useState(getLang());
+  useEffect(() => {
+    const onLang = () => setLangState(getLang());
+    window.addEventListener('duna-lang', onLang);
+    return () => window.removeEventListener('duna-lang', onLang);
+  }, []);
   const longTimer = useRef<number | null>(null);
   const longFired = useRef(false);
   useEffect(() => () => { if (longTimer.current) window.clearTimeout(longTimer.current); }, []);
@@ -35,12 +42,12 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
   const tabs = [
     {
       id: 'planear' as AppNavTab,
-      label: 'Rutas',
+      label: TAB_LABELS[lang]['planear'],
       icon: IconRutas,
     },
     {
       id: 'ciudades' as AppNavTab,
-      label: 'Ciudades',
+      label: TAB_LABELS[lang]['ciudades'],
       icon: IconCiudades,
     },
     {
@@ -48,18 +55,18 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
          con menos contenido. El cronómetro de transbordo vive ahora en
          Rutas, bajo el tablero; la ruta de ejemplo, en este hub. */
       id: 'servicios' as AppNavTab,
-      label: 'Más servicios',
+      label: TAB_LABELS[lang]['servicios'],
       icon: LayoutGrid,
     },
     {
       id: 'tarjetas' as AppNavTab,
-      label: 'Mi Tarjeta',
+      label: TAB_LABELS[lang]['tarjetas'],
       icon: IconTarjeta,
       sublabel: typeof cardBalance === 'number' ? `$${(cardBalance / 1000).toFixed(0)}k` : undefined,
     },
     {
       id: 'noticias' as AppNavTab,
-      label: 'Alertas',
+      label: TAB_LABELS[lang]['noticias'],
       icon: IconAlertas,
     },
   ];

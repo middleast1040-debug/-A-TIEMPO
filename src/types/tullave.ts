@@ -6,7 +6,10 @@ export type TuLlaveCardType =
   | 'estudiantil'
   | 'discapacidad'
   | 'eventual'
-  | 'transmipass';
+  | 'transmipass'
+  | 'hibrida';
+
+export type TuLlaveCardColor = 'verde' | 'roja' | 'otro';
 
 export interface TransMiPassPlan {
   isActive: boolean;
@@ -56,6 +59,7 @@ export interface TuLlaveCard {
   cardholderName: string;
   documentNumber: string;
   type: TuLlaveCardType;
+  color?: TuLlaveCardColor; // color físico elegido por el usuario (NFC no lo trae)
   cityId?: string; // 'bogota' | 'medellin' | 'cali' | 'barranquilla' | 'cartagena' | 'pereira' | 'bucaramanga'
   systemBrand?: string; // 'TuLlave' | 'Cívica' | 'MÍO' | 'Transmetro' | 'Transcaribe' | 'Megabús' | 'Metrolínea'
   balance: number; // in COP
