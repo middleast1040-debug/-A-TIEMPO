@@ -18,12 +18,13 @@ echo "$SHA256  $TMP/prebuilds.zip" | sha256sum -c -
 unzip -qo "$TMP/prebuilds.zip" "android/*" -d "$TMP"
 mkdir -p "$DEST"
 cp -r "$TMP/android/bare-kit/." "$DEST/"
-# Solo teléfonos reales (ARM): fuera x86/x86_64 de emulador, que
-# duplicarían el tamaño sin servir a ningún pasajero.
-rm -rf "$DEST/jni/x86" "$DEST/jni/x86_64"
-# Verificación dura: sin .so de ambas ABI la compilación debe fallar
+# Solo teléfonos modernos arm64 (Jose 2026-12-19, bajar peso):
+# fuera x86/x86_64 de emulador y armeabi-v7a viejo, que duplicaban
+# el tamaño sin servir a los teléfonos actuales.
+rm -rf "$DEST/jni/x86" "$DEST/jni/x86_64" "$DEST/jni/armeabi-v7a"
+# Verificación dura: sin la .so arm64 la compilación debe fallar
 # aquí, en CI, y no en el teléfono del pasajero.
-for abi in arm64-v8a armeabi-v7a; do
+for abi in arm64-v8a; do
   test -f "$DEST/jni/$abi/libbare-kit.so" || { echo "FALTA $DEST/jni/$abi/libbare-kit.so"; ls -R "$DEST" | head -40; exit 1; }
 done
 test -f "$DEST/classes.jar" || { echo "FALTA $DEST/classes.jar"; exit 1; }
