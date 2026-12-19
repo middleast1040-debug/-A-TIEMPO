@@ -1,0 +1,37 @@
+{
+  "version": "2026-12-19",
+  "generated": "2026-12-19",
+  "source": "GTFS oficial TransMilenio (https://gtfs.transmilenio.gov.co/GTFS.zip)",
+  "routeCount": 669,
+  "stopCount": 8180,
+  "files": {
+    "bogota-stops.json": {
+      "sha256": "d0ef20202010a9df79ebd7cbdd292e3dc3a4c04e418eea34c5cef4f1e48ef96a",
+      "bytes": 512341
+    },
+    "gtfs-route-stops.json": {
+      "sha256": "c5cdadc1b2b3d963fc3b3c95a7aba2a26bc7b0dd8e78efc5a100939047647ca4",
+      "bytes": 4983634
+    },
+    "gtfs-stop-routes.json": {
+      "sha256": "111cbe0409ef0724d7b5f95605f37aeda18e89f13829f726dc0e70fa4e185b47",
+      "bytes": 430069
+    },
+    "gtfs-route-map.json": {
+      "sha256": "107cb0f8458e420d863ae394029a3d8acfcc0086fcbc697ae96e15790ec211e5",
+      "bytes": 67766
+    },
+    "gtfs-first-departures.json": {
+      "sha256": "7f3e713037d6f0b19e4b52cbf415880f8f1c0689eb122e1288aad06787a4180c",
+      "bytes": 106384
+    },
+    "gtfs-last-departures.json": {
+      "sha256": "e8ff8be7b4803862d55f54a3d6736dd2b57ab5abca119000eeaccc49ae677299",
+      "bytes": 110035
+    },
+    "gtfs-planner.json": {
+      "sha256": "68f0a52a9a59730cd140a0361939a6ca6f52036f78fd61b46e99e81ca4726a0e",
+      "bytes": 1106524
+    }
+  }
+}
