@@ -17,7 +17,9 @@ import { getLegalDoc, LegalDocId } from './data/legal';
 import { FocusDepartureMode } from './components/FocusDepartureMode';
 import { COLOMBIA_SYSTEMS, TransitCitySystem } from './data/colombiaTransit';
 import { TuLlaveCard, TuLlaveTransaction } from './types/tullave';
-import { getStoredCards, saveStoredCards, getStoredTransactions } from './utils/tullaveStorage';
+import { getStoredCards, saveStoredCards, getStoredTransactions, saveStoredTransactions } from './utils/tullaveStorage';
+import { Emergency123Button, MultipleCardsSelector, RechargeExternalButtons, ShareBusImageButton, WagonExactChip, WeeklySpendCard } from './components/FreeIntegrations';
+import { findNearestOfficialStop } from './services/officialStopsService';
 import { MiTarjetaSimple } from './components/MiTarjetaSimple';
 import { TullaveRechargePanel } from './components/TullaveRechargePanel';
 import { QuickDestinationHub } from './components/QuickDestinationHub';
@@ -46,7 +48,6 @@ import {
   Route as RouteIcon,
   ChevronRight,
   Wallet,
-  Nfc,
   ChevronDown,
   BellRing,
   Users,
@@ -619,6 +620,11 @@ export default function App() {
 
   const [sharedTrip] = useState(() => (typeof window !== 'undefined' ? parseSharedTrip(window.location.search) : null));
   const [tullaveCards, setTullaveCards] = useState<TuLlaveCard[]>(() => getStoredCards());
+  const [activeCardId, setActiveCardId] = useState<string | null>(() => {
+    try { return localStorage.getItem('duna_active_card_id'); } catch { return null; }
+  });
+  const [mapPickMode, setMapPickMode] = useState<'origin' | 'destination'>('destination');
+  const [mapPickNote, setMapPickNote] = useState<string | null>(null);
   const [tullaveTransactions, setTullaveTransactions] = useState<TuLlaveTransaction[]>(() => getStoredTransactions());
   const [isTuLlaveModalOpen, setIsTuLlaveModalOpen] = useState(false);
   const [tuLlaveInitialTab, setTuLlaveInitialTab] = useState<TuLlaveTab | 'totems'>('saldo');
@@ -903,8 +909,25 @@ export default function App() {
   };
 
   const activeTuLlaveCard = useMemo(() => {
-    return tullaveCards.find((c) => c.cityId === selectedCityId) || tullaveCards[0];
-  }, [tullaveCards, selectedCityId]);
+    return (
+      tullaveCards.find((c) => c.id === activeCardId) ||
+      tullaveCards.find((c) => c.isDefault) ||
+      tullaveCards.find((c) => c.cityId === selectedCityId) ||
+      tullaveCards[0]
+    );
+  }, [tullaveCards, selectedCityId, activeCardId]);
+  const handleSelectCard = (cardId: string) => {
+    setActiveCardId(cardId);
+    try { localStorage.setItem('duna_active_card_id', cardId); } catch { /* solo en este teléfono */ }
+    handleUpdateCards(tullaveCards.map((c) => ({ ...c, isDefault: c.id === cardId })));
+  };
+  const handleMapPickPoint = async (lat: number, lon: number) => {
+    const nearest = await findNearestOfficialStop(lat, lon).catch(() => null);
+    if (!nearest) { setMapPickNote('No encontré una parada oficial cerca de ese punto.'); return; }
+    if (mapPickMode === 'origin') setOriginStop(nearest.name); else setDestinationStop(nearest.name);
+    setMapPickNote(`${mapPickMode === 'origin' ? 'Origen' : 'Destino'}: ${nearest.name} (parada oficial más cercana, a ${Math.round(nearest.distanceM)} m aprox.).`);
+    handleCalculate();
+  };
 
   const handleUpdateCards = (updated: TuLlaveCard[]) => {
     setTullaveCards(updated);
@@ -914,12 +937,35 @@ export default function App() {
   // Lectura NFC real: actualiza la tarjeta coincidente o crea Mi TuLlave.
   // Así el saldo leído se ve en Mi Tarjeta y en el chip de Rutas.
   const handleNfcReadComplete = (read: NfcCardRead) => {
+    const saveNfcMovements = (cardId: string) => {
+      const existingIds = new Set(tullaveTransactions.map((t) => t.id));
+      const fresh: TuLlaveTransaction[] = read.lastTrips
+        .filter((t) => t.at)
+        .map((t) => ({
+          id: `nfc-${cardId}-${t.at}-${t.amount}-${t.balanceAfter}`,
+          cardId,
+          dateMs: new Date(t.at as string).getTime(),
+          type: (t.kind === 'topup' ? 'recharge_pse' : 'trip_transmilenio') as TuLlaveTransaction['type'],
+          amount: t.kind === 'topup' ? Math.abs(t.amount) : -Math.abs(t.amount),
+          title: t.kind === 'topup' ? 'Recarga (leída por NFC)' : 'Viaje (leído por NFC)',
+          stationOrChannel: 'TuLlave - NFC',
+          status: 'completed' as const,
+        }))
+        .filter((t) => Number.isFinite(t.dateMs) && !existingIds.has(t.id));
+      if (fresh.length) {
+        const merged = [...fresh, ...tullaveTransactions].sort((a, b) => b.dateMs - a.dateMs);
+        setTullaveTransactions(merged);
+        saveStoredTransactions(merged);
+      }
+    };
     const serial = read.cardNumber.toUpperCase();
     const normalize = (value: string) => value.replace(/[^0-9a-z]/gi, '').toUpperCase();
     const existing = tullaveCards.find(
       (card) => serial && normalize(card.serialNumber) === normalize(serial),
     );
     if (existing) {
+      saveNfcMovements(existing.id);
+      setActiveCardId(existing.id);
       handleUpdateCards(
         tullaveCards.map((card) =>
           card.id === existing.id
@@ -944,6 +990,8 @@ export default function App() {
       creditTripsRemaining: 0,
       isDefault: true,
     };
+    saveNfcMovements(newCard.id);
+    setActiveCardId(newCard.id);
     handleUpdateCards([
       newCard,
       ...tullaveCards.map((card) => ({ ...card, isDefault: false })),
@@ -1044,50 +1092,47 @@ export default function App() {
               />
             )}
 
-            {/* Chip saldo/recarga en Rutas (Jose, 2026-12-19):
-                saldo TuLlave y recargar a un toque, sin ir a
-                Mi Tarjeta. Sin tarjeta no se inventa saldo. */}
-            <div className="mt-3 flex items-stretch gap-2">
-              <button
-                type="button"
-                className="saldo-chip flex-1"
-                onClick={() => {
-                  setTuLlaveInitialTab(activeTuLlaveCard ? 'recargar' : 'saldo');
-                  setIsTuLlaveModalOpen(true);
-                }}
-                aria-label={activeTuLlaveCard
-                  ? `Saldo TuLlave $${activeTuLlaveCard.balance.toLocaleString('es-CO')}. Toca para recargar.`
-                  : 'TuLlave: añade tu tarjeta o recarga'}
-              >
-                <span className="saldo-chip-ico" aria-hidden="true">
-                  <Wallet className="w-5 h-5" />
+            {/* Chip mínimo TuLlave en Rutas (Jose, 2026-12-19):
+                solo saldo y acceso. Todo el detalle —NFC, recarga,
+                gasto, varias tarjetas y puntos— vive en Mi Tarjeta. */}
+            <button
+              type="button"
+              className="saldo-chip mt-3 w-full"
+              onClick={() => setActiveTab('tarjetas')}
+              aria-label={activeTuLlaveCard
+                ? `Saldo TuLlave $${activeTuLlaveCard.balance.toLocaleString('es-CO')}. Abrir Mi Tarjeta.`
+                : 'TuLlave: abrir Mi Tarjeta'}
+            >
+              <span className="saldo-chip-ico" aria-hidden="true">
+                <Wallet className="w-5 h-5" />
+              </span>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5B6B8F] dark:text-[#A9BBE4]">TuLlave</span>
+                <span className="block truncate text-[15px] font-bold text-[#0A1E4A] dark:text-white">
+                  {activeTuLlaveCard
+                    ? `Saldo $${activeTuLlaveCard.balance.toLocaleString('es-CO')}`
+                    : 'Añade tu tarjeta'}
                 </span>
-                <span className="min-w-0 flex-1 text-left">
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5B6B8F] dark:text-[#A9BBE4]">TuLlave</span>
-                  <span className="block truncate text-[15px] font-bold text-[#0A1E4A] dark:text-white">
-                    {activeTuLlaveCard
-                      ? `Saldo $${activeTuLlaveCard.balance.toLocaleString('es-CO')}`
-                      : 'Añade tu tarjeta'}
-                  </span>
-                </span>
-                <span className="saldo-chip-action">Recargar</span>
-              </button>
-              <button
-                type="button"
-                className="saldo-chip shrink-0 px-3"
-                onClick={() => setActiveTab('tarjetas')}
-                aria-label="Leer saldo TuLlave por NFC"
-                title="Leer saldo por NFC"
-              >
-                <Nfc className="w-5 h-5" aria-hidden="true" />
-                <span className="text-xs font-black">NFC</span>
-              </button>
-            </div>
-            {activeTuLlaveCard && activeTuLlaveCard.balance < currentCitySystem.fare * 2 && (
-              <p role="alert" className="mt-2 rounded-2xl bg-[#FFF3C4] px-3 py-2 text-xs font-black text-[#7A5B00] dark:bg-[#FFC400]/15 dark:text-[#FFC400]">
-                Saldo bajo: te alcanza para {Math.floor(activeTuLlaveCard.balance / currentCitySystem.fare)} viaje(s). Recarga antes de salir.
-              </p>
+              </span>
+              <span className="saldo-chip-action">Mi Tarjeta ›</span>
+            </button>
+            {selectedCityId === 'bogota' && currentRoute && (
+              <>
+                <ServiceAlertsForRoute routeCode={currentRoute.code} className="mt-3" />
+                <WagonExactChip routeCode={currentRoute.code} originStop={originStop} />
+              </>
             )}
+            <div className="mt-3 flex flex-wrap items-start gap-2">
+              <Emergency123Button />
+              {currentRoute && (
+                <ShareBusImageButton
+                  routeCode={currentRoute.code}
+                  originStop={originStop}
+                  destinationStop={destinationStop}
+                  etaMinutes={liveSource === 'en_vivo' ? liveEtaMinutes : undefined}
+                />
+              )}
+            </div>
             {sharedTrip && (
               <p role="status" className="mt-2 rounded-2xl border border-[#0A1E4A]/10 bg-white px-3 py-2 text-xs font-bold text-[#0A1E4A] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white">
                 {sharedTrip.expMs > Date.now()
@@ -1411,17 +1456,6 @@ export default function App() {
               </div>
             )}
 
-            {/* Ventana de transbordo $0 (2026-11-23): se mudó aquí desde
-                la pestaña Transbordo; el cronómetro de la ventana vive
-                ahora en Rutas, justo bajo el tablero y el banner de
-                último bus, antes de «Más opciones». */}
-            <div className="mt-3">
-              <TransferWindowWidget
-                citySystem={currentCitySystem}
-                onOpenCardManager={() => setIsTuLlaveModalOpen(true)}
-              />
-            </div>
-
             {/* RECORRIDO DEL VIAJE 2026-11-23: botón discreto bajo el
                 tablero, junto al banner de último bus. Abre el
                 recorrido REAL del GTFS (para H27: hacia Portal Tunal,
@@ -1452,9 +1486,6 @@ export default function App() {
                 (solo Bogotá, feed GTFS-RT). Ambos componentes son
                 silenciosos: sin alertas vigentes ni cancelados por venir,
                 no renderizan nada. */}
-            {selectedCityId === 'bogota' && currentRoute && (
-              <ServiceAlertsForRoute routeCode={currentRoute.code} className="mt-3" />
-            )}
             <CancelledTripList trips={cancelledTrips} className="mt-3" />
 
             {/* Favoritas: lista simple, sin tarjetas. currentTimeMs SIEMPRE se pasa (bug NaN).
@@ -1489,6 +1520,15 @@ export default function App() {
                 {/* «Ver mapa» (simplificación 2026-11-24): antes era fila
                     del grupo «Compartir y ver» del hub; ahora vive aquí,
                     siempre visible aunque el mapa falle. */}
+                <div className="flex shrink-0 items-center gap-1" role="group" aria-label="Tocar el mapa para elegir">
+                  {(['origin', 'destination'] as const).map((mode) => (
+                    <button key={mode} type="button" aria-pressed={mapPickMode === mode}
+                      onClick={() => setMapPickMode(mode)}
+                      className={`rounded-full px-2.5 py-1.5 text-[11px] font-black ${mapPickMode === mode ? 'bg-[#FFC400] text-[#071733]' : 'border border-[var(--border-subtle)] text-[#0A1E4A] dark:text-white'}`}>
+                      {mode === 'origin' ? 'Origen' : 'Destino'}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsRadarOpen(true)}
@@ -1516,12 +1556,17 @@ export default function App() {
                         onError={() => setMapError(true)}
                         onFollowBus={handleFollowBus}
                         nextBusEtaMinutes={liveSource === 'en_vivo' ? liveEtaMinutes : undefined}
+                        onPickPoint={(lat, lon) => void handleMapPickPoint(lat, lon)}
                       />
                     </Suspense>
                   ) : (
                     <div className="flex h-[360px] items-center justify-center text-sm duna-muted">Cargando mapa…</div>
                   )}
                 </div>
+                <p className="mt-2 px-1 text-[11px] font-semibold duna-muted">
+                  Mantén presionado el mapa para poner tu {mapPickMode === 'origin' ? 'origen' : 'destino'} en la parada oficial más cercana.
+                  {mapPickNote ? ` ${mapPickNote}` : ''}
+                </p>
                 {/* Tarjeta del viaje bajo el mapa (pines elegantes, Jose
                     2026-11-23): los nombres ya no van sobre el mapa. */}
                 <div className="mt-2 flex items-center gap-1.5 px-1 text-[13px] font-semibold text-[#0A1E4A] dark:text-white">
@@ -1610,9 +1655,30 @@ export default function App() {
                 </div>
               </section>
             )}
+            {activeTuLlaveCard && activeTuLlaveCard.balance < currentCitySystem.fare * 2 && (
+              <p role="alert" className="mt-3 rounded-2xl bg-[#FFF3C4] px-3 py-2 text-xs font-black text-[#7A5B00] dark:bg-[#FFC400]/15 dark:text-[#FFC400]">
+                Saldo bajo: te alcanza para {Math.floor(activeTuLlaveCard.balance / currentCitySystem.fare)} viaje(s). Recarga antes de salir.
+              </p>
+            )}
             {/* Saldo TuLlave por NFC: solo lectura IsoDep en Android;
                 al leer, actualiza Mi Tarjeta y el chip de Rutas. */}
             <TuLlaveNfcPanel fare={currentCitySystem.fare} onReadComplete={handleNfcReadComplete} />
+            <div className="mt-3 flex flex-col gap-3">
+              <MultipleCardsSelector
+                cards={tullaveCards}
+                activeCardId={activeTuLlaveCard?.id}
+                onSelect={handleSelectCard}
+                onAddAnother={() => { setTuLlaveInitialTab('saldo'); setTuLlaveStartAdding(true); setIsTuLlaveModalOpen(true); }}
+              />
+              <WeeklySpendCard transactions={tullaveTransactions} card={activeTuLlaveCard} />
+              {selectedCityId === 'bogota' && <RechargeExternalButtons />}
+            </div>
+            <div className="mt-3">
+              <TransferWindowWidget
+                citySystem={currentCitySystem}
+                onOpenCardManager={() => { setTuLlaveInitialTab('saldo'); setIsTuLlaveModalOpen(true); }}
+              />
+            </div>
             {/* Dónde recargar TuLlave en Bogotá 2026-11-23: puntos
                 oficiales con fuente (solo Bogotá). */}
             {selectedCityId === 'bogota' && (
@@ -1872,7 +1938,7 @@ export default function App() {
                 setSelectedCityId(cId);
                 setActiveTab('planear');
               }}
-              onOpenCardManager={() => setIsTuLlaveModalOpen(true)}
+              onOpenCardManager={() => setActiveTab('tarjetas')}
               onOpenFullScreenMap={() => setIsRadarOpen(true)}
             />
             <SupportEntry onSupport={() => setIsSubscriptionOpen(true)} />

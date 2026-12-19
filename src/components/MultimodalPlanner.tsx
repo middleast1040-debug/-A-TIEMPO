@@ -26,6 +26,8 @@ import {
 } from '../services/gtfsColombiaService';
 /* FUNCIÓN 2 — Conexión ajustada (2026-11-23): nota entre tramos. */
 import { TightConnectionNote } from './TightConnectionNote';
+import { ServiceAlertsForRoute } from './ServiceAlertBanner';
+import { classifyCatalogRoute } from '../services/gtfsCatalogService';
 import {
   OTP_NOT_CONFIGURED_MESSAGE,
   fareForCity,
@@ -500,6 +502,7 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
      ordenan y qué horas muestran las tarjetas: no cambia el cálculo
      de rutas, que sigue siendo el de planTrips. */
   const [timeMode, setTimeMode] = useState<TimeMode>('depart');
+  const [plannerFilter, setPlannerFilter] = useState<'rapida'|'caminata'|'transbordos'|'troncal'|'zonal'>('rapida');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [timeValue, setTimeValue] = useState<string>(() => nowTimeValue());
 
@@ -679,28 +682,37 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
       // El punto es el lugar buscado (coordenadas reales) cuando lo
       // hay; si no, la parada elegida. El stopId queda como respaldo
       // para resolver la parada GTFS.
-      const result = await planTrips(
-        {
-          label: originPlace?.label ?? originStop.stop_name,
-          lat: originPlace?.lat ?? originStop.stop_lat,
-          lon: originPlace?.lon ?? originStop.stop_lon,
-          stopId: originStop.stop_id,
-        },
-        {
-          label: destinationPlace?.label ?? destinationStop.stop_name,
-          lat: destinationPlace?.lat ?? destinationStop.stop_lat,
-          lon: destinationPlace?.lon ?? destinationStop.stop_lon,
-          stopId: destinationStop.stop_id,
-        },
-        cityId,
-        {
-          departAt:
-            timeMode === 'depart' && parseTimeToMsToday(timeValue) !== null
-              ? new Date(parseTimeToMsToday(timeValue) as number)
-              : new Date(),
-        },
-      );
-      setPlanned(result);
+      const fromPoint = {
+        label: originPlace?.label ?? originStop.stop_name,
+        lat: originPlace?.lat ?? originStop.stop_lat,
+        lon: originPlace?.lon ?? originStop.stop_lon,
+        stopId: originStop.stop_id,
+      };
+      const toPoint = {
+        label: destinationPlace?.label ?? destinationStop.stop_name,
+        lat: destinationPlace?.lat ?? destinationStop.stop_lat,
+        lon: destinationPlace?.lon ?? destinationStop.stop_lon,
+        stopId: destinationStop.stop_id,
+      };
+      const anchor = parseTimeToMsToday(timeValue);
+      if (timeMode === 'arrive' && anchor !== null) {
+        // Llegar a las Y: correr el motor hacia atrás. Primera pasada
+        // estima la duración; la segunda sale a Y - duración para que
+        // horarios/frecuencias/festivos del motor offline sean los de
+        // esa hora, no los de ahora.
+        const probe = await planTrips(fromPoint, toPoint, cityId, { departAt: new Date() });
+        const fastest = Math.min(...probe.ranked.all.map((o) => o.totalMinutes));
+        const departMs = anchor - fastest * 60 * 1000;
+        const result = departMs > Date.now() - 12 * 60 * 60 * 1000
+          ? await planTrips(fromPoint, toPoint, cityId, { departAt: new Date(departMs) })
+          : probe;
+        setPlanned(result);
+      } else {
+        const result = await planTrips(fromPoint, toPoint, cityId, {
+          departAt: anchor !== null ? new Date(anchor) : new Date(),
+        });
+        setPlanned(result);
+      }
     } catch {
       setPlanError('No se pudo calcular el viaje. Inténtalo de nuevo.');
     } finally {
@@ -740,7 +752,13 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
   const anchorMs = parseTimeToMsToday(timeValue);
   const sortedOptions = useMemo(() => {
     if (!planned) return [];
-    const list = [...planned.ranked.all];
+    let list = [...planned.ranked.all];
+    const kindOf = (o: TripOption) => o.legs.filter((l) => l.routeCode).map((l) => classifyCatalogRoute(l.routeCode as string));
+    if (plannerFilter === 'troncal') list = list.filter((o) => kindOf(o).length > 0 && kindOf(o).every((k) => k === 'troncal' || k === 'dual'));
+    if (plannerFilter === 'zonal') list = list.filter((o) => kindOf(o).length > 0 && kindOf(o).every((k) => k !== 'troncal'));
+    if (plannerFilter === 'caminata') list.sort((a, b) => a.walkMinutes - b.walkMinutes || a.totalMinutes - b.totalMinutes);
+    else if (plannerFilter === 'transbordos') list.sort((a, b) => a.transfers - b.transfers || a.totalMinutes - b.totalMinutes);
+    else list.sort((a, b) => a.totalMinutes - b.totalMinutes || a.transfers - b.transfers);
     if (anchorMs === null) return list;
     // Salir a las X: llegada = X + duración → llegada más temprana =
     // menor duración. Llegar a las Y: salida = Y − duración → salida
@@ -748,7 +766,7 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
     // duración manda en los dos casos; lo que cambia es qué hora
     // queda fija, y eso es lo que muestra cada tarjeta.
     return list.sort((a, b) => a.totalMinutes - b.totalMinutes || a.transfers - b.transfers);
-  }, [planned, anchorMs]);
+  }, [planned, anchorMs, plannerFilter]);
 
   /* Más barata (2026-11-23): tarifa mínima entre las opciones y si
      todas empatan (lo normal en Bogotá: tarifa plana y transbordo $0
@@ -923,6 +941,18 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
         <p className="mt-1.5 text-[11px] duna-muted">
 Se ordenan por llegada más temprana (o salida más tardía, según elijas). Horas estimadas con datos locales.
         </p>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Preferencias del viaje">
+          {([['rapida','Más rápida'],['caminata','Menos caminata'],['transbordos','Menos transbordos'],['troncal','Solo troncal'],['zonal','Solo zonal']] as const).map(([key,label]) => (
+            <button key={key} type="button" aria-pressed={plannerFilter === key}
+              onClick={() => setPlannerFilter(key)}
+              className={`rounded-full px-3 py-1.5 text-[11px] font-black ${plannerFilter === key ? 'bg-[#FFC400] text-[#071733]' : 'border border-slate-300 text-[#0A1E4A] dark:border-slate-700 dark:text-white'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {(plannerFilter === 'troncal' || plannerFilter === 'zonal') && planned && sortedOptions.length === 0 && (
+          <p className="mt-1.5 text-[11px] font-semibold duna-muted">Ninguna opción cumple ese filtro para este viaje. Prueba con «Más rápida».</p>
+        )}
       </div>
 
       <button
@@ -1090,6 +1120,9 @@ Tarifa plana {formatCop(fareForCity(cityId))} y transbordo $0 ({transferWindowMi
             </p>
           )}
 
+          {cityId === 'bogota' && [...new Set(sortedOptions.flatMap((o) => o.legs.map((l) => l.routeCode).filter(Boolean) as string[]))].slice(0, 3).map((code) => (
+            <ServiceAlertsForRoute key={code} routeCode={code} />
+          ))}
           {sortedOptions.map((option) => {
             /* FUNCIÓN 2 — Conexión ajustada (2026-11-23): huecos entre
                tramos consecutivos de esta opción, calculados desde la

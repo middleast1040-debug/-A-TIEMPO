@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { TuLlaveCard } from '../types/tullave';
 import { formatCopCurrency, formatCardNumber, calculateTrips } from '../utils/tullaveStorage';
 
@@ -15,10 +15,9 @@ interface MiTarjetaSimpleProps {
  * y barra) + filas (viajes restantes, tarifa). Sin datos semilla
  * desde 2026-11-25: la tarjeta que se muestra es la que el usuario
  * añadió; no hay último viaje inventado (no hay de dónde sacarlo:
- * el componente no recibe movimientos). Recargar NO simula un pago
- * real: explica que es un ejemplo y que la recarga real se hace por
- * el portal oficial de TuLlave. La gestión completa sigue
- * disponible con el enlace discreto "Gestionar tarjeta".
+ * el componente no recibe movimientos). Todo lo de la tarjeta vive
+ * en esta pestaña: NFC, recarga externa, gasto, varias tarjetas,
+ * transbordo y puntos. Aquí solo va el resumen y gestionar.
  */
 export const MiTarjetaSimple: React.FC<MiTarjetaSimpleProps> = ({
   card,
@@ -26,7 +25,6 @@ export const MiTarjetaSimple: React.FC<MiTarjetaSimpleProps> = ({
   citySystemName = 'TuLlave',
   onOpenManager,
 }) => {
-  const [showRechargeInfo, setShowRechargeInfo] = useState(false);
   const currentFare = fare > 0 ? fare : 3550;
   const trips = calculateTrips(card.balance, currentFare);
   const cardBrand = card.systemBrand || 'TuLlave';
@@ -65,33 +63,19 @@ export const MiTarjetaSimple: React.FC<MiTarjetaSimpleProps> = ({
       </div>
 
       <p className="mt-4 text-center text-xs duna-muted">
-        {formatCardNumber(card.serialNumber, true)} · {citySystemName} · {cardBrand} · ejemplo
-      </p>
+        {formatCardNumber(card.serialNumber, true)} · {citySystemName} · {cardBrand}      </p>
 
-      <div className="mt-8 flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setShowRechargeInfo((v) => !v)}
-          aria-expanded={showRechargeInfo}
-          className="w-full max-w-xs bg-[#0A1E4A] hover:bg-[#0A1E4A] text-white font-semibold py-3 px-4 rounded-full transition"
-        >
-          Recargar
-        </button>
-        {showRechargeInfo && (
-          <p className="max-w-xs text-sm duna-muted text-left border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-            Esto es un ejemplo: D' UNA aún no cobra ni recarga de verdad.
-            La recarga real de TuLlave se hace por el portal oficial de
-            recargas y se activa en un validador o tótem. Cuando conectemos
-            la pasarela, aquí aparecerá el pago real.
-          </p>
-        )}
+      <div className="mt-6 flex flex-col items-center gap-3">
         <button
           type="button"
           onClick={onOpenManager}
-          className="text-sm font-semibold text-[#0A1E4A] dark:text-white hover:underline"
+          className="w-full max-w-xs bg-[#0A1E4A] text-white font-semibold py-3 px-4 rounded-full transition"
         >
           Gestionar tarjeta
         </button>
+        <p className="max-w-xs text-center text-xs duna-muted">
+          NFC, recarga, gasto y puntos de recarga están aquí abajo, en Mi Tarjeta.
+        </p>
       </div>
     </section>
   );

@@ -151,6 +151,8 @@ interface TransitMapLibreContainerProps {
    * controles de zoom bajan para no chocar con el buscador flotante.
    */
   fullscreen?: boolean;
+  /** Mantener presionado el mapa: punto tocado para origen/destino. */
+  onPickPoint?: (lat: number, lon: number) => void;
 }
 
 /**
@@ -712,6 +714,7 @@ export const TransitMapLibreContainer: React.FC<TransitMapLibreContainerProps> =
   nextBusEtaMinutes,
   controlsBottomOffset = 12,
   fullscreen = false,
+  onPickPoint,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const errorReportedRef = useRef(false);
@@ -761,6 +764,8 @@ export const TransitMapLibreContainer: React.FC<TransitMapLibreContainerProps> =
   useEffect(() => {
     onFollowBusRef.current = onFollowBus;
   }, [onFollowBus]);
+  const onPickPointRef = useRef(onPickPoint);
+  useEffect(() => { onPickPointRef.current = onPickPoint; }, [onPickPoint]);
   const showStationsRef = useRef(false);
   /** Instancia del mapa para cambiar la visibilidad de 'paradas'. */
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -1125,6 +1130,12 @@ export const TransitMapLibreContainer: React.FC<TransitMapLibreContainerProps> =
           setSelectedBus(null);
         };
         mapInstance.on('click', onMapClick);
+        // Mantener presionado (o clic derecho): elegir origen/destino
+        // tocando el mapa, como Paradero/MoviliXa. El padre resuelve la
+        // parada oficial más cercana; aqui solo van las coordenadas.
+        mapInstance.on('contextmenu', (e: MapMouseEvent) => {
+          onPickPointRef.current?.(e.lngLat.lat, e.lngLat.lng);
+        });
         const pinHover = (entering: boolean) => () => {
           mapInstance.getCanvas().style.cursor = entering ? 'pointer' : '';
         };

@@ -133,7 +133,7 @@ const DAILY_FUNCTION_ROWS: readonly FunctionRowDef[] = [
     key: 'nfc',
     icon: Nfc,
     title: 'Saldo TuLlave por NFC',
-    sub: 'Lee el saldo acercando la tarjeta. En preparación.',
+    sub: 'Lee el saldo acercando la tarjeta, en Mi Tarjeta.',
   },
   {
     key: 'minitab',

@@ -123,7 +123,7 @@ export const AppTutorialModal: React.FC<AppTutorialModalProps> = ({
       icon: <CreditCard className="w-6 h-6 text-[#0A1E4A] dark:text-[#FFC400]" />,
       description: 'Abajo, los iconos te llevan a cada parte de la app.',
       points: [
-        'Mi Tarjeta: tu saldo y dónde recargar cerca de ti.',
+        'Mi Tarjeta: todo lo de tu TuLlave en un solo lugar — saldo, NFC, recarga, gasto, transbordo y puntos de recarga. En Rutas solo ves el saldo.',
         'Alertas: avisos de servicio y sismos recientes.',
         'Ciudades: Bogotá ya funciona; las demás llegan pronto, una por una.',
       ],
