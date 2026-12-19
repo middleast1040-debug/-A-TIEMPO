@@ -1,7 +1,7 @@
 /**
  * Lectura de saldo TuLlave por NFC — solo lectura, nada sale del teléfono.
  *
- * Estado (2026-11-23): la vía REAL por NFC está en preparación.
+ * Estado (2026-12-19): puente nativo Android IsoDep implementado; falta probarlo con tarjeta real.
  * - El FORMATO de la tarjeta está determinado desde fuentes públicas:
  *   Paradero (Croma Labs, MIT) lee la TuLlave con comandos ISO 7816
  *   sobre MIFARE DESFire (IsoDep en Android, NFCTagReaderSession en iOS).
@@ -11,17 +11,17 @@
  *   para detectar si el teléfono tiene NFC, si está encendido y para
  *   descubrir la tarjeta (su id y sus tecnologías), PERO su `transceive`
  *   solo habla NfcA/NfcV: NO puede enviar APDUs ISO 7816 por IsoDep, que
- *   es lo que la TuLlave exige. Por eso `readCard()` necesita el puente
- *   nativo IsoDep (ver `TuLlaveNfcBridge`): sin él, falla con el código
- *   honesto `bridge-pending` en vez de inventar un saldo.
+ *   es lo que la TuLlave exige. Por eso D' UNA trae su propio puente
+ *   nativo IsoDep (DunaNfcPlugin.java), registrado abajo en Android.
  * - El parseo (`parseCardResponses`) es una función pura y está verificado
  *   con vectores sintéticos construidos según el formato documentado
  *   (nunca con datos reales: sin teléfono con NFC no hay lectura real).
  *
- * La simulación local de Mi Tarjeta (tullaveStorage.ts) NO se toca: sigue
- * siendo el saldo de ejemplo hasta que una lectura NFC real lo reemplace.
+ * Una lectura real actualiza Mi Tarjeta y el chip de Rutas; si la
+ * tarjeta no responde como TuLlave, no se inventa ningún saldo.
  */
 
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { CapacitorNfc } from '@capgo/capacitor-nfc';
 import type { NfcEvent } from '@capgo/capacitor-nfc';
 
@@ -90,7 +90,7 @@ export const NFC_ERROR_MESSAGES: Record<NfcErrorCode, string> = {
   not_tullave: 'Esa tarjeta no parece una TuLlave. Acerca tu tarjeta TuLlave (la verde) e inténtalo de nuevo.',
   tag_lost: 'La tarjeta se alejó durante la lectura. Mantenla quieta contra el teléfono e inténtalo de nuevo.',
   'bridge-pending':
-    'La lectura NFC del saldo aún está en preparación: falta el puente nativo que habla con la tarjeta. El saldo que ves en Mi Tarjeta sigue siendo de ejemplo.',
+    'La lectura NFC solo está disponible en la app Android instalada.',
   failed: 'No se pudo leer la tarjeta. Inténtalo de nuevo.',
 };
 
@@ -209,15 +209,14 @@ export function parseCardResponses(r: CardResponses): Omit<NfcCardRead, 'readAt'
 }
 
 /* ------------------------------------------------------------------ */
-/* Puente nativo IsoDep (pendiente)                                   */
+/* Puente nativo IsoDep Android (DunaNfcPlugin.java)                  */
 /*                                                                    */
 /* El plugin genérico de Capacitor no expone IsoDep. La lectura real  */
 /* necesita un módulo nativo pequeño que haga exactamente lo que hace  */
 /* Paradero: en Android, `IsoDep.get(tag)` + `transceive(apdu)` con   */
 /* timeout de 5 s; en iOS, NFCTagReaderSession con polling ISO 14443  */
 /* y `sendCommand` / `sendMiFareISO7816Command` para DESFire.         */
-/* Cuando ese módulo exista, se registra aquí con `setNfcBridge()` y  */
-/* `readCard()` pasa a funcionar sin cambiar nada más.                */
+/* En Android nativo se registra solo al cargar este servicio.        */
 /* ------------------------------------------------------------------ */
 
 export interface TuLlaveNfcBridge {
@@ -243,6 +242,32 @@ export function hasNfcBridge(): boolean {
   return nfcBridge != null;
 }
 
+interface DunaNfcNativePlugin {
+  isAvailable(): Promise<NfcSupport>;
+  read(): Promise<CardResponses>;
+  cancel(): Promise<void>;
+}
+
+const DunaNfc = registerPlugin<DunaNfcNativePlugin>('DunaNfc');
+
+if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+  setNfcBridge({
+    isAvailable: () => true,
+    read: async () => {
+      const raw = await DunaNfc.read();
+      return {
+        balance: raw.balance ?? '',
+        purse: raw.purse ?? '',
+        card: raw.card ?? '',
+        records: Array.isArray(raw.records) ? raw.records : [],
+      };
+    },
+    cancel: () => {
+      void DunaNfc.cancel().catch(() => undefined);
+    },
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Disponibilidad y descubrimiento — esto SÍ funciona hoy con el       */
 /* plugin @capgo/capacitor-nfc (solo Android/iOS real, no web).        */
@@ -257,6 +282,9 @@ export interface NfcSupport {
 
 export async function checkNfcSupport(): Promise<NfcSupport> {
   try {
+    if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+      return await DunaNfc.isAvailable();
+    }
     const { supported } = await CapacitorNfc.isSupported();
     if (!supported) return { supported: false, enabled: false };
     const { status } = await CapacitorNfc.getStatus();
@@ -323,12 +351,9 @@ export async function stopTagDiscovery(): Promise<void> {
 /**
  * Lee la TuLlave por NFC y devuelve saldo + últimos viajes.
  *
- * Hoy (sin puente IsoDep) el flujo es honesto: comprueba el hardware
- * con el plugin real y, si el teléfono tiene NFC, falla con
- * `bridge-pending` explicando que la lectura aún está en preparación.
- * Con el puente registrado (`setNfcBridge`), hace la sesión completa
- * y devuelve la lectura real. Nada se envía a ningún servidor: la
- * lectura vive solo en el teléfono.
+ * En Android instalado usa el puente IsoDep propio y devuelve saldo,
+ * número y últimos movimientos leídos de la tarjeta. En web falla con
+ * `bridge-pending`, sin inventar saldo. Nada se envía a un servidor.
  */
 export async function readTuLlaveCard(): Promise<NfcCardRead> {
   const support = await checkNfcSupport();
@@ -341,7 +366,8 @@ export async function readTuLlaveCard(): Promise<NfcCardRead> {
     raw = await nfcBridge.read();
   } catch (err) {
     if (err instanceof NfcReadError) throw err;
-    const code = (err as { code?: string })?.code;
+    const e = err as { code?: string; data?: { code?: string } };
+    const code = e?.data?.code ?? e?.code;
     if (code === 'cancelled') throw new NfcReadError('cancelled');
     if (code === 'timeout') throw new NfcReadError('timeout');
     if (code === 'not_tullave') throw new NfcReadError('not_tullave');

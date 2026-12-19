@@ -459,6 +459,18 @@ export function TullaveRechargePanel({ onSelectPoint }: TullaveRechargePanelProp
       {/* Recarga digital + mapa oficial */}
       <div className="mt-3 space-y-2 rounded-2xl bg-slate-50 dark:bg-white/5 p-3">
         <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+          <strong>Recargar y activar por NFC:</strong> D&rsquo; UNA lee tu
+          saldo, pero no recarga: eso lo hace Maas, la app aliada de Recaudo
+          Bogotá. Ahí recargas y activas el saldo acercando la TuLlave a tu
+          teléfono.
+        </p>
+        <a
+          href="intent://#Intent;package=com.vettica.maas.app;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.vettica.maas.app;end"
+          className="block rounded-xl bg-[#0B4FFF] px-4 py-3 text-center text-sm font-bold text-white"
+        >
+          Recargar en Maas
+        </a>
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           <strong>¿Prefieres recargar por internet?</strong> En{' '}
           <a
             href={TULLAVE_WEB_RECHARGE_URL}

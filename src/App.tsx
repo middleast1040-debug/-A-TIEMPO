@@ -46,6 +46,7 @@ import {
   Route as RouteIcon,
   ChevronRight,
   Wallet,
+  Nfc,
   ChevronDown,
   BellRing,
   Users,
@@ -96,6 +97,7 @@ import { MultimodalPlanner } from './components/MultimodalPlanner';
    «Más servicios» (2 grupos cerrados, sin sexta pestaña). */
 import { MoreServicesHub } from './components/MoreServicesHub';
 import { TuLlaveNfcPanel } from './components/TuLlaveNfcPanel';
+import type { NfcCardRead } from './services/tullaveNfcService';
 import { ServiceAlertsForRoute } from './components/ServiceAlertBanner';
 import { CancelledTripList } from './components/CancelledTripRow';
 import {
@@ -909,6 +911,45 @@ export default function App() {
     saveStoredCards(updated);
   };
 
+  // Lectura NFC real: actualiza la tarjeta coincidente o crea Mi TuLlave.
+  // Así el saldo leído se ve en Mi Tarjeta y en el chip de Rutas.
+  const handleNfcReadComplete = (read: NfcCardRead) => {
+    const serial = read.cardNumber.toUpperCase();
+    const normalize = (value: string) => value.replace(/[^0-9a-z]/gi, '').toUpperCase();
+    const existing = tullaveCards.find(
+      (card) => serial && normalize(card.serialNumber) === normalize(serial),
+    );
+    if (existing) {
+      handleUpdateCards(
+        tullaveCards.map((card) =>
+          card.id === existing.id
+            ? { ...card, balance: read.balance, lastCheckedAt: read.readAt, isDefault: true }
+            : { ...card, isDefault: false },
+        ),
+      );
+      return;
+    }
+    const newCard: TuLlaveCard = {
+      id: `card-${read.readAt}`,
+      serialNumber: serial,
+      alias: 'Mi TuLlave',
+      cardholderName: '',
+      documentNumber: '',
+      type: 'basica',
+      cityId: 'bogota',
+      systemBrand: 'TuLlave',
+      balance: read.balance,
+      pendingWebRecharge: 0,
+      lastCheckedAt: read.readAt,
+      creditTripsRemaining: 0,
+      isDefault: true,
+    };
+    handleUpdateCards([
+      newCard,
+      ...tullaveCards.map((card) => ({ ...card, isDefault: false })),
+    ]);
+  };
+
   const handleToggleChecklistItem = (id: string) => {
     setChecklist((prev) =>
       prev.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item))
@@ -1006,30 +1047,42 @@ export default function App() {
             {/* Chip saldo/recarga en Rutas (Jose, 2026-12-19):
                 saldo TuLlave y recargar a un toque, sin ir a
                 Mi Tarjeta. Sin tarjeta no se inventa saldo. */}
-            <button
-              type="button"
-              className="saldo-chip mt-3"
-              onClick={() => {
-                setTuLlaveInitialTab(activeTuLlaveCard ? 'recargar' : 'saldo');
-                setIsTuLlaveModalOpen(true);
-              }}
-              aria-label={activeTuLlaveCard
-                ? `Saldo TuLlave $${activeTuLlaveCard.balance.toLocaleString('es-CO')}. Toca para recargar.`
-                : 'TuLlave: añade tu tarjeta o recarga'}
-            >
-              <span className="saldo-chip-ico" aria-hidden="true">
-                <Wallet className="w-5 h-5" />
-              </span>
-              <span className="min-w-0 flex-1 text-left">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5B6B8F] dark:text-[#A9BBE4]">TuLlave</span>
-                <span className="block truncate text-[15px] font-bold text-[#0A1E4A] dark:text-white">
-                  {activeTuLlaveCard
-                    ? `Saldo $${activeTuLlaveCard.balance.toLocaleString('es-CO')}`
-                    : 'Añade tu tarjeta'}
+            <div className="mt-3 flex items-stretch gap-2">
+              <button
+                type="button"
+                className="saldo-chip flex-1"
+                onClick={() => {
+                  setTuLlaveInitialTab(activeTuLlaveCard ? 'recargar' : 'saldo');
+                  setIsTuLlaveModalOpen(true);
+                }}
+                aria-label={activeTuLlaveCard
+                  ? `Saldo TuLlave $${activeTuLlaveCard.balance.toLocaleString('es-CO')}. Toca para recargar.`
+                  : 'TuLlave: añade tu tarjeta o recarga'}
+              >
+                <span className="saldo-chip-ico" aria-hidden="true">
+                  <Wallet className="w-5 h-5" />
                 </span>
-              </span>
-              <span className="saldo-chip-action">Recargar</span>
-            </button>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5B6B8F] dark:text-[#A9BBE4]">TuLlave</span>
+                  <span className="block truncate text-[15px] font-bold text-[#0A1E4A] dark:text-white">
+                    {activeTuLlaveCard
+                      ? `Saldo $${activeTuLlaveCard.balance.toLocaleString('es-CO')}`
+                      : 'Añade tu tarjeta'}
+                  </span>
+                </span>
+                <span className="saldo-chip-action">Recargar</span>
+              </button>
+              <button
+                type="button"
+                className="saldo-chip shrink-0 px-3"
+                onClick={() => setActiveTab('tarjetas')}
+                aria-label="Leer saldo TuLlave por NFC"
+                title="Leer saldo por NFC"
+              >
+                <Nfc className="w-5 h-5" aria-hidden="true" />
+                <span className="text-xs font-black">NFC</span>
+              </button>
+            </div>
             {activeTuLlaveCard && activeTuLlaveCard.balance < currentCitySystem.fare * 2 && (
               <p role="alert" className="mt-2 rounded-2xl bg-[#FFF3C4] px-3 py-2 text-xs font-black text-[#7A5B00] dark:bg-[#FFC400]/15 dark:text-[#FFC400]">
                 Saldo bajo: te alcanza para {Math.floor(activeTuLlaveCard.balance / currentCitySystem.fare)} viaje(s). Recarga antes de salir.
@@ -1557,10 +1610,9 @@ export default function App() {
                 </div>
               </section>
             )}
-            {/* Saldo TuLlave por NFC (solo lectura, en preparación hasta
-                verificarlo con tarjeta real; sin tarjeta no hay saldo
-                que mostrar). */}
-            <TuLlaveNfcPanel fare={currentCitySystem.fare} />
+            {/* Saldo TuLlave por NFC: solo lectura IsoDep en Android;
+                al leer, actualiza Mi Tarjeta y el chip de Rutas. */}
+            <TuLlaveNfcPanel fare={currentCitySystem.fare} onReadComplete={handleNfcReadComplete} />
             {/* Dónde recargar TuLlave en Bogotá 2026-11-23: puntos
                 oficiales con fuente (solo Bogotá). */}
             {selectedCityId === 'bogota' && (

@@ -6,6 +6,7 @@ import {
   startTagDiscovery,
   stopTagDiscovery,
   openNfcSettings,
+  cancelNfcRead,
   NFC_ERROR_MESSAGES,
   NfcReadError,
   type NfcCardRead,
@@ -56,10 +57,9 @@ interface TuLlaveNfcPanelProps {
 /**
  * Lectura de saldo TuLlave por NFC (solo lectura).
  *
- * Honestidad ante todo: mientras no haya una lectura real verificada en
- * un teléfono con NFC, el panel dice claro que la lectura está en
- * preparación. Mi Tarjeta ya no muestra saldos de ejemplo (2026-11-25).
- * Nada de lo que se lee sale del teléfono.
+ * En Android instalado lee saldo, número y últimos movimientos por
+ * IsoDep. Si la tarjeta no responde como TuLlave, lo dice sin inventar
+ * saldo. Nada de lo que se lee sale del teléfono.
  */
 export const TuLlaveNfcPanel: React.FC<TuLlaveNfcPanelProps> = ({ fare = 3550, onReadComplete }) => {
   const [state, setState] = useState<PanelState>('idle');
@@ -146,15 +146,6 @@ export const TuLlaveNfcPanel: React.FC<TuLlaveNfcPanelProps> = ({ fare = 3550, o
           </div>
         </div>
 
-        {/* Aviso honesto permanente hasta que haya una lectura real verificada. */}
-        {state !== 'success' && (
-          <p className="text-xs leading-relaxed rounded-xl px-3 py-2.5 bg-white dark:bg-[#050F2A] border border-[#E2E8F0] dark:border-[#1E3570] text-[#0A1E4A] dark:text-[#F4F6FF]">
-            La lectura NFC está en preparación. Añade tu tarjeta en Mi Tarjeta;
-            su saldo real se lee por NFC o se consulta en un tótem o en el portal
-            oficial de TuLlave.
-          </p>
-        )}
-
         {state === 'idle' && (
           <button
             type="button"
@@ -166,10 +157,23 @@ export const TuLlaveNfcPanel: React.FC<TuLlaveNfcPanelProps> = ({ fare = 3550, o
         )}
 
         {(state === 'checking' || state === 'reading') && (
-          <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#0B4FFF] dark:text-[#FFC400] py-3">
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            {state === 'checking' ? 'Comprobando el NFC del teléfono…' : 'Leyendo tu tarjeta… mantenla quieta.'}
-          </p>
+          <div className="space-y-2 py-1">
+            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#0B4FFF] dark:text-[#FFC400]">
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              {state === 'checking'
+                ? 'Comprobando el NFC del teléfono…'
+                : 'Acerca tu TuLlave a la parte trasera y mantenla quieta…'}
+            </p>
+            {state === 'reading' && (
+              <button
+                type="button"
+                onClick={cancelNfcRead}
+                className="w-full text-sm font-semibold text-slate-500 dark:text-slate-400 hover:underline"
+              >
+                Cancelar
+              </button>
+            )}
+          </div>
         )}
 
         {state === 'no-nfc' && (
@@ -218,7 +222,7 @@ export const TuLlaveNfcPanel: React.FC<TuLlaveNfcPanelProps> = ({ fare = 3550, o
           <div className="space-y-3">
             <p className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#0A1E4A] dark:text-[#FFC400]" aria-hidden="true" />
-Tu teléfono tiene NFC{ support?.enabled ? ' y está encendido' : ''}, pero la lectura del saldo aún no está lista.
+La lectura NFC solo está disponible en la app Android instalada.
             </p>
             <button
               type="button"

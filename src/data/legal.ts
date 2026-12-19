@@ -55,7 +55,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: '2. Qué es D\u2019 UNA y qué no es',
         paragraphs: [
-          'D\u2019 UNA no presta el servicio de transporte. No es TransMilenio S.A. ni ninguna empresa operadora, y no está afiliada a ellas ni avalada por ellas. D\u2019 UNA tampoco vende pasajes ni recarga tu tarjeta dentro de la app: solo te muestra dónde recargar (puntos y recarga web oficial). No muestra el saldo de TuLlave, porque no existe una forma pública de consultarlo. La información de rutas, paraderos y horarios proviene de los datos oficiales publicados por los sistemas de transporte.',
+          'D\u2019 UNA no presta el servicio de transporte. No es TransMilenio S.A. ni ninguna empresa operadora, y no está afiliada a ellas ni avalada por ellas. D\u2019 UNA tampoco vende pasajes ni recarga tu tarjeta dentro de la app: solo te muestra dónde recargar (puntos y recarga web oficial). Si tu teléfono tiene NFC, puede leer localmente el saldo y los últimos movimientos de tu TuLlave acercándola al teléfono; esa lectura no sale de tu teléfono. La información de rutas, paraderos y horarios proviene de los datos oficiales publicados por los sistemas de transporte.',
         ],
       },
       {

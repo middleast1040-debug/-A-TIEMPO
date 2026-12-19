@@ -22,6 +22,12 @@ public class MainActivity extends BridgeActivity {
         } catch (Throwable ignored) {
             // La red de pasajeros nunca debe impedir abrir la app.
         }
+        // Puente NFC TuLlave (2026-12-19): IsoDep solo lectura.
+        try {
+            registerPlugin(DunaNfcPlugin.class);
+        } catch (Throwable ignored) {
+            // NFC nunca debe impedir abrir la app.
+        }
         super.onCreate(savedInstanceState);
     }
 }
