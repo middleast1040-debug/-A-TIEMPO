@@ -45,11 +45,13 @@ import { queryGtfsRoutes, type GtfsRoute } from '../services/gtfsColombiaService
 import {
   loadOfficialStops,
   findNearestOfficialStop,
+  searchOfficialStops,
   type OfficialStop,
 } from '../services/officialStopsService';
 import type { FavoriteDestination } from '../types/transit';
 import { isVoiceAnnouncementsEnabled } from '../utils/a11ySettings';
 import { triggerHapticFeedback } from '../utils/haptics';
+import { shareSosLocation, shareTripViaWhatsApp } from '../utils/shareTrip';
 
 export interface GoModePanelProps {
   cityId?: string;
@@ -95,17 +97,7 @@ function GoStopPicker({
     }
     setLoading(true);
     try {
-      const stops = await loadOfficialStops();
-      const t = term.toLowerCase().trim();
-      setResults(
-        stops
-          .filter(
-            (s) =>
-              s.name.toLowerCase().includes(t) ||
-              s.code.toLowerCase().includes(t),
-          )
-          .slice(0, 8),
-      );
+      setResults(await searchOfficialStops(term, 8));
       setOpen(true);
     } catch {
       setResults([]);
@@ -616,6 +608,18 @@ export function GoModePanel({
                 </span>
               )}
             </p>
+          </div>
+
+          <ol className="space-y-1.5 text-sm font-bold text-[#0A1E4A] dark:text-white" aria-label="Tu viaje paso a paso">
+            <li>{goState.leaveInMinutes != null && goState.leaveInMinutes > 0 ? `1. Sal en ${goState.leaveInMinutes} min` : '1. Sal hacia tu parada'}</li>
+            <li>2. Sube al {goState.trip.routeCode}</li>
+            <li>{goState.phase === 'proximo_descenso' ? '3. Tu parada es la siguiente · prepárate' : goState.phase === 'llego' ? '3. ¡Baja aquí!' : `3. Baja en ${goState.trip.destination.name} · te avisamos con vibración`}</li>
+          </ol>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => shareTripViaWhatsApp({ routeCode: goState.trip!.routeCode, destinationStop: goState.trip!.destination.name, estimatedArrivalDate: Date.now() + 30*60000, cityName })}
+              className="rounded-2xl border border-[#0A1E4A]/15 bg-white px-3 py-2.5 text-sm font-black text-[#0A1E4A] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white">Compartir viaje</button>
+            <button type="button" onClick={() => void shareSosLocation()}
+              className="rounded-2xl bg-[#B3261E] px-3 py-2.5 text-sm font-black text-white">SOS · mi ubicación</button>
           </div>
 
           {/* Distancia y próxima parada */}

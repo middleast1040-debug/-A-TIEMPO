@@ -178,7 +178,7 @@ export const RadarTacticoModal: React.FC<RadarTacticoProps> = ({
         <span>
           <span className="block text-[15px] font-bold text-[#0A1E4A] dark:text-white leading-tight">¿Adónde vas?</span>
           <span className="block text-[11px] font-semibold text-[#7A89A8] dark:text-[#8FA5D6]">
-            {tripLabel ?? '667 rutas · 8.171 paradas'}
+            {tripLabel ?? '669 rutas · 8.180 paradas'}
           </span>
         </span>
       </button>

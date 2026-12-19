@@ -12,7 +12,7 @@ import type { TransitType } from '../types/transit';
  *
  * Las rutas vienen del catálogo oficial (gtfs-stop-routes.json vía
  * getRoutesForStop): la parada de origen se resuelve por nombre exacto
- * en los 8.171 paraderos oficiales. Si no se resuelve (lugar de
+ * en los 8.180 paraderos oficiales. Si no se resuelve (lugar de
  * Nominatim, otra ciudad), se muestra solo el código de la ruta
  * elegida — nunca se inventan rutas.
  */

@@ -53,7 +53,7 @@ import { calculateHaversineDistanceMeters } from '../utils/gpsTransitLocator';
 /* Catálogo completo de Bogotá (2026-11-23): el planeador local hoy
    estima sus opciones con 7 rutas curadas (gtfsColombiaService) sin
    verificar que la ruta pare en origen/destino. Cambiar planTrips por
-   las 667 rutas fabricaría etiquetas de ruta; lo que se cablea aquí es
+   las 669 rutas fabricaría etiquetas de ruta; lo que se cablea aquí es
    la comprobación honesta de ruta directa: ¿esta ruta del catálogo
    tiene parada cerca de tu origen Y de tu destino (paradas reales del
    GTFS)? No cambia el cálculo de opciones. */
@@ -693,6 +693,12 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
           stopId: destinationStop.stop_id,
         },
         cityId,
+        {
+          departAt:
+            timeMode === 'depart' && parseTimeToMsToday(timeValue) !== null
+              ? new Date(parseTimeToMsToday(timeValue) as number)
+              : new Date(),
+        },
       );
       setPlanned(result);
     } catch {
@@ -942,7 +948,7 @@ Se ordenan por llegada más temprana (o salida más tardía, según elijas). Hor
 
       {planError && <p className="mt-2 text-xs text-[#0A1E4A] dark:text-[#FFC400]">{planError}</p>}
 
-      {/* Ruta directa del catálogo GTFS (solo Bogotá, 667 rutas). No
+      {/* Ruta directa del catálogo GTFS (solo Bogotá, 669 rutas). No
           calcula el viaje: comprueba con las paradas reales si esa ruta
           pasa cerca de tu origen y de tu destino. */}
       {cityId === 'bogota' && (
@@ -1031,7 +1037,7 @@ Se ordenan por llegada más temprana (o salida más tardía, según elijas). Hor
             </div>
           )}
           <p className="mt-1.5 text-[11px] duna-muted">
-667 rutas · GTFS oficial · Bogotá.
+669 rutas · GTFS oficial · Bogotá.
           </p>
         </div>
       )}
@@ -1117,7 +1123,7 @@ Tarifa plana {formatCop(fareForCity(cityId))} y transbordo $0 ({transferWindowMi
                   {option.label}
                 </span>
                 <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 duna-muted">
-                  {option.source === 'otp' ? 'En vivo · OTP' : 'Estimado · datos locales · horario estimado'}
+                  {option.source === 'otp' ? 'En vivo · OTP' : option.source === 'offline' ? 'Sin conexión · horario programado' : 'Estimado · datos locales · horario estimado'}
                 </span>
               </div>
               {/* Pasos de un vistazo: caminar → bus → transbordo → bus. */}
@@ -1251,8 +1257,10 @@ Tarifa plana {formatCop(fareForCity(cityId))} y transbordo $0 ({transferWindowMi
                   <Clock className="w-3.5 h-3.5 shrink-0 text-[#0B4FFF] dark:text-[#FFC400]" />
                   {timeMode === 'depart' ? (
                     <span>
-                      Sales ~{formatClock(times.departMs)} · llegas ~{formatClock(times.arriveMs)}{' '}
-                      <span className="duna-muted font-normal">(estimado)</span>
+                      Sales ~{formatClock(times.departMs)} · llegas ~{option.arrivalClock ?? formatClock(times.arriveMs)}{' '}
+                      <span className="duna-muted font-normal">
+                        {option.source === 'offline' ? '(horario programado)' : '(estimado)'}
+                      </span>
                     </span>
                   ) : (
                     <span>
@@ -1289,7 +1297,12 @@ Tarifa plana {formatCop(fareForCity(cityId))} y transbordo $0 ({transferWindowMi
 
           {planned.source === 'estimado' && (
             <p className="text-[11px] duna-muted">
-Estimado con datos locales (distancia y frecuencia teórica). El planeador completo llega con el servidor OTP.
+Estimado con datos locales (distancia y frecuencia teórica).
+            </p>
+          )}
+          {planned.source === 'offline' && (
+            <p className="text-[11px] duna-muted">
+Conexiones verificadas con las paradas oficiales GTFS, calculadas en tu teléfono sin conexión. Tiempos y frecuencia estimados; llegada según horario programado, no en vivo.
             </p>
           )}
         </div>

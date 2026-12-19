@@ -14,9 +14,11 @@
  *   distancia en línea recta entre paradas (con factor de desvío) y la
  *   espera como la mitad de la frecuencia teórica. Toda opción local
  *   lleva `source: 'estimado'` y la UI debe mostrarlo así.
- * - Solo el servidor OTP (docs/OTP-DESPLIEGUE.md) puede resolver
- *   conexiones reales origen → destino con transbordos verificados.
- *   Cuando esté desplegado, las opciones llevan `source: 'otp'`.
+ * - Desde 2026-12-19 el motor OFFLINE (offlinePlannerService) resuelve
+ *   conexiones verificadas contra la secuencia GTFS en el teléfono,
+ *   sin servidor: esas opciones llevan `source: 'offline'`. El
+ *   servidor OTP, cuando exista, añade caminata calle por calle y
+ *   tiempo real (`source: 'otp'`).
  *
  * Identidad: azul rey + azul marino + amarillo solo como acento, Quicksand.
  */
@@ -34,7 +36,7 @@ import {
 /* Tipos                                                               */
 /* ------------------------------------------------------------------ */
 
-export type TripSource = 'estimado' | 'otp';
+export type TripSource = 'estimado' | 'otp' | 'offline';
 
 export type TripOptionLabel = 'Más rápida' | 'Menos transbordos' | 'Caminar menos' | 'Más barata';
 
@@ -106,6 +108,11 @@ export interface TripOption {
   boardingStop?: BoardingStopInfo;
   /** Parada EXACTA de bajada del último bus/cable de la opción. */
   alightingStop?: BoardingStopInfo;
+  /** Hora de reloj de salida pedida (motor offline). */
+  departureClock?: string;
+  /** Hora de reloj de llegada según horario programado (motor
+   *  offline): estimada, nunca en vivo. */
+  arrivalClock?: string;
 }
 
 export interface RankedTripOptions {
@@ -700,7 +707,7 @@ export function planLocalTrips(
 /* ------------------------------------------------------------------ */
 
 export const OTP_NOT_CONFIGURED_MESSAGE =
-  'El planeador completo llega cuando el servidor esté listo; por ahora, opciones estimadas con datos locales.';
+  'Planeador sin conexión: conexiones verificadas con las paradas oficiales GTFS en tu teléfono. Tiempos según horario programado, no en vivo.';
 
 function otpBaseUrlFromEnv(): string | null {
   try {
@@ -955,8 +962,58 @@ export async function planTrips(
   origin: PlanPoint,
   destination: PlanPoint,
   cityId = 'bogota',
+  opts?: { departAt?: Date },
 ): Promise<PlannedTrips> {
-  const local = planLocalTrips(origin, destination, cityId);
+  // Motor OFFLINE (Bogotá, 2026-12-19): conexiones verificadas contra
+  // la secuencia GTFS en el teléfono, sin conexión. Si encuentra
+  // opciones, mandan sobre la estimación por distancia. El servidor
+  // OTP, cuando esté configurado, se intenta después y solo lo
+  // reemplaza si responde (caminata calle por calle + tiempo real).
+  let offline: RankedTripOptions | null = null;
+  if (cityId === 'bogota') {
+    try {
+      const { planOfflineTrips } = await import('./offlinePlannerService');
+      const result = await planOfflineTrips({
+        origin,
+        destination,
+        departAt: opts?.departAt ?? new Date(),
+        fareCop: fareForCity(cityId),
+      });
+      if (result && result.options.length > 0) {
+        const ranked = rankTripOptions(result.options);
+        if (ranked) {
+          offline = {
+            ...ranked,
+            originStop: {
+              stop_id: result.originStop.code,
+              stop_code: result.originStop.code,
+              stop_name: result.originStop.name,
+              stop_lat: result.originStop.lat,
+              stop_lon: result.originStop.lon,
+              zone_id: '',
+              platform_code: '',
+              wheelchair_boarding: 0,
+              city_id: cityId,
+            },
+            destinationStop: {
+              stop_id: result.destinationStop.code,
+              stop_code: result.destinationStop.code,
+              stop_name: result.destinationStop.name,
+              stop_lat: result.destinationStop.lat,
+              stop_lon: result.destinationStop.lon,
+              zone_id: '',
+              platform_code: '',
+              wheelchair_boarding: 0,
+              city_id: cityId,
+            },
+          } as RankedTripOptions;
+        }
+      }
+    } catch {
+      offline = null;
+    }
+  }
+  const local = offline ?? planLocalTrips(origin, destination, cityId);
   if (!local) {
     // Sin rutas ni paradas locales no hay nada que estimar: se devuelve
     // el estado OTP tal cual para que la UI explique el bloqueo.
@@ -1020,7 +1077,9 @@ export async function planTrips(
     };
   }
   if (!isOtpConfigured()) {
-    return { ranked: local, source: 'estimado', otpStatus: 'otp_no_configurado', otpMessage: OTP_NOT_CONFIGURED_MESSAGE };
+    return offline
+      ? { ranked: local, source: 'offline', otpStatus: 'otp_no_configurado', otpMessage: OTP_NOT_CONFIGURED_MESSAGE }
+      : { ranked: local, source: 'estimado', otpStatus: 'otp_no_configurado', otpMessage: OTP_NOT_CONFIGURED_MESSAGE };
   }
   const otp = await fetchOtpPlan(
     { lat: local.originStop.stop_lat, lon: local.originStop.stop_lon, label: local.originStop.stop_name },
@@ -1029,5 +1088,5 @@ export async function planTrips(
   if (otp.ok) {
     return { ranked: otp.ranked, source: 'otp', otpStatus: 'ok' };
   }
-  return { ranked: local, source: 'estimado', otpStatus: otp.reason, otpMessage: otp.message };
+  return { ranked: local, source: offline ? 'offline' : 'estimado', otpStatus: otp.reason, otpMessage: otp.message };
 }

@@ -48,6 +48,12 @@ import {
   TEST_VIBRATION_PATTERN,
 } from '../utils/a11ySettings';
 import { speakDepartureAnnouncement, isSpeechSupported } from '../utils/textToSpeech';
+import {
+  checkGtfsDataUpdate,
+  formatGtfsDate,
+  getGtfsDataInfo,
+  type GtfsDataInfo,
+} from '../services/gtfsDataService';
 
 /** Clave de cada función nueva (2026-11-23) que Ajustes puede abrir.
     Las 5 últimas (2026-11-23) son funciones que ya existen en el hub
@@ -254,6 +260,14 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
   destinationStop = 'Destino',
   routeCode = 'TM',
 }) => {
+  // Fecha de las rutas en uso (actualización automática GTFS).
+  const [gtfsInfo, setGtfsInfo] = React.useState<GtfsDataInfo | null>(null);
+  const [gtfsChecking, setGtfsChecking] = React.useState(false);
+  const [gtfsMessage, setGtfsMessage] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (isOpen) getGtfsDataInfo().then(setGtfsInfo).catch(() => {});
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   // «Otras funciones» empieza colapsado (2026-11-25): solo se ven
@@ -985,6 +999,55 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
             </button>
           </div>
         )}
+
+        {/* 8b. RUTAS — fecha de los datos GTFS y revisión manual.
+            La actualización automática corre sola 1 vez al día. */}
+        <div className="space-y-2">
+          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block px-1">
+            Rutas
+          </span>
+          <div className="bg-white dark:bg-[#050F2A] rounded-xl p-3 border border-slate-200 dark:border-[#1E3570]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Route className="w-4 h-4 mt-[1px] text-[#0A1E4A] dark:text-[#FFC400] shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                    {gtfsInfo
+                      ? `Rutas actualizadas al ${formatGtfsDate(gtfsInfo.version)}`
+                      : 'Rutas de Bogotá'}
+                  </span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    {gtfsMessage ??
+                      'Se revisan solas una vez al día, sin pasar por Play Store.'}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={gtfsChecking}
+                onClick={async () => {
+                  setGtfsChecking(true);
+                  setGtfsMessage('Revisando…');
+                  const result = await checkGtfsDataUpdate(true);
+                  setGtfsChecking(false);
+                  if (result.state === 'updated') {
+                    setGtfsMessage(
+                      `Actualizadas al ${formatGtfsDate(result.version)}. Reinicia la app para verlas.`,
+                    );
+                    getGtfsDataInfo().then(setGtfsInfo).catch(() => {});
+                  } else if (result.state === 'current') {
+                    setGtfsMessage('Ya tienes las rutas más recientes.');
+                  } else {
+                    setGtfsMessage('Sin conexión para revisar. Tus rutas siguen funcionando.');
+                  }
+                }}
+                className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#050F2A] hover:bg-slate-100 dark:hover:bg-[#050F2A] text-xs font-bold text-[#0A1E4A] dark:text-[#FFC400] border border-slate-200 dark:border-[#FFC400] cursor-pointer transition shadow-2xs shrink-0 disabled:opacity-50"
+              >
+                Revisar
+              </button>
+            </div>
+          </div>
+        </div>
 
         {/* 9. LEGAL — Términos y Privacidad. El documento de
             Atribuciones se retiró (Jose, 2026-12-01). Cada fila abre

@@ -45,6 +45,7 @@ import {
   CalendarClock,
   Route as RouteIcon,
   ChevronRight,
+  Wallet,
   ChevronDown,
   BellRing,
   Users,
@@ -55,7 +56,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { getLiveArrivals, LiveSource } from './services/liveTransitService';
-import { shareTripViaWhatsApp } from './utils/shareTrip';
+import { parseSharedTrip, shareTripViaWhatsApp } from './utils/shareTrip';
 import { loadA11ySettings, applyA11ySettings, saveA11ySettings, A11ySettings } from './utils/a11ySettings';
 import { RouteCompare } from './components/RouteCompare';
 import { WeeklyRouteSchedule } from './components/WeeklyRouteSchedule';
@@ -614,6 +615,7 @@ export default function App() {
     };
   }, [selectedRouteId, originStop, selectedCityId, routes]);
 
+  const [sharedTrip] = useState(() => (typeof window !== 'undefined' ? parseSharedTrip(window.location.search) : null));
   const [tullaveCards, setTullaveCards] = useState<TuLlaveCard[]>(() => getStoredCards());
   const [tullaveTransactions, setTullaveTransactions] = useState<TuLlaveTransaction[]>(() => getStoredTransactions());
   const [isTuLlaveModalOpen, setIsTuLlaveModalOpen] = useState(false);
@@ -985,7 +987,63 @@ export default function App() {
                 selección (código del bus, rutas, parada y estación)
                 y luego el cronómetro. El logo y los iconos de las
                 pestañas NO cambian: son los de la app real. */}
-            <div className="mt-1">
+            {/* PRÓXIMO BUS PRIMERO (Jose, 2026-12-19): abrir la app
+                y ver tu bus en cero toques. El tablero/cronómetro
+                abre Rutas; debajo, el chip de saldo/recarga y el
+                planner colapsado en «¿Adónde vas?». */}
+            {hasCalculated && departureCalculation && (
+              <DepartureResultCard
+                calculation={departureCalculation}
+                isConsulting={isConsulting}
+                destinationStop={destinationStop}
+                liveSource={liveSource}
+                onBoarded={handleBoarded}
+                cityName={currentCitySystem.name}
+                dayLabel={heroDayLabel}
+              />
+            )}
+
+            {/* Chip saldo/recarga en Rutas (Jose, 2026-12-19):
+                saldo TuLlave y recargar a un toque, sin ir a
+                Mi Tarjeta. Sin tarjeta no se inventa saldo. */}
+            <button
+              type="button"
+              className="saldo-chip mt-3"
+              onClick={() => {
+                setTuLlaveInitialTab(activeTuLlaveCard ? 'recargar' : 'saldo');
+                setIsTuLlaveModalOpen(true);
+              }}
+              aria-label={activeTuLlaveCard
+                ? `Saldo TuLlave $${activeTuLlaveCard.balance.toLocaleString('es-CO')}. Toca para recargar.`
+                : 'TuLlave: añade tu tarjeta o recarga'}
+            >
+              <span className="saldo-chip-ico" aria-hidden="true">
+                <Wallet className="w-5 h-5" />
+              </span>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5B6B8F] dark:text-[#A9BBE4]">TuLlave</span>
+                <span className="block truncate text-[15px] font-bold text-[#0A1E4A] dark:text-white">
+                  {activeTuLlaveCard
+                    ? `Saldo $${activeTuLlaveCard.balance.toLocaleString('es-CO')}`
+                    : 'Añade tu tarjeta'}
+                </span>
+              </span>
+              <span className="saldo-chip-action">Recargar</span>
+            </button>
+            {activeTuLlaveCard && activeTuLlaveCard.balance < currentCitySystem.fare * 2 && (
+              <p role="alert" className="mt-2 rounded-2xl bg-[#FFF3C4] px-3 py-2 text-xs font-black text-[#7A5B00] dark:bg-[#FFC400]/15 dark:text-[#FFC400]">
+                Saldo bajo: te alcanza para {Math.floor(activeTuLlaveCard.balance / currentCitySystem.fare)} viaje(s). Recarga antes de salir.
+              </p>
+            )}
+            {sharedTrip && (
+              <p role="status" className="mt-2 rounded-2xl border border-[#0A1E4A]/10 bg-white px-3 py-2 text-xs font-bold text-[#0A1E4A] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white">
+                {sharedTrip.expMs > Date.now()
+                  ? `Viaje compartido: ruta ${sharedTrip.routeCode} hacia ${sharedTrip.destinationStop}, llegada aprox. ${new Date(sharedTrip.arrivalMs).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}. Enlace temporal, no es ubicación en vivo.`
+                  : 'Este enlace de viaje ya venció.'}
+              </p>
+            )}
+
+            <div className="mt-3">
               <QuickDestinationHub
                 citySystem={currentCitySystem}
                 currentDestination={destinationStop}
@@ -1132,18 +1190,6 @@ export default function App() {
                 </div>
               )}
             </div>
-
-            {hasCalculated && departureCalculation && (
-              <DepartureResultCard
-                calculation={departureCalculation}
-                isConsulting={isConsulting}
-                destinationStop={destinationStop}
-                liveSource={liveSource}
-                onBoarded={handleBoarded}
-                cityName={currentCitySystem.name}
-                dayLabel={heroDayLabel}
-              />
-            )}
 
             {/* Más opciones (2026-12-03, Jose: planificar no puede
                 estar abajo): vive AQUÍ, justo bajo el tablero, como

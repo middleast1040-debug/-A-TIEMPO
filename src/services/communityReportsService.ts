@@ -186,13 +186,14 @@ export function saveReportAndQueue(
   routeCode: string,
   type: ReportType,
   routeId?: string,
+  extra?: { wagon?: string; occupancy?: 'vacio' | 'normal' | 'lleno' },
 ): { report: RouteReport; entry: OutboxEntry } {
-  const report = saveReport(routeCode, type, routeId);
+  const report = saveReport(routeCode, type, routeId, extra);
   const entry = queueReport(report);
   // Red de pasajeros (Keet/P2P, 2026-12-08): el mismo reporte sale
   // firmado teléfono a teléfono si el motor está activo; si no, queda
   // en la cola P2P para compartirlo al entrar a la red de la ruta.
-  void shareReportViaP2P(routeCode, type);
+  void shareReportViaP2P(routeCode, type, extra);
   return { report, entry };
 }
 
@@ -373,6 +374,8 @@ export interface CommunityReport {
   timestampMs: number;
   /** Cuántos viajeros reportaron esto. Nunca se inventa: sin datos, no hay entrada. */
   count?: number;
+  wagon?: string;
+  occupancy?: 'vacio' | 'normal' | 'lleno';
   source: 'comunidad';
 }
 
@@ -435,18 +438,21 @@ export function mergeLocalAndCommunity(
  */
 export function getP2PCommunityReports(routeCode: string): CommunityReport[] {
   const route = routeCode.trim().toUpperCase();
-  const byType = new Map<ReportType, { pubs: Set<string>; latest: number }>();
+  const byKey = new Map<string, { type: ReportType; wagon?: string; occupancy?: 'vacio'|'normal'|'lleno'; pubs: Set<string>; latest: number }>();
   for (const r of getInbox()) {
     if (r.route !== route || r.kind === 'chat') continue;
-    const g = byType.get(r.type) ?? { pubs: new Set<string>(), latest: 0 };
+    const key = `${r.type}|${r.wagon ?? ''}|${r.occupancy ?? ''}`;
+    const g = byKey.get(key) ?? { type: r.type, wagon: r.wagon, occupancy: r.occupancy, pubs: new Set<string>(), latest: 0 };
     g.pubs.add(r.pub);
     g.latest = Math.max(g.latest, r.ts);
-    byType.set(r.type, g);
+    byKey.set(key, g);
   }
-  return [...byType.entries()].map(([type, g]) => ({
-    id: `p2p-${route}-${type}`,
+  return [...byKey.entries()].map(([key, g]) => ({
+    id: `p2p-${route}-${key}`,
     routeCode,
-    type,
+    type: g.type,
+    wagon: g.wagon,
+    occupancy: g.occupancy,
     timestampMs: g.latest,
     count: g.pubs.size,
     source: 'comunidad' as const,

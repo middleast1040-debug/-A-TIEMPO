@@ -8,6 +8,7 @@ import {
   daysUntil,
   nextHoliday,
 } from '../data/colombiaHolidays';
+import { loadGtfsJson } from '../services/gtfsDataService';
 
 interface LastDepartureEntry {
   min: number;
@@ -69,9 +70,8 @@ export const HolidayCalendarPanel: React.FC = () => {
     if (!code) return;
     setRouteResult({ state: 'loading' });
     try {
-      const res = await fetch('/data/gtfs-last-departures.json');
-      if (!res.ok) throw new Error('fetch failed');
-      const data = (await res.json()) as LastDeparturesData;
+      const data = await loadGtfsJson<LastDeparturesData>('gtfs-last-departures.json');
+      if (!data) throw new Error('fetch failed');
       const entry = data[code];
       if (!entry) {
         setRouteResult({ state: 'not-found', code });

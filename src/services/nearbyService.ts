@@ -2,7 +2,7 @@
  * D' UNA — Función 1: "¿Qué sale ahora cerca de mí?" (2026-11-23).
  *
  * Mejora el GPS que ya tenía la app (gpsTransitLocator, solo 10 paradas
- * curadas; App.tsx handleNearby) usando los 8.171 paraderos OFICIALES
+ * curadas; App.tsx handleNearby) usando los 8.180 paraderos OFICIALES
  * del GTFS vía officialStopsService, más las rutas que paran en cada
  * uno (public/data/gtfs-stop-routes.json).
  *
@@ -28,6 +28,7 @@ import {
   type OfficialStop,
 } from './officialStopsService';
 import { calculateHaversineDistanceMeters } from '../utils/gpsTransitLocator';
+import { loadGtfsJson } from './gtfsDataService';
 
 /** Radio base: andenes de la misma estación. */
 export const NEARBY_RADIUS_M = 150;
@@ -79,9 +80,7 @@ export async function loadStopRoutes(): Promise<StopRoutesMap> {
   if (stopRoutesPromise) return stopRoutesPromise;
   stopRoutesPromise = (async (): Promise<StopRoutesMap> => {
     try {
-      const res = await fetch('/data/gtfs-stop-routes.json');
-      if (!res.ok) return {};
-      const data: unknown = await res.json();
+      const data: unknown = await loadGtfsJson('gtfs-stop-routes.json');
       if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
       const clean: StopRoutesMap = {};
       for (const [code, routes] of Object.entries(data as Record<string, unknown>)) {

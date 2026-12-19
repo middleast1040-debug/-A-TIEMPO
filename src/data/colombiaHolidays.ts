@@ -91,7 +91,7 @@ export const GENERAL_OPERATION = {
 
 /**
  * Resumen del GTFS entregado, calculado el 2026-11-23 desde
- * public/data/gtfs-last-departures.json (667 rutas con última salida):
+ * public/data/gtfs-last-departures.json (669 rutas con última salida):
  * 526 rutas traen entrada de domingo; 141 NO traen entrada de domingo
  * (en este feed no registran servicio dominical). Ejemplos verificados:
  * H27 y B70 solo tienen día hábil; K10, día hábil y sábado.

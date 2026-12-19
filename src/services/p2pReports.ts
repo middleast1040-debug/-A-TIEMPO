@@ -79,6 +79,8 @@ export interface P2PReport {
   text?: string;
   /** Parada/estación cercana si se conoce (código GTFS). Opcional. */
   stopId?: string;
+  wagon?: string;
+  occupancy?: 'vacio' | 'normal' | 'lleno';
   /** Ubicación redondeada a ~100 m (3 decimales). Opcional. */
   lat?: number;
   lon?: number;
@@ -364,6 +366,8 @@ export interface CreateP2PReportInput {
   routeCode: string;
   type: ReportType;
   stopId?: string;
+  wagon?: string;
+  occupancy?: 'vacio' | 'normal' | 'lleno';
   lat?: number;
   lon?: number;
   ttlMs?: number;
@@ -390,6 +394,8 @@ export async function createP2PReport(
     route,
     type: input.type,
     ...(input.stopId ? { stopId: input.stopId } : {}),
+    ...(input.wagon ? { wagon: input.wagon.slice(0, 16) } : {}),
+    ...(input.occupancy ? { occupancy: input.occupancy } : {}),
     ...(typeof input.lat === 'number' ? { lat: roundCoord(input.lat) } : {}),
     ...(typeof input.lon === 'number' ? { lon: roundCoord(input.lon) } : {}),
     ts,
@@ -511,6 +517,8 @@ export async function verifyP2PReport(
   if (r.exp - r.ts > P2P_MAX_TTL_MS + 60 * 1000) {
     return { ok: false, reason: 'formato' };
   }
+  if (r.wagon !== undefined && (typeof r.wagon !== 'string' || r.wagon.length > 16)) return { ok: false, reason: 'formato' };
+  if (r.occupancy !== undefined && !['vacio','normal','lleno'].includes(r.occupancy)) return { ok: false, reason: 'formato' };
   if (r.kind === 'chat') {
     if (typeof r.text !== 'string' || !validateChatText(r.text).ok) {
       return { ok: false, reason: 'formato' };
@@ -922,10 +930,11 @@ export async function onP2PReport(
 export async function shareReportViaP2P(
   routeCode: string,
   type: ReportType,
+  extra?: { wagon?: string; occupancy?: 'vacio' | 'normal' | 'lleno' },
 ): Promise<{ ok: boolean; reason?: P2PUnavailableReason | 'limite' }> {
   try {
     if (!ownReportRateOk(getOutbox(), routeCode)) return { ok: false, reason: 'limite' };
-    const report = await createP2PReport({ routeCode, type });
+    const report = await createP2PReport({ routeCode, type, ...extra });
     return await publishP2PReport(report);
   } catch {
     return { ok: false, reason: 'no_disponible' };

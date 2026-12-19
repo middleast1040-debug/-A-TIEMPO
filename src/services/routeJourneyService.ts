@@ -1,3 +1,4 @@
+import { loadGtfsJson } from './gtfsDataService';
 /**
  * D' UNA — Servicio del "Recorrido del viaje" (2026-11-23).
  *
@@ -88,7 +89,6 @@ export interface JourneyProgress {
   passedCount: number;
 }
 
-const ROUTE_STOPS_URL = '/data/gtfs-route-stops.json';
 const STOP_ADDRESSES_URL = '/data/gtfs-stop-addresses.json';
 const NOMINATIM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
 /** Clave de localStorage para las direcciones geocodificadas. */
@@ -175,9 +175,7 @@ export async function loadRouteStops(): Promise<RouteStopsFile | null> {
   if (routeStopsPromise) return routeStopsPromise;
   routeStopsPromise = (async (): Promise<RouteStopsFile | null> => {
     try {
-      const res = await fetch(ROUTE_STOPS_URL);
-      if (!res.ok) return null;
-      const data: unknown = await res.json();
+      const data: unknown = await loadGtfsJson('gtfs-route-stops.json');
       const parsed = parseRouteStopsFile(data);
       if (parsed) routeStopsCache = parsed;
       return parsed;

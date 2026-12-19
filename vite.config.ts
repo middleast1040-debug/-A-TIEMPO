@@ -36,8 +36,11 @@ export default defineConfig(() => {
           // no cambia: el SW lo sirve desde caché cuando no hay red.
           globPatterns: [
             '**/*.{js,css,html,svg,png,ico,woff2}',
-            'data/gtfs-route-stops.json',
+            'data/gtfs-route-stops-*.json',
             'data/bogota-stops.json',
+            // Motor offline del planeador (2026-12-19): conexiones
+            // verificadas GTFS sin conexión.
+            'data/gtfs-planner.json',
           ],
           cleanupOutdatedCaches: true,
           clientsClaim: true,

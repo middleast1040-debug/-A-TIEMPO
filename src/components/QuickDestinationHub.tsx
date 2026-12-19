@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Home, Briefcase, GraduationCap, Plane, MapPin, ArrowUpDown, LocateFixed, Pencil, Plus, X, Trash2, Clock, Route } from 'lucide-react';
+import { Search, Home, Briefcase, GraduationCap, Plane, MapPin, ArrowUpDown, LocateFixed, Pencil, Plus, X, Trash2, Clock, Route, ChevronDown, ChevronUp } from 'lucide-react';
 import { TransitCitySystem } from '../data/colombiaTransit';
 import { searchPlaces, createDebouncedSearch, PlaceResult, CITY_VIEWBOXES } from '../services/geocodingService';
 import { searchOfficialStops, findNearestOfficialStop, OfficialStop } from '../services/officialStopsService';
@@ -109,6 +109,7 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
   const [editPlace, setEditPlace] = useState('');
   const [gpsNote, setGpsNote] = useState<string | null>(null);
   const [gpsBusy, setGpsBusy] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const longTimer = useRef<number | null>(null);
   const longFired = useRef(false);
 
@@ -143,9 +144,36 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
     }, () => { setGpsBusy(false); setGpsNote('Sin permiso de ubicación: escribe tu parada de salida.'); }, { timeout: 10000 });
   };
 
+  /* Próximo bus primero (Jose, 2026-12-19): el planner vive
+     colapsado en una línea «¿Adónde vas?» bajo el tablero y se
+     abre al tocar. Al abrir, el flujo Desde→Hasta y las opciones
+     justo debajo quedan como se aprobaron el 2026-12-12. */
+  if (!expanded) {
+    return (
+      <button type="button" onClick={() => setExpanded(true)} aria-expanded={false}
+        className="planner-collapsed w-full text-left">
+        <span className="planner-collapsed-ico" aria-hidden="true"><Route className="w-5 h-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-bold text-[#0A1E4A] dark:text-white">¿Adónde vas?</span>
+          <span className="block truncate text-[12.5px] font-semibold text-[#5B6B8F] dark:text-[#A9BBE4]">
+            {(currentOrigin || 'Mi ubicación')} → {(currentDestination || 'Tu destino')}
+          </span>
+        </span>
+        <ChevronDown className="w-5 h-5 shrink-0 text-[#5B6B8F] dark:text-[#A9BBE4]" aria-hidden="true" />
+      </button>
+    );
+  }
+
   return (
     <div className="text-left space-y-2.5">
-      <label className="block text-[19px] font-bold text-[#0A1E4A] dark:text-white">¿Adónde vas?</label>
+      <div className="flex items-center justify-between gap-2">
+        <label className="block text-[19px] font-bold text-[#0A1E4A] dark:text-white">¿Adónde vas?</label>
+        <button type="button" onClick={() => setExpanded(false)} aria-expanded={true}
+          aria-label="Ocultar el planificador"
+          className="planner-collapse-btn">
+          <ChevronUp className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </div>
 
       <div className="relative space-y-2">
         <SearchField inputId="duna-desde" nextInputId="duna-hasta" cityId={citySystem.id} isBogota={isBogota} label="Desde" accent="origin"

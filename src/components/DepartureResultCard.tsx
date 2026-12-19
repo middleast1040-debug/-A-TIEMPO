@@ -76,6 +76,20 @@ export const DepartureResultCard: React.FC<DepartureResultCardProps> = ({
     urgency,
   } = calculation;
 
+  const [showReport, setShowReport] = useState(false);
+  const [reportCounts, setReportCounts] = useState<ReportCounts>({ lleno: 0, tarde: 0, no_paso: 0, ya_viene: 0, viene_vacio: 0, trancon: 0, estacion_cerrada: 0, desvio: 0, accidente: 0, total: 0 });
+  const [myLastReport, setMyLastReport] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    setReportCounts(getTodayReportCounts(route.code));
+    setMyLastReport(getMyLastReportToday(route.code)?.type);
+    setShowReport(false);
+  }, [route.code]);
+  const handleReport = (type: ReportType) => {
+    saveReportAndQueue(route.code, type, route.id);
+    setReportCounts(getTodayReportCounts(route.code));
+    setMyLastReport(type);
+  };
+
   const isLeaveNow = urgency === 'leave-now';
 
   const isZero = totalSecondsRemaining <= 0;
@@ -141,10 +155,39 @@ export const DepartureResultCard: React.FC<DepartureResultCardProps> = ({
           </p>
           {/* «Ya me subí» amarillo a todo el ancho (muestra 06): abre
               el recorrido del viaje con la llegada estimada. */}
-          {onBoarded && (
-            <button type="button" onClick={onBoarded} className="btn-ya-me-subi">
-              Ya me subí
+          {/* Ya me subí + Reportar fijo junto al cronómetro
+              (Jose, 2026-12-19): reportar en 2 toques sin bajar
+              hasta después del mapa. */}
+          <div className="board-actions-row">
+            {onBoarded && (
+              <button type="button" onClick={onBoarded} className="btn-ya-me-subi">
+                Ya me subí
+              </button>
+            )}
+            <button type="button" onClick={() => setShowReport((v) => !v)}
+              aria-expanded={showReport} className="btn-reportar-fijo">
+              <Flag className="w-4 h-4" aria-hidden="true" /> Reportar
             </button>
+          </div>
+          {showReport && (
+            <div className="board-report-panel">
+              <p>¿Cómo va el {route.code} ahora?</p>
+              <div className="board-report-options">
+                {(['lleno', 'tarde', 'no_paso'] as ReportType[]).map((type) => (
+                  <button key={type} type="button" onClick={() => handleReport(type)}
+                    aria-pressed={myLastReport === type}
+                    className={myLastReport === type ? 'on' : ''}>
+                    {REPORT_TYPE_LABELS[type]}
+                  </button>
+                ))}
+              </div>
+              {reportCounts.total > 0 && (
+                <p className="board-report-thanks">
+                  Gracias · tus reportes hoy en {route.code}: {reportCounts.total}
+                  {myLastReport ? ` · último: ${REPORT_TYPE_LABELS[myLastReport as ReportType]}` : ''}
+                </p>
+              )}
+            </div>
           )}
           {/* Red de pasajeros (Keet, Jose 2026-12-08): entrar al abrir
               el tablero de la ruta, salir al cerrarlo o cambiarla. */}
@@ -172,9 +215,6 @@ export const DepartureActions: React.FC<DepartureActionsProps> = ({
   onOpenFocus,
 }) => {
   const [showDetail, setShowDetail] = useState(false);
-  const [showReport, setShowReport] = useState(false);
-  const [reportCounts, setReportCounts] = useState<ReportCounts>({ lleno: 0, tarde: 0, no_paso: 0, ya_viene: 0, viene_vacio: 0, trancon: 0, estacion_cerrada: 0, desvio: 0, accidente: 0, total: 0 });
-  const [myLastReport, setMyLastReport] = useState<string | undefined>(undefined);
 
   const {
     route,
@@ -183,21 +223,6 @@ export const DepartureActions: React.FC<DepartureActionsProps> = ({
     nextBusArrivalMs,
     mustLeaveAtMs,
   } = calculation;
-
-  // Reporte en 2 toques (Fase 3): solo en este teléfono (localStorage),
-  // sin backend y sin inventar reportes de otros usuarios.
-  useEffect(() => {
-    setReportCounts(getTodayReportCounts(route.code));
-    setMyLastReport(getMyLastReportToday(route.code)?.type);
-    setShowReport(false);
-  }, [route.code]);
-
-  const handleReport = (type: ReportType) => {
-    // Guarda, encola y comparte por la red de pasajeros (P2P).
-    saveReportAndQueue(route.code, type, route.id);
-    setReportCounts(getTodayReportCounts(route.code));
-    setMyLastReport(type);
-  };
 
   return (
     <section aria-label="Alarma, detalle y reporte" className="text-center">
@@ -226,15 +251,6 @@ export const DepartureActions: React.FC<DepartureActionsProps> = ({
         >
           {showDetail ? 'Ocultar detalle' : 'Ver detalle'}
         </button>
-        <button
-          type="button"
-          onClick={() => setShowReport((v) => !v)}
-          aria-expanded={showReport}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-[#0A1E4A] dark:text-white dark:hover:text-[#FFC400] hover:underline"
-        >
-          <Flag className="w-3.5 h-3.5" />
-          Reportar
-        </button>
       </div>
 
       {/* Compartir viaje / pantalla grande: antes filas del hub
@@ -261,35 +277,6 @@ export const DepartureActions: React.FC<DepartureActionsProps> = ({
               <Zap className="w-4 h-4" />
               Pantalla grande
             </button>
-          )}
-        </div>
-      )}
-
-      {/* Reporte en 2 toques: discreto, solo en este teléfono. */}
-      {showReport && (
-        <div className="mt-4 mx-auto max-w-xs text-center">
-          <p className="text-xs duna-muted">¿Cómo va el {route.code} ahora?</p>
-          <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
-            {(['lleno', 'tarde', 'no_paso'] as ReportType[]).map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => handleReport(type)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                  myLastReport === type
-                    ? 'bg-[#0A1E4A] text-white border-[#0A1E4A]'
-                    : 'border-[var(--border-subtle)] duna-muted hover:text-inherit'
-                }`}
-              >
-                {REPORT_TYPE_LABELS[type]}
-              </button>
-            ))}
-          </div>
-          {reportCounts.total > 0 && (
-            <p className="mt-2 text-xs duna-muted">
-              Gracias · tus reportes hoy en {route.code}: {reportCounts.total}
-              {myLastReport ? ` · último: ${REPORT_TYPE_LABELS[myLastReport as ReportType]}` : ''}
-            </p>
           )}
         </div>
       )}

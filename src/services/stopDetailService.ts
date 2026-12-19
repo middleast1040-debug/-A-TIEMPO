@@ -7,12 +7,12 @@
  * estimada cuando no.
  *
  * Fuentes (todas oficiales, nada inventado):
- * - Paraderos: 8.171 oficiales del GTFS vía officialStopsService
+ * - Paraderos: 8.180 oficiales del GTFS vía officialStopsService
  *   (public/data/bogota-stops.json).
  * - Rutas por paradero: public/data/gtfs-stop-routes.json vía
  *   nearbyService.getRoutesForStop / loadStopRoutes.
  * - Destinos y headsigns: public/data/gtfs-route-stops.json vía
- *   gtfsCatalogService (667 rutas, directions[].label oficial).
+ *   gtfsCatalogService (669 rutas, directions[].label oficial).
  * - Última salida oficial del día: public/data/gtfs-last-departures.json
  *   vía lastDepartureService.
  * - En vivo: liveTransitService.getLiveArrivals (proxy /api/vehicles →
@@ -254,7 +254,7 @@ export function isCableStationCode(code: string): boolean {
 // ---- Búsqueda y resolución de paradas ----------------------------------
 
 /**
- * Busca paradas por código o nombre entre las 8.171 oficiales, MÁS las
+ * Busca paradas por código o nombre entre las 8.180 oficiales, MÁS las
  * 4 estaciones del cable (que no están en ese listado). Orden: estaciones
  * del cable que coincidan con la consulta primero, luego las oficiales
  * en el orden de searchOfficialStops. "cable", "transmicable" y "tunal"

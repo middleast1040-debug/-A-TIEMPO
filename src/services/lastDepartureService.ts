@@ -3,7 +3,7 @@
  *
  * HONESTIDAD PRIMERO — léeme antes de cambiar este archivo:
  * - La última salida de cada ruta es HORARIO OFICIAL GTFS
- *   (public/data/gtfs-last-departures.json, 667 rutas, generado del feed
+ *   (public/data/gtfs-last-departures.json, 669 rutas, generado del feed
  *   oficial): por ruta y tipo de día (lun–vie / sábado / domingo), la
  *   última salida del día en minutos desde las 00:00 y su etiqueta
  *   ("8:00 p. m."). `min` puede pasar de 1440 (p. ej. 1470 = 12:30 a. m.
@@ -30,6 +30,7 @@
  */
 
 import { holidayOn } from '../data/colombiaHolidays';
+import { loadGtfsJson } from './gtfsDataService';
 
 export interface LastDepartureEntry {
   /** Minutos desde las 00:00 del día de servicio (puede ser > 1440). */
@@ -47,7 +48,6 @@ export type LastBusStatus = 'sin_datos' | 'es_ultimo' | 'ya_paso' | 'normal';
 /** Hueco máximo para considerar una conexión "ajustada": 5 minutos. */
 export const TIGHT_CONNECTION_MS = 5 * 60 * 1000;
 
-const DATA_URL = '/data/gtfs-last-departures.json';
 const BOGOTA_TZ = 'America/Bogota';
 /** Bogotá es UTC-5 todo el año (sin horario de verano). */
 const BOGOTA_OFFSET_MS = 5 * 60 * 60 * 1000;
@@ -65,9 +65,7 @@ export async function loadLastDepartures(): Promise<LastDeparturesData> {
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      const res = await fetch(DATA_URL);
-      if (!res.ok) return {};
-      const data = (await res.json()) as unknown;
+      const data = (await loadGtfsJson('gtfs-last-departures.json')) as unknown;
       if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
       cache = data as LastDeparturesData;
       return cache;

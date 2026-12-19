@@ -3,7 +3,7 @@
  *
  * Fuente: GTFS estático OFICIAL de TransMilenio
  * (https://gtfs.transmilenio.gov.co/GTFS.zip, feed 2026),
- * `public/data/gtfs-route-stops.json`: 667 rutas (short_name) con
+ * `public/data/gtfs-route-stops.json`: 669 rutas (short_name) con
  * paradas, headsigns y códigos. Se sirve en /data/gtfs-route-stops.json.
  *
  * El JSON (4,6 MB) se carga BAJO DEMANDA con fetch, solo cuando se usa
@@ -83,6 +83,8 @@
  */
 
 import type { Route, TransitType } from '../types/transit';
+import { tolerantScore } from '../utils/tolerantSearch';
+import { loadGtfsJson } from './gtfsDataService';
 
 export type CatalogRouteKind =
   | 'troncal'
@@ -147,7 +149,7 @@ export interface CatalogRoute {
 }
 
 /** Total de rutas del catálogo oficial (667 en el feed 2026). */
-export const CATALOG_ROUTE_COUNT = 667;
+export const CATALOG_ROUTE_COUNT = 669;
 
 /**
  * Códigos cuya clasificación por patrón es ambigua y se deja como está
@@ -155,7 +157,6 @@ export const CATALOG_ROUTE_COUNT = 667;
  */
 export const CATALOG_AMBIGUOUS_CODES = ['CSM'] as const;
 
-const CATALOG_URL = '/data/gtfs-route-stops.json';
 
 /** Parada con nombre de estación troncal ("Portal…", "Calle 100 A - 2 ó 5", "… T2", "Est.…"). */
 const STATION_STOP_RE = /\s[A-E] - \d|Portal| T\d|Est\./;
@@ -270,9 +271,8 @@ export async function loadCatalog(): Promise<CatalogRoute[]> {
   if (catalogPromise) return catalogPromise;
   catalogPromise = (async (): Promise<CatalogRoute[]> => {
     try {
-      const res = await fetch(CATALOG_URL);
-      if (!res.ok) return [];
-      const data = (await res.json()) as GtfsCatalogJson;
+      const data = await loadGtfsJson<GtfsCatalogJson>('gtfs-route-stops.json');
+      if (!data) return [];
       const raw = data?.routes;
       if (!raw || typeof raw !== 'object') return [];
       const list: CatalogRoute[] = [];
@@ -352,12 +352,8 @@ export async function searchRoutes(
   for (const route of pool) {
     const code = normalizeForSearch(route.code);
     const name = normalizeForSearch(route.longName);
-    let rank = -1;
-    if (code.startsWith(q)) rank = 0;
-    else if (name === q) rank = 1;
-    else if (name.startsWith(q)) rank = 2;
-    else if (code.includes(q) || name.includes(q)) rank = 3;
-    if (rank >= 0) scored.push({ route, rank });
+    const score = Math.max(tolerantScore(query, route.code) * 2, tolerantScore(query, route.longName));
+    if (score > 0) scored.push({ route, rank: -score });
   }
   scored.sort(
     (a, b) => a.rank - b.rank || a.route.code.localeCompare(b.route.code),

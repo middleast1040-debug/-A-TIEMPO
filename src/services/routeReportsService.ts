@@ -47,12 +47,17 @@ export const PREDEFINED_MESSAGE_TYPES: ReportType[] = [
   'accidente',
 ];
 
+export type OccupancyLevel = 'vacio' | 'normal' | 'lleno';
+export const OCCUPANCY_LABELS: Record<OccupancyLevel,string> = { vacio:'Vacío', normal:'Normal', lleno:'Lleno' };
 export interface RouteReport {
   id: string;
   routeCode: string;
   routeId?: string;
   type: ReportType;
   timestampMs: number;
+  /** Vagón reportado por el pasajero (A-D o delantero/medio/trasero). */
+  wagon?: string;
+  occupancy?: OccupancyLevel;
 }
 
 export type ReportCounts = Record<ReportType, number> & { total: number };
@@ -110,13 +115,15 @@ function startOfTodayMs(): number {
 }
 
 /** Guarda un reporte de este usuario para una ruta. Devuelve el reporte guardado. */
-export function saveReport(routeCode: string, type: ReportType, routeId?: string): RouteReport {
+export function saveReport(routeCode: string, type: ReportType, routeId?: string, extra?: { wagon?: string; occupancy?: OccupancyLevel }): RouteReport {
   const report: RouteReport = {
     id: `rep-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
     routeCode,
     routeId,
     type,
     timestampMs: Date.now(),
+    ...(extra?.wagon ? { wagon: extra.wagon } : {}),
+    ...(extra?.occupancy ? { occupancy: extra.occupancy } : {}),
   };
   writeAll([report, ...readAll()]);
   return report;

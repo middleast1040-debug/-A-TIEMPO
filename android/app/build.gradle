@@ -27,6 +27,12 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        // Solo teléfonos modernos arm64 (Jose 2026-12-19, bajar peso):
+        // fuera armeabi-v7a, que duplicaba el motor de la red de
+        // pasajeros (~50 MB de .so). Android 11 de Jose es arm64.
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -53,8 +59,13 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Compresión activada (Jose 2026-12-19, bajar peso):
+            // R8 minifica el código y shrinkResources quita recursos
+            // sin uso. Las reglas de proguard-rules.pro protegen los
+            // plugins Capacitor, el widget y el motor P2P.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }

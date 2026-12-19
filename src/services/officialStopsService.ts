@@ -1,3 +1,5 @@
+import { loadGtfsJson } from './gtfsDataService';
+import { tolerantScore } from '../utils/tolerantSearch';
 /**
  * D' UNA — Paraderos OFICIALES de Bogotá (Fase 5, 2026-11-20).
  *
@@ -15,7 +17,7 @@
  * inventa. El texto exacto del aviso dentro del bus tampoco está en
  * ningún feed verificado: no se muestra como si fuera oficial.
  *
- * El archivo public/data/bogota-stops.json (500 KB, 8.171 paraderos con
+ * El archivo public/data/bogota-stops.json (500 KB, 8.180 paraderos con
  * código + nombre + coordenadas; 164 filas del stops.txt se descartaron
  * por no tener código, nombre o coordenadas) se carga BAJO DEMANDA con
  * fetch, solo cuando se usa el buscador de bus: no pesa el bundle ni la
@@ -62,9 +64,8 @@ export async function loadOfficialStops(): Promise<OfficialStop[]> {
   if (stopsPromise) return stopsPromise;
   stopsPromise = (async (): Promise<OfficialStop[]> => {
     try {
-      const res = await fetch('/data/bogota-stops.json');
-      if (!res.ok) return [];
-      const data: unknown = await res.json();
+      const data: unknown = await loadGtfsJson('bogota-stops.json');
+      if (!data) return [];
       const list = (data as { stops?: unknown }).stops;
       if (!Array.isArray(list)) return [];
       const stops: OfficialStop[] = [];
@@ -94,7 +95,7 @@ function normalizeForSearch(text: string): string {
 }
 
 /**
- * Busca paraderos oficiales por nombre o código (8.171 de Bogotá).
+ * Busca paraderos oficiales por nombre o código (8.180 de Bogotá).
  * Orden: nombre empieza-con primero, luego nombre contiene, luego
  * código empieza-con/contiene. Consulta vacía → []. Usa la caché de
  * loadOfficialStops(): el JSON se carga bajo demanda una sola vez.
@@ -108,12 +109,8 @@ export async function searchOfficialStops(query: string, limit = 8): Promise<Off
   for (const stop of stops) {
     const name = normalizeForSearch(stop.name);
     const code = normalizeForSearch(stop.code);
-    let rank = -1;
-    if (name.startsWith(q)) rank = 0;
-    else if (name.includes(q)) rank = 1;
-    else if (code.startsWith(q)) rank = 2;
-    else if (code.includes(q)) rank = 3;
-    if (rank >= 0) scored.push({ stop, rank });
+    const score = Math.max(tolerantScore(query, stop.name), tolerantScore(query, stop.code));
+    if (score > 0) scored.push({ stop, rank: -score });
   }
   scored.sort(
     (a, b) =>

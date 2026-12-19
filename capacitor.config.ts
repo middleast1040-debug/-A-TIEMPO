@@ -21,9 +21,6 @@ const config: CapacitorConfig = {
       smallIcon: 'ic_stat_icon',
       iconColor: '#0B4FFF',
     },
-    // Bluetooth LE — mensajería sin datos (futuro, fase nativa).
-    // El plugin solo se usa cuando la app corre en Android; en la web
-    // no hace nada y no rompe el build.
   },
 };
 

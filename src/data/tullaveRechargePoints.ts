@@ -5,7 +5,7 @@
  * - Cada punto cita su fuente (nombre + URL) y la fecha de verificación.
  * - Las coordenadas SOLO existen cuando se derivan de una parada
  *   oficial del GTFS de TransMilenio (public/data/bogota-stops.json,
- *   8.171 paradas); el campo `coordsSource` dice de qué parada
+ *   8.180 paradas); el campo `coordsSource` dice de qué parada
  *   (código GTFS) salen. Sin coordenadas verificables, el punto va
  *   sin lat/lon y la lista lo muestra igual, con su dirección.
  * - Solo Bogotá. La estación San Mateo (Soacha) y el punto de

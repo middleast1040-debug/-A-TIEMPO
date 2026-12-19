@@ -9,23 +9,23 @@ const OFFLINE_CACHE_TIMESTAMP_KEY = 'a_tiempo_offline_sync_ts';
  * NO guarda los datos (el JSON de 4,6 MB NO cabe en localStorage):
  * solo registra si los dos JSON ya están en el precache del SW,
  * confirmado leyendo la Cache Storage (ver checkGtfsDataCache).
- * Fuente de los conteos: gtfs-route-stops.json (667 rutas) y
- * bogota-stops.json (8.171 paradas), verificados contra los archivos.
+ * Fuente de los conteos: gtfs-route-stops.json (669 rutas) y
+ * bogota-stops.json (8.180 paradas), verificados contra los archivos.
  */
 const GTFS_CACHE_FLAG_KEY = 'a_tiempo_offline_gtfs_v1';
 export const GTFS_CATALOG_URL = '/data/gtfs-route-stops.json';
 export const GTFS_STOPS_URL = '/data/bogota-stops.json';
-/** Paraderos oficiales de Bogotá en bogota-stops.json (8.171). */
+/** Paraderos oficiales de Bogotá en bogota-stops.json (8.180). */
 export const OFFICIAL_STOPS_COUNT = 8171;
 
 export interface GtfsDataCacheStatus {
-  /** El catálogo de 667 rutas está en el caché del SW. */
+  /** El catálogo de 669 rutas está en el caché del SW. */
   catalogCached: boolean;
-  /** Las 8.171 paradas están en el caché del SW. */
+  /** Las 8.180 paradas están en el caché del SW. */
   stopsCached: boolean;
   /** Rutas reales cubiertas sin conexión (667 si el catálogo está). */
   routesCount: number;
-  /** Paradas reales cubiertas sin conexión (8.171 si están). */
+  /** Paradas reales cubiertas sin conexión (8.180 si están). */
   stopsCount: number;
   /** Cuándo se confirmó por última vez (ms), o null si nunca. */
   checkedAt: number | null;
@@ -64,7 +64,7 @@ function flagToStatus(flag: GtfsCacheFlag | null): GtfsDataCacheStatus {
  * el precache del service worker y guarda el resultado en el flag de
  * localStorage. Es la única fuente honesta del texto del conteo: si
  * el SW aún no terminó de precachear (primera visita), devuelve false
- * y la UI lo dice así en vez de prometer 667 rutas.
+ * y la UI lo dice así en vez de prometer 669 rutas.
  */
 export async function checkGtfsDataCache(): Promise<GtfsDataCacheStatus> {
   const previous = readGtfsCacheFlag();
@@ -172,7 +172,7 @@ export function getOfflineTransitSystem(cityId: string): TransitCitySystem {
 /**
  * Returns cache diagnostics (timestamp, route count, systems available).
  * routesCount = rutas curadas en localStorage (23). El catálogo GTFS de
- * Bogotá (667 rutas + 8.171 paradas) va aparte en gtfsCatalogCached /
+ * Bogotá (669 rutas + 8.180 paradas) va aparte en gtfsCatalogCached /
  * gtfsStopsCached: solo se cuenta cuando checkGtfsDataCache lo confirmó
  * en el caché del SW, nunca por suposición.
  */

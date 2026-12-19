@@ -168,7 +168,7 @@ export const LiveRoutePanel: React.FC<LiveRoutePanelProps> = ({
       )}
 
       {/* Cache offline real (ya sembrado al arrancar la app). El número
-          es el confirmado en el caché del SW: 667 rutas + 8.171 paradas
+          es el confirmado en el caché del SW: 669 rutas + 8.180 paradas
           de Bogotá solo cuando el catálogo está cacheado; si aún no lo
           está, se dice así y se muestra solo lo curado de Bogotá
           (6 rutas curadas). */}
@@ -181,7 +181,7 @@ export const LiveRoutePanel: React.FC<LiveRoutePanelProps> = ({
               ? `${offlineStatus.gtfsRoutesCount} rutas de Bogotá · paradas aún sin descargar`
               : offlineStatus.gtfsStopsCached
                 ? `${offlineStatus.gtfsStopsCount.toLocaleString('es-CO')} paradas de Bogotá · rutas aún sin descargar`
-                : `6 rutas curadas de Bogotá · catálogo de Bogotá aún sin descargar: 667 rutas · 8.171 paradas`}
+                : `6 rutas curadas de Bogotá · catálogo de Bogotá aún sin descargar: 669 rutas · 8.180 paradas`}
           )
         </p>
       )}

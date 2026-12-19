@@ -30,7 +30,7 @@ const CATALOG_KIND_LABELS: Record<CatalogRouteKind, string> = {
 };
 
 /**
- * Buscador de paradero oficial (8.171 de Bogotá) para origen/destino.
+ * Buscador de paradero oficial (8.180 de Bogotá) para origen/destino.
  * Usa `searchOfficialStops` (contrato con el otro agente, ya existe en
  * officialStopsService.ts): nombre-empieza-con primero, luego contiene,
  * también por código; límite 8. Si el servicio falla o no devuelve
@@ -661,7 +661,7 @@ export const RouteSelector: React.FC<RouteSelectorProps> = ({
           </div>
         </div>
       ) : (
-        /* MODE 2: DIRECT ROUTE — catálogo completo GTFS (667 rutas).
+        /* MODE 2: DIRECT ROUTE — catálogo completo GTFS (669 rutas).
            El <select> de rutas curadas se reemplazó por buscador: por
            código o destino, 8 resultados como mucho, chips por tipo.
            En otras ciudades el catálogo es solo Bogotá: se muestran las

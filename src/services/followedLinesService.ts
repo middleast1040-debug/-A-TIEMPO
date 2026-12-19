@@ -59,7 +59,7 @@ const CODE_TO_ROUTE_IDS: Record<string, string[]> = (() => {
   }
   // Suplemento 2026-11-23: el mapa completo (1.057 route_id, feed
   // anterior) no trae A426 ni F426, pero el catálogo GTFS vigente
-  // (public/data/gtfs-route-stops.json, 667 rutas) sí: A426 → 14167,
+  // (public/data/gtfs-route-stops.json, 669 rutas) sí: A426 → 14167,
   // F426 → 14168. Sin este suplemento la búsqueda de líneas seguidas
   // cubría 665 códigos en vez de 667 y ambas quedaban como "sin mapeo".
   map['A426'] = ['14167'];

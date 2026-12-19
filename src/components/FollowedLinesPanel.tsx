@@ -307,7 +307,7 @@ export const FollowedLinesPanel: React.FC<FollowedLinesPanelProps> = ({
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
-  // Catálogo completo GTFS (667 rutas): reemplaza el mapa estático
+  // Catálogo completo GTFS (669 rutas): reemplaza el mapa estático
   // (665 códigos; le faltaban A426 y F426) en cuanto carga.
   const [gtfsLines, setGtfsLines] = useState(ALL_GTFS_LINES_FALLBACK);
   const [gtfsTotal, setGtfsTotal] = useState<number | null>(null);
@@ -337,7 +337,7 @@ export const FollowedLinesPanel: React.FC<FollowedLinesPanelProps> = ({
     refreshFollowed();
     void runCheck(false);
     // Catálogo completo bajo demanda (4,6 MB): si carga, la búsqueda
-    // cubre las 667 rutas; si no, queda el respaldo estático (665).
+    // cubre las 669 rutas; si no, queda el respaldo estático (665).
     let cancelled = false;
     void loadCatalog().then((routes) => {
       if (cancelled || routes.length === 0) return;

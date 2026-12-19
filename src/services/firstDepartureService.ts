@@ -3,7 +3,7 @@
  *
  * Espejo de lastDepartureService.ts (misma forma, misma honestidad):
  * - La primera salida de cada ruta es HORARIO OFICIAL GTFS
- *   (public/data/gtfs-first-departures.json, 667 rutas, generado del feed
+ *   (public/data/gtfs-first-departures.json, 669 rutas, generado del feed
  *   oficial): por ruta y tipo de día (lun–vie / sábado / domingo), la
  *   primera salida del día en minutos desde las 00:00 y su etiqueta
  *   ("4:00 a. m."). `min` es la primera salida del día de servicio.
@@ -39,6 +39,7 @@ import {
 } from './lastDepartureService';
 import { CABLE_HOURS, CABLE_ROUTE_CODE } from './stopDetailService';
 import { holidayOn } from '../data/colombiaHolidays';
+import { loadGtfsJson } from './gtfsDataService';
 
 export interface FirstDepartureEntry {
   /** Minutos desde las 00:00 del día de servicio. */
@@ -64,7 +65,6 @@ export interface OperationWindow {
   lastMs: number;
 }
 
-const DATA_URL = '/data/gtfs-first-departures.json';
 const BOGOTA_TZ = 'America/Bogota';
 /** Bogotá es UTC-5 todo el año (sin horario de verano). */
 const BOGOTA_OFFSET_MS = 5 * 60 * 60 * 1000;
@@ -82,9 +82,7 @@ export async function loadFirstDepartures(): Promise<FirstDeparturesData> {
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      const res = await fetch(DATA_URL);
-      if (!res.ok) return {};
-      const data = (await res.json()) as unknown;
+      const data = (await loadGtfsJson('gtfs-first-departures.json')) as unknown;
       if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
       cache = data as FirstDeparturesData;
       return cache;

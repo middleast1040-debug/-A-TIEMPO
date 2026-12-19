@@ -4,7 +4,7 @@
  * Buscador por código o nombre de parada + detalle con TODAS las rutas
  * que pasan por ahí (código, destino/headsign oficial y llegada).
  *
- * Datos oficiales del GTFS (vía stopDetailService): 8.171 paraderos,
+ * Datos oficiales del GTFS (vía stopDetailService): 8.180 paraderos,
  * rutas por paradero con fusión de andenes a 150/300 m, destinos de
  * gtfs-route-stops.json y última salida oficial del día. El
  * TransMiCable aparece como modo visible (chip "TransMiCable") en sus
@@ -467,7 +467,7 @@ export function StopDetailPanel({ initialQuery, onSelectRoute, autoNearest }: St
         <p className="mt-3 flex items-start gap-2 text-sm text-slate-700 dark:text-slate-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#0B4FFF] dark:text-[#FFC400]" />
           <span>
-            No encontramos esa parada entre las 8.171 oficiales de Bogotá
+            No encontramos esa parada entre las 8.180 oficiales de Bogotá
             ni en las estaciones del TransMiCable. Revisa el código o el
             nombre (p. ej. Calle 72 A - 4, Tunal, cable).
           </span>

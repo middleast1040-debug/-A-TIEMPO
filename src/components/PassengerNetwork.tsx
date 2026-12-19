@@ -44,8 +44,10 @@ import {
   type CommunityReport,
 } from '../services/communityReportsService';
 import {
+  OCCUPANCY_LABELS,
   PREDEFINED_MESSAGE_TYPES,
   REPORT_TYPE_LABELS,
+  type OccupancyLevel,
   type ReportType,
 } from '../services/routeReportsService';
 
@@ -113,6 +115,8 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const [panelOpen, setPanelOpen] = useState(false);
   const [received, setReceived] = useState<CommunityReport[]>([]);
   const [lastReport, setLastReport] = useState<ReportType | null>(null);
+  const [wagon, setWagon] = useState<string>('A');
+  const [occupancySent, setOccupancySent] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<P2PReport[]>([]);
   const [myPub, setMyPub] = useState<string>('');
   const [draft, setDraft] = useState('');
@@ -249,6 +253,11 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const handleReport = (type: ReportType) => {
     saveReportAndQueue(routeCode, type);
     setLastReport(type);
+  };
+  const handleOccupancy = (occupancy: OccupancyLevel) => {
+    const type: ReportType = occupancy === 'lleno' ? 'lleno' : 'viene_vacio';
+    saveReportAndQueue(routeCode, type, undefined, { wagon, occupancy });
+    setOccupancySent(`Vagón ${wagon} · ${OCCUPANCY_LABELS[occupancy]}`);
   };
 
   const CHAT_ERRORS: Record<string, string> = {
@@ -458,6 +467,24 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                 )}
               </section>
 
+              <section aria-labelledby="red-vagon">
+                <h4 id="red-vagon" className="text-base font-black text-[#0A1E4A] dark:text-white">¿Cómo va tu vagón?</h4>
+                <p className="mt-1 text-xs font-semibold text-[#44557A] dark:text-[#9FB6E8]">Elige vagón y ocupación. Lo reportan pasajeros, caduca a los 45 minutos.</p>
+                <div className="mt-3 flex gap-2" role="group" aria-label="Elegir vagón">
+                  {['A','B','C','D'].map((w) => (
+                    <button key={w} type="button" aria-pressed={wagon===w} onClick={() => setWagon(w)}
+                      className={`flex-1 rounded-2xl border px-2 py-2.5 text-sm font-black ${wagon===w ? 'border-[#FFC400] bg-[#FFC400] text-[#071733]' : 'border-[#0A1E4A]/10 bg-white text-[#0A1E4A] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white'}`}>Vagón {w}</button>
+                  ))}
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Ocupación del vagón">
+                  {(Object.keys(OCCUPANCY_LABELS) as OccupancyLevel[]).map((o) => (
+                    <button key={o} type="button" onClick={() => handleOccupancy(o)}
+                      className="rounded-2xl border border-[#0A1E4A]/10 bg-white px-2 py-3 text-xs font-black text-[#0A1E4A] active:scale-[0.97] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white">{OCCUPANCY_LABELS[o]}</button>
+                  ))}
+                </div>
+                {occupancySent && <p role="status" className="mt-2 text-xs font-black text-[#137547] dark:text-[#7DE8A8]">Gracias. Reportaste {occupancySent}.</p>}
+              </section>
+
               <section aria-labelledby="red-predefinidos">
                 <div className="flex items-center gap-2">
                   <TrafficCone className="h-5 w-5 text-[#0A1E4A] dark:text-[#FFC400]" aria-hidden="true" />
@@ -628,7 +655,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-black text-[#0A1E4A] dark:text-white">
-                              {REPORT_TYPE_LABELS[report.type]}
+                              {report.wagon ? `Vagón ${report.wagon} · ${report.occupancy ? OCCUPANCY_LABELS[report.occupancy] : REPORT_TYPE_LABELS[report.type]}` : REPORT_TYPE_LABELS[report.type]}
                             </p>
                             <p className="text-xs font-semibold text-[#44557A] dark:text-[#9FB6E8]">
                               {formatReportTime(report.timestampMs)} · {agoLabel(report.timestampMs)} ·{' '}
