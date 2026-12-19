@@ -5,8 +5,8 @@
  * imagen, vagón exacto donde para tu bus y envío honesto a recargar
  * en Maas / TransMi App (D' UNA no recarga: no tiene convenio).
  */
-import React, { useEffect, useMemo, useState } from 'react';
-import { ImageDown, PhoneCall, Wallet } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ImageDown, Pencil, PhoneCall, Wallet } from 'lucide-react';
 import type { TuLlaveCard, TuLlaveTransaction } from '../types/tullave';
 import { formatCopCurrency } from '../utils/tullaveStorage';
 import { getStopsForRoute } from '../services/gtfsCatalogService';
@@ -108,7 +108,18 @@ export const MultipleCardsSelector: React.FC<{
   activeCardId?: string;
   onSelect: (cardId: string) => void;
   onAddAnother: () => void;
-}> = ({ cards, activeCardId, onSelect, onAddAnother }) => {
+  onRename?: (cardId: string, alias: string) => void;
+}> = ({ cards, activeCardId, onSelect, onAddAnother, onRename }) => {
+  const activeCard = cards.find((card) => card.id === activeCardId) || cards[0];
+  const [aliasDraft, setAliasDraft] = useState('');
+  const [aliasSaved, setAliasSaved] = useState(false);
+  const aliasCardIdRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (aliasCardIdRef.current === activeCard?.id) return;
+    aliasCardIdRef.current = activeCard?.id;
+    setAliasDraft(activeCard?.alias === 'Mi TuLlave' ? '' : activeCard?.alias || '');
+    setAliasSaved(false);
+  }, [activeCard?.id, activeCard?.alias]);
   if (cards.length === 0) return null;
   return (
     <section aria-label="Tus tarjetas TuLlave" className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#1E3570] dark:bg-[#071733]">
@@ -139,6 +150,43 @@ export const MultipleCardsSelector: React.FC<{
           );
         })}
       </div>
+      {onRename && activeCard && (
+        <form
+          className="mt-3 border-t border-slate-200 pt-3 dark:border-[#1E3570]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onRename(activeCard.id, aliasDraft.trim());
+            setAliasSaved(true);
+          }}
+        >
+          <label htmlFor="duna-card-alias" className="flex items-center gap-1.5 text-xs font-black text-[#0A1E4A] dark:text-white">
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Nombre de esta tarjeta
+          </label>
+          <p className="mt-0.5 text-[11px] leading-relaxed duna-muted">
+            El NFC no trae tu nombre, aunque la TuLlave esté personalizada. Escríbelo aquí como alias; solo queda en tu teléfono.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <input
+              id="duna-card-alias"
+              type="text"
+              value={aliasDraft}
+              maxLength={40}
+              onChange={(event) => { setAliasDraft(event.target.value); setAliasSaved(false); }}
+              placeholder="Ej.: Jose"
+              autoComplete="name"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-[#0A1E4A] outline-none focus:border-[#0B4FFF] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white"
+            />
+            <button type="submit" className="shrink-0 rounded-xl bg-[#0A1E4A] px-3 py-2.5 text-sm font-black text-white dark:bg-[#FFC400] dark:text-[#071733]">
+              Guardar
+            </button>
+          </div>
+          {aliasSaved && (
+            <p role="status" className="mt-1.5 flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              <Check className="h-3.5 w-3.5" aria-hidden="true" /> Nombre guardado en este teléfono.
+            </p>
+          )}
+        </form>
+      )}
       <button type="button" onClick={onAddAnother} className="mt-2 text-sm font-black text-[#0B4FFF] dark:text-[#FFC400]">
         Añadir otra TuLlave
       </button>
