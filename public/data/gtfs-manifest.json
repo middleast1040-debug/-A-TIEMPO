@@ -9,10 +9,6 @@
       "sha256": "d0ef20202010a9df79ebd7cbdd292e3dc3a4c04e418eea34c5cef4f1e48ef96a",
       "bytes": 512341
     },
-    "gtfs-route-stops.json": {
-      "sha256": "c5cdadc1b2b3d963fc3b3c95a7aba2a26bc7b0dd8e78efc5a100939047647ca4",
-      "bytes": 4983634
-    },
     "gtfs-stop-routes.json": {
       "sha256": "111cbe0409ef0724d7b5f95605f37aeda18e89f13829f726dc0e70fa4e185b47",
       "bytes": 430069
@@ -32,6 +28,22 @@
     "gtfs-planner.json": {
       "sha256": "68f0a52a9a59730cd140a0361939a6ca6f52036f78fd61b46e99e81ca4726a0e",
       "bytes": 1106524
+    },
+    "gtfs-route-stops-1.json": {
+      "sha256": "de5c5bbf51e573a92bbab84b0bb3be4a9843f4ecbeb3e26fa381505cd1bd4a7b",
+      "bytes": 958451
+    },
+    "gtfs-route-stops-2.json": {
+      "sha256": "d02ac09fa8e79c39928d53806d3bc5874de1c656bf491b88cb63fb27ea31e188",
+      "bytes": 1254493
+    },
+    "gtfs-route-stops-3.json": {
+      "sha256": "5f55256ddb90e0412e8702e6bf68f8073bae0192ff0e7edddeec9cea08206957",
+      "bytes": 1419775
+    },
+    "gtfs-route-stops-4.json": {
+      "sha256": "c0d55e6d0493ff5cc086fb7514683169832f9eea6208575ac5c329e16f0f20ed",
+      "bytes": 1351305
     }
   }
 }
