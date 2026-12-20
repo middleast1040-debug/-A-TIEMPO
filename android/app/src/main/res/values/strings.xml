@@ -5,4 +5,12 @@
     <string name="package_name">com.duna.app</string>
     <string name="custom_url_scheme">com.duna.app</string>
     <string name="widget_duna_description">Tu próxima salida en solapas, sin abrir la app</string>
+    <string name="shortcut_casa_short">Casa</string>
+    <string name="shortcut_casa_long">Ir a Casa</string>
+    <string name="shortcut_trabajo_short">Trabajo</string>
+    <string name="shortcut_trabajo_long">Ir a Trabajo</string>
+    <string name="shortcut_nfc_short">Leer TuLlave</string>
+    <string name="shortcut_nfc_long">Leer TuLlave por NFC</string>
+    <string name="shortcut_reportar_short">Reportar</string>
+    <string name="shortcut_reportar_long">Reportar en mi ruta</string>
 </resources>
