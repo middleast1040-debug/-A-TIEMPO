@@ -68,8 +68,8 @@ export const PhysicalTuLlaveCard: React.FC<CardProps> = ({
           <small>te alcanzan</small>
         </div>
         <div>
-          <b>Transbordo {isPersonalizada ? '$0' : '$200'}</b>
-          <small>125 min</small>
+          <b>Transbordo</b>
+          <small>{isPersonalizada ? '$0' : '$200'} · 125 min</small>
         </div>
         <div>
           <b>{weeklyTrips} {weeklyTrips === 1 ? 'viaje' : 'viajes'}</b>

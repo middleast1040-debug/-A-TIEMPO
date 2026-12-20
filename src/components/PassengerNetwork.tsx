@@ -121,6 +121,8 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const [myPub, setMyPub] = useState<string>('');
   const [draft, setDraft] = useState('');
   const [chatError, setChatError] = useState<string | null>(null);
+  const [chatNotice, setChatNotice] = useState<string | null>(null);
+  const chatListRef = useRef<HTMLDivElement>(null);
   const [sending, setSending] = useState(false);
   const [, setNowTick] = useState(0);
   const [guideSeen, setGuideSeen] = useState<boolean>(() => {
@@ -151,20 +153,24 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   // al abrirla (Jose, Android 11: "se abre y se cierra").
   const cleanupsRef = useRef<Array<() => Promise<void>>>([]);
   const connectingRef = useRef(false);
+  const joinedRef = useRef(false);
 
   const disconnect = useCallback(() => {
     for (const off of cleanupsRef.current) void off();
     cleanupsRef.current = [];
     connectingRef.current = false;
+    joinedRef.current = false;
     void leaveRouteSwarm();
   }, []);
 
   const connect = useCallback(async () => {
-    if (connectingRef.current) return;
+    if (connectingRef.current || joinedRef.current) return;
     connectingRef.current = true;
     setState({ kind: 'conectando' });
     refreshReceived();
     try {
+      for (const off of cleanupsRef.current) void off();
+      cleanupsRef.current = [];
       cleanupsRef.current.push(
         await onP2PReport(() => refreshReceived()),
       );
@@ -173,12 +179,17 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
       );
       const result = await joinRouteSwarm(routeCode);
       if (result.ok) {
+        joinedRef.current = true;
         setState((prev) => (prev.kind === 'activa' ? prev : { kind: 'activa', peers: 0 }));
       } else {
         setState({ kind: 'no_disponible', reason: result.reason });
       }
     } catch {
       setState({ kind: 'no_disponible', reason: 'no_disponible' });
+    } finally {
+      // Sin esto, un primer intento fallido bloqueaba todo reintento
+      // hasta cambiar de ruta: el chat parecía muerto.
+      connectingRef.current = false;
     }
     refreshReceived();
   }, [routeCode, refreshReceived]);
@@ -191,6 +202,11 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     refreshReceived();
     return () => disconnect();
   }, [routeCode, refreshReceived, disconnect]);
+
+  useEffect(() => {
+    const el = chatListRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [chatMessages.length, panelOpen]);
 
   useEffect(() => {
     if (!panelOpen) return;
@@ -275,11 +291,17 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     if (sending || !draft.trim()) return;
     setSending(true);
     setChatError(null);
+    setChatNotice(null);
     const result = await shareChatViaP2P(routeCode, draft);
     setSending(false);
     if (result.message) {
       setDraft('');
       refreshReceived();
+      setChatNotice(
+        connected
+          ? 'Mensaje enviado a los pasajeros conectados de tu ruta.'
+          : 'Mensaje guardado. Se compartirá en cuanto entre otro pasajero de tu ruta (caduca a los 45 minutos).',
+      );
     } else {
       setChatError(CHAT_ERRORS[result.reason ?? ''] ?? 'No se pudo enviar. Intenta de nuevo.');
     }
@@ -501,6 +523,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                   Chat anónimo de tu ruta. No compartas datos personales.
                 </p>
                 <div
+                  ref={chatListRef}
                   data-chat-list="true"
                   className="mt-3 max-h-72 space-y-2 overflow-y-auto rounded-3xl border border-[#0A1E4A]/10 bg-white/70 p-3 dark:border-[#1E3570] dark:bg-[#0E2150]/70"
                   aria-live="polite"
@@ -552,8 +575,12 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                     })
                   )}
                 </div>
-                {connected ? (
-                  <>
+                {/* El chat SIEMPRE se puede escribir (Jose 2026-12-20:
+                    «no funciona»): antes el campo solo salía con otro
+                    pasajero conectado y solo nunca se podía ni escribir.
+                    Sin pares el mensaje queda guardado y se comparte al
+                    entrar alguien (store-and-forward, caduca 45 min). */}
+                <div>
                     <div className="mt-3 flex items-end gap-2">
                       <label className="sr-only" htmlFor="red-chat-input">Escribe un mensaje corto para tu ruta</label>
                       <textarea
@@ -584,14 +611,20 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                     <p className="mt-1.5 text-right text-[11px] font-bold text-[#7A89A8]">
                       {draft.length}/{P2P_CHAT_MAX_CHARS} · sin enlaces ni teléfonos
                     </p>
-                  </>
-                ) : (
-                  <p className="mt-3 rounded-2xl border border-dashed border-[#0A1E4A]/20 bg-white/70 px-3 py-2.5 text-xs font-semibold leading-relaxed text-[#44557A] dark:border-[#1E3570] dark:bg-[#0E2150]/70 dark:text-[#9FB6E8]">
-                    {unavailable
-                      ? 'En este teléfono el chat no puede abrirse. Los mensajes rápidos y reportes sí se guardan y se comparten cuando la red esté disponible.'
-                      : 'El chat se activa cuando entre otro pasajero de tu ruta. Mientras tanto, usa los mensajes rápidos.'}
+                  <p className="mt-2 rounded-2xl border border-dashed border-[#0A1E4A]/20 bg-white/70 px-3 py-2.5 text-xs font-semibold leading-relaxed text-[#44557A] dark:border-[#1E3570] dark:bg-[#0E2150]/70 dark:text-[#9FB6E8]">
+                    {connected
+                      ? 'Hay pasajeros conectados: tu mensaje les llega ahora.'
+                      : unavailable
+                        ? 'En este teléfono la red no puede abrirse ahora. Tu mensaje queda guardado y se compartirá cuando la red esté disponible.'
+                        : 'Todavía no hay otro pasajero conectado. Escribe igual: tu mensaje queda guardado y se comparte en cuanto entre alguien de tu ruta.'}
                   </p>
-                )}
+                  {chatNotice && (
+                    <p role="status" className="mt-2 flex items-center gap-1.5 text-xs font-black text-[#137547] dark:text-[#7DE8A8]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      {chatNotice}
+                    </p>
+                  )}
+                </div>
                 {chatError && (
                   <p role="alert" className="mt-2 text-xs font-black text-[#B3261E] dark:text-[#FF8A8A]">
                     {chatError}

@@ -4250,3 +4250,26 @@ html.dark .duna-shell div.fixed.inset-0 button[role="switch"][aria-checked="true
   box-shadow:0 1px 4px rgba(10,30,74,.45)!important;
 }
 .duna-shell div.fixed.inset-0 button.horizonte-toggle{background:transparent!important;box-shadow:none!important;border:0!important}
+
+/* ===== Correcciones Jose 2026-12-20 (capturas #31) =====
+   1) Tarjeta física: «Transbordo $200» se solapaba con «0 viajes».
+      Tres columnas con aire, sin desbordar nunca.
+   2) Letras claras al seleccionar: la regla neumórfica de modales
+      aclaraba el fondo de botones con degradado marino
+      (from-[#0A1E4A], p. ej. Siguiente del tutorial y la pestaña
+      Mi Tarjeta elegida) y el texto blanco quedaba invisible.
+      Seleccionado/principal = marino oscuro, letra blanca. */
+.physical-card-stats{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px}
+.physical-card-stats>div{min-width:0;overflow:hidden}
+.physical-card-stats>div+div{padding-left:10px}
+.physical-card-stats b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.physical-card-stats small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duna-shell button[class*="from-[#0A1E4A]"],
+.duna-shell a[class*="from-[#0A1E4A]"]{
+  background:#0A1E4A!important;color:#FFFFFF!important;
+  border:1px solid #1E3570!important;
+  box-shadow:0 10px 22px rgba(10,30,74,.22)!important}
+.duna-shell button[class*="from-[#0A1E4A]"] *,
+.duna-shell a[class*="from-[#0A1E4A]"] *{color:#FFFFFF!important}
+html.dark .duna-shell button[class*="from-[#0A1E4A]"],
+html.dark .duna-shell a[class*="from-[#0A1E4A]"]{background:#0A1E4A!important}
