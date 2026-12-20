@@ -145,8 +145,8 @@ export const AppTutorialModal: React.FC<AppTutorialModalProps> = ({
   const current = steps[currentStep];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#050F2A] border border-slate-200 dark:border-[#1E3570] rounded-2xl shadow-2xl text-left overflow-hidden max-h-[92vh] flex flex-col">
+    <div className="tutorial-modal fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#050F2A] border border-slate-200 dark:border-[#1E3570] rounded-2xl shadow-2xl text-left overflow-hidden max-h-[calc(100dvh-24px)] flex flex-col">
         {/* Top Header */}
         <div className="p-4 sm:p-5 pb-3 border-b border-slate-100 dark:border-[#1E3570] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5">
@@ -236,7 +236,7 @@ export const AppTutorialModal: React.FC<AppTutorialModalProps> = ({
         </div>
 
         {/* Footer Navigation Buttons */}
-        <div className="p-4 sm:p-5 pt-3 border-t border-slate-100 dark:border-[#1E3570] bg-white dark:bg-[#050F2A] flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-[#1E3570] bg-white dark:bg-[#050F2A] flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             disabled={currentStep === 0}

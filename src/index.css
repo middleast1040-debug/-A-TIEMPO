@@ -4223,3 +4223,30 @@ html.dark .cerros-pliegue{stroke:#31497E}
    mate de noche sobre la silueta blanca (Jose, 2026-12-20). */
 .cerros-papel{fill:#D9E2F2}
 html.dark .cerros-papel{fill:#C9A227}
+
+/* ===== Errores capturas Jose 2026-12-20 =====
+   1) El dock (z-60) tapaba el pie del tutorial/Ajustes y no se
+      podía avanzar: todo modal va por encima del dock.
+   2) Interruptores legibles de noche: pista con borde, perilla
+      blanca (div o span) y encendido dorado mate, no azul sobre
+      azul. */
+.duna-shell div.fixed.inset-0{z-index:80!important}
+.duna-shell div.fixed.inset-0 button[role="switch"]{
+  background:#CBD5E1!important;border:1px solid #94A3B8!important;
+  box-shadow:inset 0 1px 3px rgba(10,30,74,.25)!important;
+}
+html.dark .duna-shell div.fixed.inset-0 button[role="switch"]{
+  background:#2A3F73!important;border:1px solid #3D5596!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.45)!important;
+}
+.duna-shell div.fixed.inset-0 button[role="switch"][aria-checked="true"],
+html.dark .duna-shell div.fixed.inset-0 button[role="switch"][aria-checked="true"]{
+  background:#C9A227!important;border-color:#C9A227!important;
+  box-shadow:inset 0 1px 3px rgba(120,90,0,.45)!important;
+}
+.duna-shell div.fixed.inset-0 button[role="switch"]>div,
+.duna-shell div.fixed.inset-0 button[role="switch"]>span{
+  background:#FFFFFF!important;
+  box-shadow:0 1px 4px rgba(10,30,74,.45)!important;
+}
+.duna-shell div.fixed.inset-0 button.horizonte-toggle{background:transparent!important;box-shadow:none!important;border:0!important}

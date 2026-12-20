@@ -284,6 +284,9 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
   // «Otras funciones» empieza colapsado (2026-11-25): solo se ven
   // los 8 atajos de uso diario.
   const [showOtherFunctions, setShowOtherFunctions] = React.useState(false);
+  // Horizonte colapsado (Jose, 2026-12-20): no saturar Ajustes con
+  // las 20 opciones; se despliega solo al tocarlo.
+  const [showHorizonte, setShowHorizonte] = React.useState(false);
   // Una fila de Funciones: «Abrir» cierra Ajustes y abre el panel en
   // su lugar actual. PQR no cierra: baja a Contacto dentro del modal.
   const renderFunctionRow = (row: FunctionRowDef, idx: number) => {
@@ -454,43 +457,74 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                     </span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={assistantMode}
-                  aria-label="Modo Asistente"
-                  onClick={() => onChangeAssistantMode(!assistantMode)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${assistantMode ? 'bg-[#0A1E4A] dark:bg-[#FFC400]' : 'bg-slate-400 ring-1 ring-inset ring-slate-500/50 dark:bg-[#2A3F73] dark:ring-[#3D5596]'}`}
-                >
-                  <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${assistantMode ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
+                <div className="flex shrink-0 flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={assistantMode}
+                    aria-label="Modo Asistente"
+                    onClick={() => onChangeAssistantMode(!assistantMode)}
+                    className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors cursor-pointer ${assistantMode ? 'border-[#C9A227] bg-[#C9A227]' : 'border-slate-400 bg-slate-300 dark:border-[#3D5596] dark:bg-[#2A3F73]'}`}
+                  >
+                    <div className={`absolute left-1 top-1 h-[22px] w-[22px] rounded-full bg-white shadow ring-1 ring-slate-400/60 transition-transform ${assistantMode ? 'translate-x-6' : 'translate-x-0'}`} />
+                  </button>
+                  <span className="text-[9px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-300">
+                    {assistantMode ? 'Activado' : 'Apagado'}
+                  </span>
+                </div>
               </div>
             )}
 
-            {/* Horizonte de tu ciudad (Jose, 2026-12-20): automático
-                rota cada día, fijo el elegido, o sin horizonte. */}
+            {/* Horizonte de tu ciudad (Jose, 2026-12-20): colapsado
+                por defecto para no saturar Ajustes; se despliega al
+                tocarlo. Automático rota cada día, fijo el elegido,
+                o sin horizonte. La cuadrícula solo sale en Fijo. */}
             {horizonte && onChangeHorizonte && (
               <div className="pt-2 border-t border-slate-200 dark:border-[#1E3570]">
-                <span className="text-xs font-bold text-slate-900 dark:text-white block">Horizonte de tu ciudad</span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400">El dibujo sobre el tablero en Rutas. Cada ciudad tendrá el suyo.</span>
-                <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 dark:bg-[#071733] p-1" role="group" aria-label="Horizonte de tu ciudad">
-                  {([['automatico','Automático'],['fijo','Fijo'],['ninguno','Sin horizonte']] as const).map(([mode,label])=>(
-                    <button key={mode} type="button" aria-pressed={horizonte.mode===mode}
-                      onClick={()=>onChangeHorizonte({...horizonte,mode})}
-                      className={`rounded-lg px-2 py-1.5 text-xs font-extrabold cursor-pointer ${horizonte.mode===mode?'bg-[#0A1E4A] text-white dark:bg-[#FFC400] dark:text-[#0A1E4A]':'text-slate-700 dark:text-slate-200'}`}>{label}</button>
-                  ))}
-                </div>
-                {horizonte.mode!=='ninguno' && (
-                  <div className="mt-2 grid grid-cols-4 gap-1.5">
-                    {HORIZONTES_BOGOTA.map(h=>(
-                      <button key={h.id} type="button" aria-pressed={horizonte.id===h.id} title={h.name}
-                        onClick={()=>onChangeHorizonte({mode:'fijo',id:h.id})}
-                        className={`rounded-lg border p-1 cursor-pointer bg-white dark:bg-[#071733] ${horizonte.id===h.id&&horizonte.mode==='fijo'?'border-[#C9A227] ring-1 ring-[#C9A227]':'border-slate-200 dark:border-[#1E3570]'}`}>
-                        <HorizonteCiudad id={h.id} mini />
-                        <span className="block text-[8px] font-bold leading-tight text-slate-700 dark:text-slate-200">{h.name}</span>
-                      </button>
-                    ))}
-                  </div>
+                <button
+                  type="button"
+                  aria-expanded={showHorizonte}
+                  onClick={() => setShowHorizonte((v) => !v)}
+                  className="horizonte-toggle flex w-full items-center justify-between gap-3 py-1 text-left cursor-pointer"
+                >
+                  <span className="min-w-0">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white block">Horizonte de tu ciudad</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+                      {horizonte.mode === 'ninguno'
+                        ? 'Sin horizonte · pantalla limpia'
+                        : horizonte.mode === 'fijo'
+                          ? `Fijo · ${HORIZONTES_BOGOTA.find((h) => h.id === horizonte.id)?.name ?? 'Bogotá'}`
+                          : 'Automático · cambia cada día'}
+                    </span>
+                  </span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 dark:text-slate-300 transition-transform ${showHorizonte ? 'rotate-180' : ''}`} />
+                </button>
+                {showHorizonte && (
+                  <>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">El dibujo sobre el tablero en Rutas. Cada ciudad tendrá el suyo.</span>
+                    <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 dark:bg-[#071733] p-1" role="group" aria-label="Horizonte de tu ciudad">
+                      {([['automatico','Automático'],['fijo','Fijo'],['ninguno','Sin horizonte']] as const).map(([mode,label])=>(
+                        <button key={mode} type="button" aria-pressed={horizonte.mode===mode}
+                          onClick={()=>onChangeHorizonte({...horizonte,mode})}
+                          className={`rounded-lg px-2 py-1.5 text-xs font-extrabold cursor-pointer ${horizonte.mode===mode?'bg-[#0A1E4A] text-white dark:bg-[#0A1E4A] dark:text-white dark:ring-1 dark:ring-[#3D5596]':'text-slate-700 dark:text-slate-200'}`}>{label}</button>
+                      ))}
+                    </div>
+                    {horizonte.mode==='automatico' && (
+                      <span className="mt-2 block text-[10px] text-slate-500 dark:text-slate-400">Cada día verás un lugar distinto de Bogotá. Toca «Fijo» si quieres elegir uno.</span>
+                    )}
+                    {horizonte.mode==='fijo' && (
+                      <div className="mt-2 grid grid-cols-4 gap-1.5">
+                        {HORIZONTES_BOGOTA.map(h=>(
+                          <button key={h.id} type="button" aria-pressed={horizonte.id===h.id} title={h.name}
+                            onClick={()=>onChangeHorizonte({mode:'fijo',id:h.id})}
+                            className={`rounded-lg border p-1 cursor-pointer bg-white dark:bg-[#071733] ${horizonte.id===h.id?'border-[#C9A227] ring-1 ring-[#C9A227]':'border-slate-200 dark:border-[#1E3570]'}`}>
+                            <HorizonteCiudad id={h.id} mini />
+                            <span className="block text-[8px] font-bold leading-tight text-slate-700 dark:text-slate-200">{h.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             )}
