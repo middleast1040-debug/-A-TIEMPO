@@ -24,6 +24,7 @@ import {
   saveStoredCards,
   saveStoredTransactions,
 } from '../utils/tullaveStorage';
+import { formatBogotaDateTime } from '../utils/bogotaTime';
 import { TuLlaveCardGraphic } from './TuLlaveCardGraphic';
 import { CardCameraScannerModal } from './CardCameraScannerModal';
 import {
@@ -1268,7 +1269,7 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                           {tx.title}
                         </span>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">
-                          {tx.stationOrChannel} · {new Date(tx.dateMs).toLocaleDateString('es-CO')}
+                          {tx.stationOrChannel} · {formatBogotaDateTime(tx.dateMs)}
                         </span>
                       </div>
                     </div>

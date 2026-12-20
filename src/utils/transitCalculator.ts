@@ -110,8 +110,16 @@ export function calculateDeparture(
 
 export function formatTimeAmPm(input: number | Date): string {
   const d = typeof input === 'number' ? new Date(input) : input;
-  let hours = d.getHours();
-  const minutes = d.getMinutes();
+  // Siempre hora de Bogotá, aunque el teléfono tenga otra zona.
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Bogota',
+    hour: 'numeric',
+    minute: 'numeric',
+    hour12: false,
+  }).formatToParts(d);
+  const get = (type: string) => Number(parts.find((x) => x.type === type)?.value ?? 0);
+  let hours = get('hour') % 24;
+  const minutes = get('minute');
   const ampm = hours >= 12 ? 'PM' : 'AM';
   hours = hours % 12;
   hours = hours ? hours : 12;

@@ -6,6 +6,7 @@ import { TuLlaveCard, TuLlaveTransaction, PaymentMethod, TULLAVE_FARES, LostItem
 // Las tarjetas semilla ficticias se eliminaron por orden de Jose
 // (2026-11-25): nada de saldos, pases ni viajes inventados.
 import { encryptedLocalStorageGet, encryptedLocalStorageSet } from './cryptoStorage';
+import { parseBogotaWallTimeMs } from './bogotaTime';
 
 const CARDS_STORAGE_KEY = 'ontime_tullave_cards_v1';
 const TXS_STORAGE_KEY = 'ontime_tullave_transactions_v1';
@@ -46,8 +47,20 @@ export function getStoredTransactions(): TuLlaveTransaction[] {
   const userTxs = txs.filter(
     (t) => !LEGACY_SEED_TX_IDS.has(t.id) && !LEGACY_SEED_CARD_IDS.has(t.cardId)
   );
-  if (userTxs.length !== txs.length) saveStoredTransactions(userTxs);
-  return userTxs;
+  // Corrección 2026-12-19: los movimientos NFC guardados antes podían
+  // traer la hora corrida según la zona del teléfono. El id guarda la
+  // hora de pared de Bogotá escrita por la tarjeta; se recalcula.
+  let repaired = false;
+  const fixedTxs = userTxs.map((t) => {
+    if (!t.id.startsWith('nfc-')) return t;
+    const wall = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.exec(t.id)?.[0];
+    const dateMs = parseBogotaWallTimeMs(wall);
+    if (!Number.isFinite(dateMs) || dateMs === t.dateMs) return t;
+    repaired = true;
+    return { ...t, dateMs };
+  });
+  if (repaired || userTxs.length !== txs.length) saveStoredTransactions(fixedTxs);
+  return fixedTxs;
 }
 
 export function saveStoredTransactions(txs: TuLlaveTransaction[]): void {

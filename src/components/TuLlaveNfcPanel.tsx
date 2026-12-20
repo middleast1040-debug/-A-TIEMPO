@@ -14,6 +14,7 @@ import {
   type DiscoveredTag,
 } from '../services/tullaveNfcService';
 import { formatCopCurrency, calculateTrips } from '../utils/tullaveStorage';
+import { formatBogotaDateTime, parseBogotaWallTimeMs } from '../utils/bogotaTime';
 
 type PanelState =
   | 'idle'
@@ -35,16 +36,9 @@ const TRIP_KIND_LABEL: Record<string, string> = {
 };
 
 function formatCardTime(at: string | null): string {
-  if (!at) return 'Fecha no registrada en la tarjeta';
-  const d = new Date(`${at}Z`);
-  if (Number.isNaN(d.getTime())) return 'Fecha no registrada en la tarjeta';
-  return d.toLocaleString('es-CO', {
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/Bogota',
-  });
+  // La tarjeta guarda hora de pared de Bogotá, no UTC: no se le pone
+  // 'Z' (eso restaba 5 horas al mostrarla).
+  return formatBogotaDateTime(parseBogotaWallTimeMs(at));
 }
 
 interface TuLlaveNfcPanelProps {
@@ -353,7 +347,7 @@ La lectura NFC solo está disponible en la app Android instalada.
                         </span>
                       </span>
                       <span className="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">
-                        {formatCopCurrency(trip.amount)}
+                        {trip.kind === 'topup' ? '+' : trip.amount === 0 ? '' : '-'}{formatCopCurrency(Math.abs(trip.amount))}
                       </span>
                     </li>
                   ))}

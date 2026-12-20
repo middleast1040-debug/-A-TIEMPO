@@ -9,6 +9,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ImageDown, Pencil, PhoneCall, Wallet } from 'lucide-react';
 import type { TuLlaveCard, TuLlaveTransaction } from '../types/tullave';
 import { formatCopCurrency } from '../utils/tullaveStorage';
+import { startOfBogotaWeekMs } from '../utils/bogotaTime';
 import { getStopsForRoute } from '../services/gtfsCatalogService';
 
 export const MAAS_RECHARGE_URL =
@@ -52,17 +53,14 @@ export function weeklySpend(
   cardId: string | undefined,
   nowMs = Date.now(),
 ): { trips: number; spent: number; recharged: number } {
-  const now = new Date(nowMs);
-  const monday = new Date(now);
-  const dow = (now.getDay() + 6) % 7; // lunes = 0
-  monday.setDate(now.getDate() - dow);
-  monday.setHours(0, 0, 0, 0);
+  // Semana lunes-hoy en hora de Bogotá, no en la zona del teléfono.
+  const mondayMs = startOfBogotaWeekMs(nowMs);
   let trips = 0;
   let spent = 0;
   let recharged = 0;
   for (const t of transactions) {
     if (cardId && t.cardId !== cardId) continue;
-    if (t.dateMs < monday.getTime() || t.dateMs > nowMs) continue;
+    if (t.dateMs < mondayMs || t.dateMs > nowMs) continue;
     if (t.amount < 0 && t.type.startsWith('trip')) {
       trips += 1;
       spent += -t.amount;

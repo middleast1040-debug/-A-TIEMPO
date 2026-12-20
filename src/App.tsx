@@ -18,6 +18,7 @@ import { FocusDepartureMode } from './components/FocusDepartureMode';
 import { COLOMBIA_SYSTEMS, TransitCitySystem } from './data/colombiaTransit';
 import { TuLlaveCard, TuLlaveTransaction } from './types/tullave';
 import { getStoredCards, saveStoredCards, getStoredTransactions, saveStoredTransactions } from './utils/tullaveStorage';
+import { parseBogotaWallTimeMs } from './utils/bogotaTime';
 import { Emergency123Button, MultipleCardsSelector, RechargeExternalButtons, ShareBusImageButton, WagonExactChip, WeeklySpendCard } from './components/FreeIntegrations';
 import { findNearestOfficialStop } from './services/officialStopsService';
 import { MiTarjetaSimple } from './components/MiTarjetaSimple';
@@ -965,10 +966,26 @@ export default function App() {
         .map((t) => ({
           id: `nfc-${cardId}-${t.at}-${t.amount}-${t.balanceAfter}`,
           cardId,
-          dateMs: new Date(t.at as string).getTime(),
-          type: (t.kind === 'topup' ? 'recharge_pse' : 'trip_transmilenio') as TuLlaveTransaction['type'],
-          amount: t.kind === 'topup' ? Math.abs(t.amount) : -Math.abs(t.amount),
-          title: t.kind === 'topup' ? 'Recarga (leída por NFC)' : 'Viaje (leído por NFC)',
+          dateMs: parseBogotaWallTimeMs(t.at), // hora de pared Bogotá, no zona del teléfono
+          type: (t.kind === 'topup'
+            ? 'recharge_pse'
+            : t.kind === 'trip' && t.amount === 0
+              ? 'trip_transfer'
+              : t.kind === 'trip'
+                ? 'trip_transmilenio'
+                : 'web_activation') as TuLlaveTransaction['type'],
+          amount:
+            t.kind === 'topup' ? Math.abs(t.amount) : t.kind === 'trip' ? -Math.abs(t.amount) : 0,
+          title:
+            t.kind === 'topup'
+              ? 'Recarga (leída por NFC)'
+              : t.kind === 'trip' && t.amount === 0
+                ? 'Transbordo $0 (leído por NFC)'
+                : t.kind === 'trip'
+                  ? 'Viaje (leído por NFC)'
+                  : t.kind === 'topupCancelled'
+                    ? 'Recarga cancelada (leída por NFC)'
+                    : 'Movimiento (leído por NFC)',
           stationOrChannel: 'TuLlave - NFC',
           status: 'completed' as const,
         }))
