@@ -13,6 +13,31 @@ export function registerServiceWorker(callbacks: SWRegistrationCallbacks = {}): 
     return;
   }
 
+  // Android (Capacitor): los archivos ya viajan en el APK. Un service
+  // worker PWA aquí solo puede servir el bundle ANTERIOR tras actualizar
+  // (pasó en la #26: se veía la interfaz vieja con TuLlave QR). Se
+  // desregistra cualquiera que quede, se borran sus cachés y, si estaba
+  // controlando la página, se recarga una sola vez ya sin él.
+  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  if (cap?.isNativePlatform?.() === true) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    void (async () => {
+      try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((r) => r.unregister()));
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch { /* sin SW también funciona: todo va en el APK */ }
+      if (hadController && !sessionStorage.getItem('duna_sw_purged')) {
+        sessionStorage.setItem('duna_sw_purged', '1');
+        window.location.reload();
+      }
+    })();
+    return;
+  }
+
   window.addEventListener('load', () => {
     // Vite-plugin-pwa outputs /sw.js in root or dev-sw.js
     const swUrl = '/sw.js';

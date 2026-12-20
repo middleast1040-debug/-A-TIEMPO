@@ -25,8 +25,8 @@ android {
         applicationId "com.duna.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         // Solo teléfonos modernos arm64 (Jose 2026-12-19, bajar peso):
         // fuera armeabi-v7a, que duplicaba el motor de la red de
         // pasajeros (~50 MB de .so). Android 11 de Jose es arm64.
