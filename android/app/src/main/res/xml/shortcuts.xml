@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="casa" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="Casa" android:shortcutLongLabel="Ir a Casa">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.duna.app" android:targetClass="com.duna.app.MainActivity" android:data="duna://app?duna_action=casa"/>
+  </shortcut>
+  <shortcut android:shortcutId="trabajo" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="Trabajo" android:shortcutLongLabel="Ir a Trabajo">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.duna.app" android:targetClass="com.duna.app.MainActivity" android:data="duna://app?duna_action=trabajo"/>
+  </shortcut>
+  <shortcut android:shortcutId="nfc" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="Leer TuLlave" android:shortcutLongLabel="Leer TuLlave por NFC">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.duna.app" android:targetClass="com.duna.app.MainActivity" android:data="duna://app?duna_action=nfc"/>
+  </shortcut>
+  <shortcut android:shortcutId="reportar" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="Reportar" android:shortcutLongLabel="Reportar en mi ruta">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.duna.app" android:targetClass="com.duna.app.MainActivity" android:data="duna://app?duna_action=reportar"/>
+  </shortcut>
+</shortcuts>

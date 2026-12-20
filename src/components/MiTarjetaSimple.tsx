@@ -1,83 +1,151 @@
 import React from 'react';
-import { TuLlaveCard } from '../types/tullave';
-import { formatCopCurrency, formatCardNumber, calculateTrips } from '../utils/tullaveStorage';
+import { ChevronRight, Nfc } from 'lucide-react';
+import type { TuLlaveCard, TuLlaveTransaction } from '../types/tullave';
+import { calculateTrips, formatCopCurrency } from '../utils/tullaveStorage';
+import { formatBogotaDateTime, startOfBogotaWeekMs } from '../utils/bogotaTime';
 
-interface MiTarjetaSimpleProps {
+interface CardProps {
   card: TuLlaveCard;
   fare?: number;
   citySystemName?: string;
-  onOpenManager: () => void;
+  transactions?: TuLlaveTransaction[];
 }
 
 /**
- * Mi Tarjeta, enriquecida como la muestra (Jose, 19:15 -05):
- * tarjeta visual (marca D' UNA, chip, número enmascarado, saldo
- * y barra) + filas (viajes restantes, tarifa). Sin datos semilla
- * desde 2026-11-25: la tarjeta que se muestra es la que el usuario
- * añadió; no hay último viaje inventado (no hay de dónde sacarlo:
- * el componente no recibe movimientos). Todo lo de la tarjeta vive
- * en esta pestaña: NFC, recarga externa, gasto, varias tarjetas,
- * transbordo y puntos. Aquí solo va el resumen y gestionar.
+ * La tarjeta física aprobada por Jose (muestra saldo grande, 2026-12-20):
+ * saldo blanco en solapas ocupando todo el ancho, chip dorado, tres datos
+ * dentro de la tarjeta y solo el nombre abajo. Sin «personalizada», sin
+ * color escrito y sin «Alias». El color completo lo elige la persona en
+ * Gestionar; aquí solo se pinta.
  */
-export const MiTarjetaSimple: React.FC<MiTarjetaSimpleProps> = ({
+export const PhysicalTuLlaveCard: React.FC<CardProps> = ({
   card,
   fare = 3550,
   citySystemName = 'TuLlave',
-  onOpenManager,
+  transactions = [],
 }) => {
   const currentFare = fare > 0 ? fare : 3550;
   const trips = calculateTrips(card.balance, currentFare);
-  const cardBrand = card.systemBrand || 'TuLlave';
-  const last4 = String(card.serialNumber || '').slice(-4) || '0001';
-  // Barra de saldo: proporción sobre un tope de $30.000.
-  const barPct = Math.max(4, Math.min(100, Math.round((card.balance / 30000) * 100)));
+  const last4 = String(card.serialNumber || '').replace(/\D/g, '').slice(-4) || '····';
+  const balanceText = formatCopCurrency(card.balance).replace(/\s/g, ''); // $14.500
+  const balanceChars = balanceText.split('');
+  const weekStart = startOfBogotaWeekMs();
+  const weeklyTrips = transactions.filter(
+    (tx) => tx.cardId === card.id && tx.amount < 0 && tx.dateMs >= weekStart,
+  ).length;
+  const isPersonalizada = card.type !== 'basica' && card.type !== 'eventual';
+  const readLabel = card.lastCheckedAt
+    ? `Leído ${formatBogotaDateTime(card.lastCheckedAt)} · NFC`
+    : 'Aún sin leer por NFC';
 
   return (
-    <section aria-label="Mi tarjeta" className="pt-6 pb-2 text-left">
-      <p className="section-label tab-title">Mi Tarjeta</p>
-
-      {/* Tarjeta visual vinotinto (muestra) */}
-      <div className="card-visual" style={card.color === 'verde' ? { backgroundColor: '#0B5D3B' } : card.color === 'roja' ? { backgroundColor: '#A61E1E' } : undefined}>
-        <div className="card-visual-top">
-          <span className="card-visual-brand">D' UNA</span>
-          <span className="card-visual-chip" aria-hidden="true" />
+    <div
+      className={`physical-card physical-card--${card.color === 'verde' ? 'verde' : card.color === 'roja' ? 'roja' : 'otro'}`}
+      role="img"
+      aria-label={`${citySystemName}, saldo ${balanceText}, ${trips} viajes te alcanzan, termina en ${last4}`}
+    >
+      <div className="physical-card-top">
+        <span className="physical-card-brand">{citySystemName.toUpperCase()}</span>
+        <span className="physical-card-nfc" aria-hidden="true"><Nfc /></span>
+      </div>
+      <span className="physical-card-chip" aria-hidden="true" />
+      <div className="physical-card-saldo-row">
+        <span className="physical-card-label">Saldo</span>
+        <span className="physical-card-read">{readLabel}</span>
+      </div>
+      <div className="physical-card-flaps" aria-hidden="true">
+        {balanceChars.map((ch, i) =>
+          ch === '.' ? (
+            <span key={i} className="physical-flap physical-flap--dot"><i /></span>
+          ) : (
+            <span key={i} className={`physical-flap${ch === '$' ? ' physical-flap--peso' : ''}`}>{ch}</span>
+          ),
+        )}
+      </div>
+      <div className="physical-card-stats">
+        <div>
+          <b>{trips} {trips === 1 ? 'viaje' : 'viajes'}</b>
+          <small>te alcanzan</small>
         </div>
-        <p className="card-visual-num">•••• •••• •••• {last4}</p>
-        <p className="mt-1 truncate text-sm font-bold text-white/90">{card.alias || 'Mi TuLlave'}{card.color ? ` · ${card.color === 'otro' ? 'Otro diseño' : card.color}` : ''}</p>
-        <p className="card-visual-bal-label">Saldo</p>
-        <p className="card-visual-bal">{formatCopCurrency(card.balance)}</p>
-        <div className="card-visual-bar" aria-hidden="true">
-          <i style={{ width: `${barPct}%` }} />
+        <div>
+          <b>Transbordo {isPersonalizada ? '$0' : '$200'}</b>
+          <small>125 min</small>
+        </div>
+        <div>
+          <b>{weeklyTrips} {weeklyTrips === 1 ? 'viaje' : 'viajes'}</b>
+          <small>esta semana</small>
         </div>
       </div>
-
-      {/* Filas (muestra) */}
-      <div className="card-visual-rows">
-        <div className="card-visual-row">
-          <span>Viajes restantes</span>
-          <b>≈ {trips} {trips === 1 ? 'viaje' : 'viajes'}</b>
-        </div>
-        <div className="card-visual-row">
-          <span>Tarifa {citySystemName} 2026</span>
-          <b>{formatCopCurrency(currentFare)}</b>
-        </div>
+      <div className="physical-card-bottom">
+        <span className="truncate">{(card.alias || card.cardholderName || 'Mi TuLlave').toUpperCase()}</span>
+        <span className="physical-card-last4">···· {last4}</span>
       </div>
+    </div>
+  );
+};
 
-      <p className="mt-4 text-center text-xs duna-muted">
-        {formatCardNumber(card.serialNumber, true)} · {citySystemName} · {cardBrand}      </p>
+interface Props extends CardProps {
+  onOpenManager: () => void;
+}
 
-      <div className="mt-6 flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={onOpenManager}
-          className="w-full max-w-xs bg-[#0A1E4A] text-white font-semibold py-3 px-4 rounded-full transition"
-        >
+export const MiTarjetaSimple: React.FC<Props> = ({ card, fare, citySystemName, transactions = [], onOpenManager }) => {
+  const lastTrip = [...transactions]
+    .filter((tx) => tx.cardId === card.id && tx.amount < 0)
+    .sort((a, b) => b.dateMs - a.dateMs)[0];
+
+  const leerConNfc = () => {
+    const panel = document.querySelector('section[aria-label="Leer mi tarjeta con NFC"]');
+    panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const btn = panel?.querySelector<HTMLButtonElement>('button');
+    window.setTimeout(() => btn?.click(), 350);
+  };
+
+  return (
+    <section aria-label="Mi tarjeta" className="mi-tarjeta">
+      <h2 className="mi-tarjeta-title">Mi Tarjeta</h2>
+      <p className="mi-tarjeta-sub">Todo lo de tu TuLlave, en tu tarjeta.</p>
+
+      <PhysicalTuLlaveCard card={card} fare={fare} citySystemName={citySystemName} transactions={transactions} />
+
+      <div className="mi-tarjeta-actions">
+        <button type="button" onClick={leerConNfc} className="mi-tarjeta-btn mi-tarjeta-btn--primary">
+          Leer con NFC
+        </button>
+        <button type="button" onClick={onOpenManager} className="mi-tarjeta-btn mi-tarjeta-btn--ghost">
           Gestionar tarjeta
         </button>
-        <p className="max-w-xs text-center text-xs duna-muted">
-          NFC, recarga, gasto y puntos de recarga están aquí abajo, en Mi Tarjeta.
-        </p>
       </div>
+
+      <div className="mi-tarjeta-list">
+        <button type="button" className="mi-tarjeta-row" onClick={onOpenManager}>
+          <span className="mi-tarjeta-dot" aria-hidden="true" />
+          <span className="mi-tarjeta-row-text">
+            <b>Recargar tu TuLlave</b>
+            <small>En Maas o TransMi App</small>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>
+        {lastTrip && (
+          <div className="mi-tarjeta-row">
+            <span className="mi-tarjeta-dot" aria-hidden="true" />
+            <span className="mi-tarjeta-row-text">
+              <b>Último viaje{lastTrip.stationOrChannel ? ` · ${lastTrip.stationOrChannel}` : ''}</b>
+              <small>{formatBogotaDateTime(lastTrip.dateMs)}</small>
+            </span>
+            <span className="mi-tarjeta-amt">−{formatCopCurrency(Math.abs(lastTrip.amount)).replace(/\s/g, '')}</span>
+          </div>
+        )}
+        <button type="button" className="mi-tarjeta-row" onClick={onOpenManager}>
+          <span className="mi-tarjeta-dot" aria-hidden="true" />
+          <span className="mi-tarjeta-row-text">
+            <b>Movimientos y puntos de recarga</b>
+            <small>Los últimos 10 de tu tarjeta</small>
+          </span>
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
+
+      <p className="mi-tarjeta-note">D' UNA lee tu tarjeta. Recargar: Maas o TransMi App.</p>
     </section>
   );
 };

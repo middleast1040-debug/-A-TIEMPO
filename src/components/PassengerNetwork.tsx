@@ -332,34 +332,6 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
         <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
       </button>
 
-      {!guideSeen && (
-        <div className="mx-auto mt-3 max-w-sm rounded-3xl border border-[#0A1E4A]/10 bg-white/90 p-4 text-left shadow-[0_12px_30px_rgba(10,30,74,0.10)] dark:border-[#1E3570] dark:bg-[#0E2150]">
-          <p className="text-sm font-black text-[#0A1E4A] dark:text-white">
-            Así funciona la red de pasajeros
-          </p>
-          <p className="mt-1 text-xs font-semibold leading-relaxed text-[#44557A] dark:text-[#C7D5F5]">
-            Toca la píldora para conectar con tu ruta. Reporta en 2 toques lo que ves y
-            los demás pasajeros lo reciben al instante, sin cuenta y sin mostrar quién eres.
-          </p>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPanelOpen(true)}
-              className="flex-1 rounded-2xl bg-[#FFC400] px-3 py-2.5 text-xs font-black text-[#071733] shadow-[0_8px_20px_rgba(255,196,0,0.35)] transition active:scale-[0.98]"
-            >
-              Ver cómo funciona
-            </button>
-            <button
-              type="button"
-              onClick={markGuideSeen}
-              className="rounded-2xl border border-[#0A1E4A]/15 px-4 py-2.5 text-xs font-black text-[#0A1E4A] transition active:scale-[0.98] dark:border-[#1E3570] dark:text-white"
-            >
-              Entendido
-            </button>
-          </div>
-        </div>
-      )}
-
       {panelOpen &&
         createPortal(
         <div

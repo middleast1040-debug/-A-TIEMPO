@@ -37,8 +37,11 @@ import {
   Facebook,
   Music2,
   ChevronDown,
+  Sparkles,
 } from 'lucide-react';
 import { AppFooter } from './AppFooter';
+import { HorizonteCiudad } from './HorizonteCiudad';
+import { HORIZONTES_BOGOTA, type HorizonteChoice } from '../utils/horizonte';
 import { PqrPanel } from './PqrPanel';
 import {
   A11ySettings,
@@ -222,6 +225,11 @@ interface AppSettingsModalProps {
   /** Accesibilidad real: interruptores que funcionan (clases en <html>). */
   a11ySettings?: A11ySettings;
   onChangeA11ySettings?: (next: A11ySettings) => void;
+  /** Modo Asistente opcional (Jose, 2026-12-20): apagado por defecto. */
+  assistantMode?: boolean;
+  onChangeAssistantMode?: (enabled: boolean) => void;
+  horizonte?: HorizonteChoice;
+  onChangeHorizonte?: (next: HorizonteChoice) => void;
   isDataSaverActive?: boolean;
   onToggleDataSaver?: () => void;
   originStop?: string;
@@ -254,6 +262,10 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
   onOpenFunction,
   a11ySettings = DEFAULT_A11Y_SETTINGS,
   onChangeA11ySettings,
+  assistantMode = false,
+  onChangeAssistantMode,
+  horizonte,
+  onChangeHorizonte,
   isDataSaverActive = false,
   onToggleDataSaver,
   originStop = 'Origen',
@@ -268,7 +280,6 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
     if (isOpen) getGtfsDataInfo().then(setGtfsInfo).catch(() => {});
   }, [isOpen]);
 
-  if (!isOpen) return null;
 
   // «Otras funciones» empieza colapsado (2026-11-25): solo se ven
   // los 8 atajos de uso diario.
@@ -365,6 +376,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
     setVoiceTestMsg('Anuncio de ejemplo hablado.');
   };
 
+  if (!isOpen) return null;
   return (
     <div className="ajustes-modal fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-lg bg-white dark:bg-[#050F2A] border border-slate-200 dark:border-[#1E3570] rounded-2xl px-5 pt-5 pb-10 sm:px-6 sm:pt-6 sm:pb-10 shadow-2xl space-y-4 text-left max-h-[92dvh] overflow-y-auto overscroll-contain transition-colors">
@@ -426,6 +438,62 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                 Cambiar a {themeMode === 'dark' ? 'Modo Día' : 'Modo Noche'}
               </button>
             </div>
+
+            {/* Modo Asistente (Jose, 2026-12-20): opción personalizada,
+                apagada por defecto; solo quien quiera la activa. */}
+            {onChangeAssistantMode && (
+              <div className="pt-2 border-t border-slate-200 dark:border-[#1E3570] flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <Sparkles className="w-4 h-4 mt-[1px] shrink-0 text-[#0A1E4A] dark:text-[#FFC400]" />
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                      Modo Asistente
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      En Rutas te habla claro: tu bus, Plan B y a qué hora salir. Solo si tú quieres.
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={assistantMode}
+                  aria-label="Modo Asistente"
+                  onClick={() => onChangeAssistantMode(!assistantMode)}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${assistantMode ? 'bg-[#0A1E4A] dark:bg-[#FFC400]' : 'bg-slate-400 ring-1 ring-inset ring-slate-500/50 dark:bg-[#2A3F73] dark:ring-[#3D5596]'}`}
+                >
+                  <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${assistantMode ? 'translate-x-5' : 'translate-x-0'}`} />
+                </button>
+              </div>
+            )}
+
+            {/* Horizonte de tu ciudad (Jose, 2026-12-20): automático
+                rota cada día, fijo el elegido, o sin horizonte. */}
+            {horizonte && onChangeHorizonte && (
+              <div className="pt-2 border-t border-slate-200 dark:border-[#1E3570]">
+                <span className="text-xs font-bold text-slate-900 dark:text-white block">Horizonte de tu ciudad</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">El dibujo sobre el tablero en Rutas. Cada ciudad tendrá el suyo.</span>
+                <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 dark:bg-[#071733] p-1" role="group" aria-label="Horizonte de tu ciudad">
+                  {([['automatico','Automático'],['fijo','Fijo'],['ninguno','Sin horizonte']] as const).map(([mode,label])=>(
+                    <button key={mode} type="button" aria-pressed={horizonte.mode===mode}
+                      onClick={()=>onChangeHorizonte({...horizonte,mode})}
+                      className={`rounded-lg px-2 py-1.5 text-xs font-extrabold cursor-pointer ${horizonte.mode===mode?'bg-[#0A1E4A] text-white dark:bg-[#FFC400] dark:text-[#0A1E4A]':'text-slate-700 dark:text-slate-200'}`}>{label}</button>
+                  ))}
+                </div>
+                {horizonte.mode!=='ninguno' && (
+                  <div className="mt-2 grid grid-cols-4 gap-1.5">
+                    {HORIZONTES_BOGOTA.map(h=>(
+                      <button key={h.id} type="button" aria-pressed={horizonte.id===h.id} title={h.name}
+                        onClick={()=>onChangeHorizonte({mode:'fijo',id:h.id})}
+                        className={`rounded-lg border p-1 cursor-pointer bg-white dark:bg-[#071733] ${horizonte.id===h.id&&horizonte.mode==='fijo'?'border-[#C9A227] ring-1 ring-[#C9A227]':'border-slate-200 dark:border-[#1E3570]'}`}>
+                        <HorizonteCiudad id={h.id} mini />
+                        <span className="block text-[8px] font-bold leading-tight text-slate-700 dark:text-slate-200">{h.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Tiempos de caminata y margen (si se pasan desde App.tsx) */}
             {typeof walkingMinutes === 'number' && onChangeWalkingMinutes && (

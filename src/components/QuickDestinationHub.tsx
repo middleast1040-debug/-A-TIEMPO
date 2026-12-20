@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Home, Briefcase, GraduationCap, Plane, MapPin, ArrowUpDown, LocateFixed, Pencil, Plus, X, Trash2, Clock, Route, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Home, Briefcase, GraduationCap, Plane, MapPin, ArrowUpDown, LocateFixed, Pencil, Plus, X, Trash2, Clock, Route, ChevronDown, ChevronUp, Mic } from 'lucide-react';
 import { TransitCitySystem } from '../data/colombiaTransit';
 import { searchPlaces, createDebouncedSearch, PlaceResult, CITY_VIEWBOXES } from '../services/geocodingService';
 import { searchOfficialStops, findNearestOfficialStop, OfficialStop } from '../services/officialStopsService';
@@ -45,6 +45,15 @@ function SearchField({ cityId, isBogota, label, value, placeholder, accent, onPi
   const [places, setPlaces] = useState<PlaceResult[]>([]);
   const [stops, setStops] = useState<OfficialStop[]>([]);
   const [focused, setFocused] = useState(false);
+  const [listening, setListening] = useState(false);
+  const voiceSearch = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) return;
+    const rec = new SR(); rec.lang='es-CO'; rec.interimResults=false;
+    rec.onresult=(e:any)=>{const text=e.results?.[0]?.[0]?.transcript?.replace(/^(llévame|llevarme|ir|voy)\s+(a|al|hacia)?\s*/i,'').trim(); if(text){setFocused(true);setQuery(text);}};
+    rec.onend=()=>setListening(false); rec.onerror=()=>setListening(false);
+    setListening(true); try{rec.start()}catch{setListening(false)}
+  };
   const debounced = useMemo(() => createDebouncedSearch((q: string) => searchPlaces(q, 3, CITY_VIEWBOXES[cityId]), 400), [cityId]);
   useEffect(() => {
     if (!query || query.trim().length < 3) { setPlaces([]); setStops([]); return; }
@@ -76,6 +85,9 @@ function SearchField({ cityId, isBogota, label, value, placeholder, accent, onPi
           onFocus={(e) => { setFocused(true); setQuery(''); }}
           onBlur={() => window.setTimeout(() => { setFocused(false); setQuery(null); }, 180)}
           className="w-full min-w-0 bg-transparent text-[15px] font-bold text-[#0A1E4A] dark:text-white placeholder:font-semibold placeholder:text-[#5B6B8C] dark:placeholder:text-[#A9BBE4] focus:outline-none" />
+        {((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) && (
+          <button type="button" aria-label={`Buscar ${label} hablando`} onMouseDown={(e)=>e.preventDefault()} onClick={voiceSearch}
+            className={`shrink-0 rounded-full p-2 ${listening?'bg-[#FFC400] text-[#0A1E4A] animate-pulse':'text-[#0B4FFF] dark:text-[#FFC400]'}`}><Mic className="w-4 h-4"/></button>)}
         {rightButton}
       </div>
       {focused && (stops.length > 0 || places.length > 0) && (
@@ -151,15 +163,9 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
   if (!expanded) {
     return (
       <button type="button" onClick={() => setExpanded(true)} aria-expanded={false}
-        className="planner-collapsed w-full text-left">
-        <span className="planner-collapsed-ico" aria-hidden="true"><Route className="w-5 h-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold text-[#0A1E4A] dark:text-white">¿Adónde vas?</span>
-          <span className="block truncate text-[12.5px] font-semibold text-[#5B6B8F] dark:text-[#A9BBE4]">
-            {(currentOrigin || 'Mi ubicación')} → {(currentDestination || 'Tu destino')}
-          </span>
-        </span>
-        <ChevronDown className="w-5 h-5 shrink-0 text-[#5B6B8F] dark:text-[#A9BBE4]" aria-hidden="true" />
+        aria-label={`¿Adónde vas? De ${currentOrigin || 'mi ubicación'} a ${currentDestination || 'tu destino'}`}
+        className="planner-collapsed">
+        ¿Adónde vas?
       </button>
     );
   }
@@ -184,7 +190,7 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
             <LocateFixed className={`w-4.5 h-4.5 ${gpsBusy ? 'animate-pulse' : ''}`} /></button>} />
         <button type="button" aria-label="Intercambiar origen y destino" title="Intercambiar"
           onClick={() => onSelectDestination(currentOrigin, currentDestination)}
-          className="absolute right-16 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#0A1E4A] dark:bg-[#FFC400] text-white dark:text-[#0A1E4A] shadow-lg flex items-center justify-center active:scale-95 transition">
+          className="absolute right-16 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#0A1E4A] dark:bg-[#0A1E4A] text-white dark:text-white border border-[#1E3570] shadow-lg flex items-center justify-center active:scale-95 transition">
           <ArrowUpDown className="w-4 h-4" />
         </button>
         <SearchField inputId="duna-hasta" cityId={citySystem.id} isBogota={isBogota} label="Hasta" accent="dest"
@@ -194,7 +200,7 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
       {gpsNote && <p className="text-[11.5px] font-semibold text-[#44557A] dark:text-[#A9BBE4]">{gpsNote}</p>}
 
       <button type="button" onClick={() => goTo(currentDestination)}
-        className="w-full rounded-[17px] bg-[#FFC400] text-[#0A1E4A] py-3.5 text-[15.5px] font-bold shadow-[0_12px_26px_rgba(255,196,0,0.38)] active:scale-[0.99] transition flex items-center justify-center gap-2">
+        className="w-full rounded-[17px] bg-[#0A1E4A] text-white py-3.5 border border-[#1E3570] text-[15.5px] font-bold shadow-[0_12px_26px_rgba(255,196,0,0.38)] active:scale-[0.99] transition flex items-center justify-center gap-2">
         <Route className="w-5 h-5" /> Ver cómo llegar
       </button>
       <p className="text-[11px] font-semibold text-[#7A89A8] dark:text-[#8FA5D6] text-center">Bus, transbordo y caminata · pasaje $3.550 · transbordo $0 en la ventana</p>
@@ -249,7 +255,7 @@ export const QuickDestinationHub: React.FC<Props> = ({ citySystem, onSelectDesti
               onPick={(name) => setEditPlace(name)} />
             {editPlace && <p className="text-[12px] font-bold text-[#0A1E4A] dark:text-[#FFC400] flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {editPlace}</p>}
             <button type="button" onClick={saveEditor} disabled={!editPlace.trim()}
-              className="w-full rounded-[15px] bg-[#FFC400] text-[#0A1E4A] py-3.5 text-[15px] font-bold disabled:opacity-40">Guardar lugar</button>
+              className="w-full rounded-[15px] bg-[#0A1E4A] text-white py-3.5 border border-[#1E3570] text-[15px] font-bold disabled:opacity-40">Guardar lugar</button>
             {editing.placeName && (
               <button type="button" onClick={deleteEditor}
                 className="w-full rounded-[15px] py-2.5 text-[13px] font-bold text-red-600 dark:text-red-300 flex items-center justify-center gap-1.5">

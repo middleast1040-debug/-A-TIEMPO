@@ -3369,13 +3369,29 @@ html.dark .flap, html.dark .flap-word {
 .boot-splash, html.light .boot-splash, html.dark .boot-splash { background: #081831; }
 .boot-splash .boot-board { background: transparent; box-shadow: none; }
 .boot-splash .boot-progress { background: transparent; box-shadow: none; }
-.boot-splash .flap, .boot-splash .fh-top, .boot-splash .leaf-top { background: #0C2145; }
-.boot-splash .fh-bot, .boot-splash .leaf-bot { background: #0A1E4A; }
+/* Logo del inicio = logo nocturno de la app (Jose, 2026-12-20):
+   solapa #0A1B38, SIN borde de ningún color, con la misma sombra
+   suave del logo diurno. */
+html.dark .boot-splash .flap, html.light .boot-splash .flap,
+html.dark .boot-splash .fh-top, html.light .boot-splash .fh-top,
+html.dark .boot-splash .fh-bot, html.light .boot-splash .fh-bot,
+html.dark .boot-splash .leaf-top, html.light .boot-splash .leaf-top,
+html.dark .boot-splash .leaf-bot, html.light .boot-splash .leaf-bot { background: #0A1B38; }
 .boot-splash .flap,
 html.dark .boot-splash .flap,
 html.light .boot-splash .flap {
+  /* Misma sombra suave del diurno: desplazamiento corto y difuminado
+     amplio, sin borde (Jose, 2026-12-20). */
   box-shadow: 0 6px 16px rgba(0,0,0,0.35) !important;
 }
+.boot-splash .flap::after {
+  content: none;
+}
+html.dark .boot-splash .hinge, html.light .boot-splash .hinge {
+  background: rgba(0,0,0,0.5);
+  box-shadow: none;
+}
+html.dark .boot-splash .fg, html.light .boot-splash .fg { color: #FFFFFF; }
 .boot-splash .boot-pin svg { filter: drop-shadow(0 2px 3px rgba(5,15,42,0.55)); }
 .boot-splash .fg { color: #EDF1F8; }
 .boot-splash .boot-slogan { color: #EDF1F8; }
@@ -3724,3 +3740,486 @@ button, input, select, textarea {
 .boot-splash .flap .fg, .boot-splash .flap-word .w1, .boot-splash .flap-word .w2 {
   font-family: 'Quicksand', sans-serif;
 }
+
+/* Interfaz viva (Jose, 2026-12-20): transiciones, números y gestos */
+@keyframes duna-tab-in{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.duna-tab-panel{animation:duna-tab-in .32s cubic-bezier(.22,1,.36,1) both}
+.duna-live-number{font-variant-numeric:tabular-nums;transition:transform .25s ease,color .25s ease}
+button{transition:transform .15s ease,box-shadow .2s ease,background-color .2s ease}
+button:active{transform:scale(.975)}
+@media (prefers-reduced-motion:reduce){.duna-tab-panel{animation:none}button{transition:none}}
+html[data-reduce-motion="true"] .duna-tab-panel{animation:none}
+
+/* ===== Solapa Viva · Monserrate (Jose, 2026-12-20) =====
+   Muestra aprobada de día; noche sobria marino mate, amarillo
+   solo en lo importante. Logo real e iconos limpios intactos. */
+html.light{--bg-app:#EDF2FA;--bg-card:#FFFFFF;--bg-subtle:#E3EBF8}
+.cerros-monserrate{margin:2px -16px -6px;line-height:0}
+.cerros-monserrate svg{width:100%;height:76px;display:block}
+.cerros-astro{fill:#FFC400}
+.cerros-c3{fill:#B9CBEE}.cerros-c2{fill:#7E9BD8}.cerros-c1{fill:#0A1E4A}
+.cerros-iglesia{fill:#FFF3C4}.cerros-luz{fill:#FFC400}
+.cerros-filo{stroke:#FFC400;stroke-width:3;stroke-linecap:round}
+html.dark .cerros-astro{fill:#DCE6FA}
+html.dark .cerros-c3{fill:#13295C}html.dark .cerros-c2{fill:#0D2050}html.dark .cerros-c1{fill:#071733}
+html.dark .cerros-iglesia{fill:#8FA5D6}html.dark .cerros-filo{stroke:#FFC400;opacity:.75}
+
+/* Tablero generalizado: panel marino mate, solapas con bisagra */
+.board-hero{background:#0A1E4A;border-radius:24px;padding:18px 16px 16px;box-shadow:0 18px 36px rgba(10,30,74,.20);position:relative}
+html.dark .board-hero{background:#071733;border:1px solid #1E3570;box-shadow:0 18px 36px rgba(0,0,0,.45)}
+.board-hero .hero-dest,.board-hero .hero-sub{color:#fff}
+.board-hero .departure-arrival{color:#B9C6E8}
+.board-hero .flapboard,.board-hero .board{background:transparent;box-shadow:none}
+.board-hero .flap,.board-hero .flap-word{background:#122A63;border-radius:12px;position:relative}
+html.dark .board-hero .flap,html.dark .board-hero .flap-word{background:#0C1F4D}
+.board-hero .flap .fg,.board-hero .flap-word .w1,.board-hero .flap-word .w2{color:#fff!important}
+.board-hero .flap-colon{color:#FFC400!important}
+.board-hero .hinge{background:rgba(5,15,42,.85)!important;height:2px}
+.board-hero .flap::before,.board-hero .flap::after{content:"";position:absolute;top:50%;width:5px;height:16px;margin-top:-8px;border-radius:3px;background:#FFC400;z-index:3}
+.board-hero .flap::before{left:-2px}.board-hero .flap::after{right:-2px}
+html.dark .board-hero .flap::before,html.dark .board-hero .flap::after{opacity:.85}
+.btn-ya-me-subi{background:#FFC400!important;color:#0A1E4A!important;border-radius:999px;font-weight:800}
+.btn-reportar-fijo{background:#fff!important;color:#0A1E4A!important;border-radius:999px;font-weight:800}
+html.dark .btn-reportar-fijo{background:#0C1F4D!important;color:#F4F6FF!important;border:1px solid #1E3570}
+
+/* Paneles de toda la app: misma familia, sin líneas decorativas */
+.more-card,.saldo-chip{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 24px rgba(10,30,74,.08)}
+html.dark .more-card,html.dark .saldo-chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px rgba(0,0,0,.35)}
+
+/* Dock marino como la muestra, iconos limpios sin bisagras */
+nav[aria-label^="Navegación"]>div{background:#0A1E4A!important;border-radius:26px}
+html.dark nav[aria-label^="Navegación"]>div{background:#071733!important;border:1px solid #1E3570}
+nav[aria-label^="Navegación"] .dock-btn{color:#B9C6E8!important}
+nav[aria-label^="Navegación"] .dock-btn svg{color:#B9C6E8!important}
+nav[aria-label^="Navegación"] .dock-btn.on{color:#0A1E4A!important}
+nav[aria-label^="Navegación"] .dock-btn.on svg{color:#0A1E4A!important}
+nav[aria-label^="Navegación"] .dock-label{color:inherit}
+.duna-dock{background:#0A1E4A!important}
+html.dark .duna-dock{background:#071733!important;border:1px solid #1E3570}
+.duna-dock .dock-btn{color:#B9C6E8!important}
+.duna-dock .dock-btn svg{color:#B9C6E8!important}
+.duna-dock .dock-btn.on{color:#FFC400!important}
+.duna-dock .dock-btn.on svg{color:#0A1E4A!important}
+.duna-dock .dock-btn.on::before{background:#FFC400!important}
+html.light .board-hero .fh,html.light .board-hero .leaf{background:#122A63!important}
+html.dark .board-hero .fh,html.dark .board-hero .leaf{background:#0C1F4D!important}
+html.light .board-hero .btn-ya-me-subi,html.dark .board-hero .btn-ya-me-subi{background:#FFC400!important;color:#0A1E4A!important}
+html.light .duna-dock,html.dark .duna-dock{background:#0A1E4A!important}
+html.dark .duna-dock{background:#071733!important}
+html.light .duna-dock .dock-btn,html.dark .duna-dock .dock-btn{color:#B9C6E8!important}
+html.light .duna-dock .dock-btn.on,html.dark .duna-dock .dock-btn.on{color:#FFC400!important}
+html.light .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#0A1E4A!important}
+html.dark .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#071733!important}
+html.light .duna-shell .duna-dock .dock-btn,html.dark .duna-shell .duna-dock .dock-btn{color:#B9C6E8!important}
+html.light .duna-shell .duna-dock .dock-btn svg,html.dark .duna-shell .duna-dock .dock-btn svg{color:#B9C6E8!important}
+html.light .duna-shell .duna-dock .dock-btn.on,html.dark .duna-shell .duna-dock .dock-btn.on{color:#FFC400!important}
+html.light .duna-shell .duna-dock .dock-btn.on svg,html.dark .duna-shell .duna-dock .dock-btn.on svg{color:#0A1E4A!important}
+
+/* ===== Blanco con solapas aprobada (Jose, 2026-12-20) =====
+   Sobrio/elegante: blanco día, azul oscuro noche,
+   dorado mate solo en detalles, botones azul oscuro. Logo e
+   iconos superiores intactos. */
+html.light{--bg-app:#FFFFFF;--bg-card:#FFFFFF;--bg-subtle:#F5F7FB;--bg-subtle-2:#E8EDF5;--border-subtle:#E2E8F0;--text-secondary:#5B6B8C;--accent:#0A1E4A;--yellow:#E3B505}
+html.dark{--bg-app:#050F2A;--bg-card:#071733;--bg-subtle:#0C1F4D;--border-subtle:#1E3570;--accent:#FFFFFF;--yellow:#E3B505}
+body{background:var(--bg-app)!important}
+.board-hero{background:#0A1E4A!important;border-radius:26px;box-shadow:0 18px 38px rgba(10,30,74,.22)}
+html.dark .board-hero{background:#071733!important;border:1px solid #1E3570}
+.board-hero .flap,.board-hero .flap-word,html.light .board-hero .fh,html.light .board-hero .leaf{background:#122A63!important}
+html.dark .board-hero .flap,html.dark .board-hero .flap-word,html.dark .board-hero .fh,html.dark .board-hero .leaf{background:#0C1F4D!important}
+.board-hero .flap .fg,.board-hero .flap-word .w1,.board-hero .flap-word .w2{color:#fff!important}
+.board-hero .flap-colon{color:#E3B505!important}
+.board-hero .flap::before,.board-hero .flap::after{background:#E3B505!important;width:4px}
+.btn-ya-me-subi,html.light .board-hero .btn-ya-me-subi,html.dark .board-hero .btn-ya-me-subi,.btn-primary-dark{background:#0A1E4A!important;color:#fff!important;border:1px solid #1E3570!important;border-radius:999px;font-weight:800;padding:14px 18px;box-shadow:0 12px 26px rgba(10,30,74,.22)}
+html.dark .btn-ya-me-subi,html.dark .btn-primary-dark{background:#0A1E4A!important}
+.planner-collapsed{background:#0A1E4A!important;color:#fff!important;border:1px solid #1E3570!important;border-radius:20px;padding:16px;box-shadow:0 14px 30px rgba(10,30,74,.20)}
+.planner-collapsed *{color:#fff!important}.planner-collapsed .text-\[\#5B6B8F\]{color:#B9C6E8!important}
+.cerros-c3{fill:#DCE6F7}.cerros-c2{fill:#9DB2D8}.cerros-c1{fill:#0A1E4A}.cerros-filo{stroke:#E3B505;stroke-width:2.5}.cerros-astro{fill:#E3B505}
+html.dark .cerros-c3{fill:#13295C}html.dark .cerros-c2{fill:#0D2050}html.dark .cerros-c1{fill:#071733}html.dark .cerros-filo{stroke:#E3B505;opacity:.8}
+.more-card,.saldo-chip,.card-visual-rows{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:22px}
+.more-hero{background:#0A1E4A;color:#fff;border-radius:24px;padding:22px;box-shadow:0 16px 34px rgba(10,30,74,.20)}
+html.dark .more-hero{background:#071733;border:1px solid #1E3570}
+.more-hero-title{font-size:21px;font-weight:800;line-height:1.15}.more-hero-sub{margin-top:6px;color:#B9C6E8;font-size:13px;font-weight:600}
+.physical-card{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:22px;min-height:238px;box-shadow:0 22px 44px rgba(10,30,74,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.physical-card::after{content:"";position:absolute;inset:auto -40px -90px auto;width:220px;height:220px;border:1px solid rgba(255,255,255,.16);border-radius:50%}
+.physical-card-top,.physical-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;z-index:1}
+.physical-card-brand{letter-spacing:.18em;font-weight:800;font-size:14px}.physical-card-nfc{color:#E3B505}
+.physical-card-chip{display:block;width:46px;height:34px;border-radius:8px;background:#E3B505;margin:22px 0 14px;position:relative;z-index:1;box-shadow:inset 0 0 0 1px rgba(10,30,74,.25)}
+.physical-card-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78);font-weight:700}
+.physical-card-balance{font-size:clamp(44px,13vw,64px);line-height:1;font-weight:800;color:#fff!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:4px 0 10px;position:relative;z-index:1}
+.physical-card-meta{color:rgba(255,255,255,.88);font-weight:650;font-size:14px;position:relative;z-index:1}
+.physical-card-bottom{margin-top:26px;font-weight:750;letter-spacing:.06em;font-size:14px}
+.duna-dock{padding-left:0!important;padding-right:0!important;background:#FFFFFF!important;border:1px solid #E2E8F0;box-shadow:0 18px 40px rgba(10,30,74,.16)!important}
+html.dark .duna-dock{background:#071733!important;border:1px solid #1E3570}
+.duna-dock .dock-btn{min-width:0;padding-left:0!important;padding-right:0!important;color:#7A89A8!important}
+.duna-dock .dock-btn svg{color:#7A89A8!important}
+.duna-dock .dock-btn.on{color:#0A1E4A!important}.duna-dock .dock-btn.on svg{color:#0A1E4A!important}
+html.dark .duna-dock .dock-btn{color:#8FA5D6!important}html.dark .duna-dock .dock-btn svg{color:#8FA5D6!important}
+html.dark .duna-dock .dock-btn.on,html.dark .duna-dock .dock-btn.on svg{color:#fff!important}
+.duna-dock .dock-btn.on::before{background:#E3B505!important}
+.dock-icon-box{width:28px;height:28px}
+.dock-btn[data-tab="planear"] svg{transform:scale(1.10)}.dock-btn[data-tab="ciudades"] svg{transform:scale(1.02)}
+.dock-btn[data-tab="servicios"] svg{transform:scale(1.06)}.dock-btn[data-tab="tarjetas"] svg{transform:scale(1.00)}
+.dock-btn[data-tab="noticias"] svg{transform:scale(1.07)}
+.dock-label{white-space:nowrap;font-size:10.5px;line-height:1}
+.boot-splash,.boot-splash-dark,html.dark .boot-splash{background:#030B20!important}
+/* Ajuste final blanco tras captura real */
+html.light .duna-shell{background:#FFFFFF!important}
+html.dark .duna-shell{background:#050F2A!important}
+html.light .duna-shell main .bg-white,html.light .duna-shell .more-card{background:#FFFFFF!important;border-color:#E2E8F0!important}
+html.light .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#FFFFFF!important;border:1px solid #E2E8F0!important}
+html.light .duna-shell .duna-dock .dock-btn,html.light .duna-shell .duna-dock .dock-btn svg{color:#7A89A8!important}
+html.light .duna-shell .duna-dock .dock-btn.on,html.light .duna-shell .duna-dock .dock-btn.on svg{color:#0A1E4A!important}
+.duna-shell button[class*="bg-[#FFC400]"],.duna-shell a[class*="bg-[#FFC400]"],html.dark .duna-shell button[class*="dark:bg-[#FFC400]"],html.dark .duna-shell a[class*="dark:bg-[#FFC400]"]{background:#0A1E4A!important;color:#fff!important;border:1px solid #1E3570!important;box-shadow:0 12px 26px rgba(10,30,74,.20)!important}
+.board-hero .flap::before,.board-hero .flap::after{width:3px;height:12px;margin-top:-6px;opacity:.9}
+html.light .duna-shell main button[class*="bg-[#FFC400]"],html.dark .duna-shell main button[class*="bg-[#FFC400]"],html.dark .duna-shell main button[class*="dark:bg-[#FFC400]"]{background:#0A1E4A!important;color:#fff!important;border:1px solid #1E3570!important}
+html.light .duna-shell main button[class*="bg-[#FFC400]"] *,html.dark .duna-shell main button[class*="bg-[#FFC400]"] *{color:#fff!important}
+
+/* ===== Mi Tarjeta fiel a la muestra aprobada (Jose, 2026-12-20) =====
+   Tarjeta física: saldo blanco en solapas a todo el ancho, chip dorado,
+   tres datos dentro, solo el nombre. Nada de la tarjeta azul vieja. */
+.mi-tarjeta{padding-top:18px;text-align:left}
+.mi-tarjeta-title{font-size:27px!important;font-weight:800;letter-spacing:-.02em;color:#0A1E4A;line-height:1.15}
+html.dark .mi-tarjeta-title{color:#F2F4FA}
+.mi-tarjeta-sub{font-size:12.5px;color:#6B7488;margin-top:3px}
+html.dark .mi-tarjeta-sub{color:#93A0BC}
+.physical-card{margin-top:14px;border-radius:26px;padding:18px 20px 16px;min-height:0;color:#fff;position:relative;overflow:hidden;box-shadow:0 24px 44px rgba(10,30,74,.20)}
+html.dark .physical-card{border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 44px rgba(0,0,0,.5)}
+.physical-card--roja{background:linear-gradient(135deg,#9E2129 0%,#5F1212 130%);--physmut:#F0C9C9}
+.physical-card--verde{background:linear-gradient(135deg,#0E6B43 0%,#063B26 130%);--physmut:#BFE3D2}
+.physical-card--otro{background:linear-gradient(135deg,#122A63 0%,#050F2A 130%);--physmut:#B9C6E8}
+.physical-card::before{content:"";position:absolute;right:-80px;top:-110px;width:230px;height:230px;border-radius:50%;border:1px solid rgba(232,198,90,.30)}
+.physical-card::after{content:"";position:absolute;inset:auto;right:-34px;top:-64px;width:140px;height:140px;border-radius:50%;border:1px solid rgba(255,255,255,.13)}
+.physical-card-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.physical-card-brand{font-size:13px;letter-spacing:.34em;font-weight:700;color:#fff}
+.physical-card-nfc{color:#E8C65A;display:flex}.physical-card-nfc svg{width:26px;height:26px}
+.physical-card-chip{display:block;width:44px;height:32px;border-radius:7px;margin-top:14px;position:relative;z-index:2;background:linear-gradient(135deg,#E3C04A,#B98F1D);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.physical-card-chip::before{content:"";position:absolute;left:0;right:0;top:10px;bottom:10px;border-top:1px solid rgba(0,0,0,.30);border-bottom:1px solid rgba(0,0,0,.30)}
+.physical-card-chip::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(0,0,0,.22)}
+.physical-card-saldo-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;position:relative;z-index:2}
+.physical-card-label{font-size:10px;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--physmut)}
+.physical-card-read{font-size:11px;color:var(--physmut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.physical-card-flaps{display:flex;align-items:stretch;gap:6px;margin-top:9px;position:relative;z-index:2}
+.physical-flap{flex:1;position:relative;background:rgba(0,0,0,.28);color:#fff!important;border:1px solid rgba(255,255,255,.20);border-radius:12px;height:76px;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,13.5vw,54px);font-weight:800;overflow:hidden;text-shadow:0 2px 0 rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.physical-flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.55)}
+.physical-flap--peso{flex:.72;font-size:clamp(26px,9.5vw,38px)}
+.physical-flap--dot{flex:.34;background:transparent;border:0;align-items:flex-end;padding-bottom:16px}
+.physical-flap--dot::after{display:none}
+.physical-flap--dot i{width:10px;height:10px;border-radius:50%;background:#fff}
+.physical-card-stats{display:flex;margin-top:13px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);position:relative;z-index:2}
+.physical-card-stats>div{flex:1;min-width:0}
+.physical-card-stats>div+div{border-left:1px solid rgba(255,255,255,.16);padding-left:14px}
+.physical-card-stats b{font-size:15px;white-space:nowrap;display:block;color:#fff}
+.physical-card-stats small{font-size:11px;color:var(--physmut);display:block;margin-top:3px}
+.physical-card-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:13px;position:relative;z-index:2}
+.physical-card-bottom>span:first-child{font-size:17px;font-weight:800;letter-spacing:.10em;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.physical-card-last4{font-size:15px;letter-spacing:.22em;color:#fff;font-weight:700;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.mi-tarjeta-actions{display:flex;gap:10px;margin-top:12px}
+.mi-tarjeta-btn{padding:14px 10px;border-radius:999px;font-size:14px;font-weight:800;white-space:nowrap}
+.mi-tarjeta-btn--primary{flex:1.25;background:#0A1E4A;color:#fff;border:1px solid #1E3570}
+.mi-tarjeta-btn--ghost{flex:1;background:transparent;color:#0A1E4A;border:1px solid #E2E8F0}
+html.dark .mi-tarjeta-btn--ghost{color:#F2F4FA;border-color:#1E3570}
+.mi-tarjeta-list{margin-top:12px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;padding:4px 16px}
+html.dark .mi-tarjeta-list{background:#0A1B3D;border-color:#1E3570}
+.mi-tarjeta-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid #E2E8F0;color:#0A1E4A}
+html.dark .mi-tarjeta-row{border-color:#1E3570;color:#F2F4FA}
+.mi-tarjeta-row:last-child{border-bottom:0}
+.mi-tarjeta-dot{width:8px;height:8px;border-radius:50%;background:#A87E06;flex:0 0 8px}
+html.dark .mi-tarjeta-dot{background:#DFAF0A}
+.mi-tarjeta-row-text{flex:1;min-width:0}
+.mi-tarjeta-row-text b{display:block;font-size:14px}
+.mi-tarjeta-row-text small{color:#6B7488;display:block;font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dark .mi-tarjeta-row-text small{color:#93A0BC}
+.mi-tarjeta-row>svg{width:20px;height:20px;color:#6B7488;flex:none}
+.mi-tarjeta-amt{font-weight:800;font-size:14px;white-space:nowrap}
+.mi-tarjeta-note{font-size:11px;color:#6B7488;text-align:center;margin-top:9px}
+html.dark .mi-tarjeta-note{color:#93A0BC}
+.physical-card-stats b{font-size:13.5px;letter-spacing:-.01em}
+.physical-card-stats>div+div{padding-left:10px}
+.mi-tarjeta-row{background:transparent!important;box-shadow:none!important}
+.mi-tarjeta-list>*{background:transparent!important;box-shadow:none!important;border-radius:0!important}
+
+/* ===== Corrección Jose 2026-12-20: blanco diurno, iconos opción 4 exactos =====
+   Sin crema, sin píldora amarilla: dock de la muestra, punto dorado
+   bajo la pestaña activa, 5 columnas iguales y tamaños ópticos de la
+   muestra (24 px base, 22 px Más servicios/Mi Tarjeta, caja 28 px). */
+html.light{--bg-app:#FFFFFF;--bg-card:#FFFFFF;--bg-subtle:#F5F7FB;--bg-subtle-2:#E8EDF5;--border-subtle:#E2E8F0}
+html.light body,html.light .duna-shell{background:#FFFFFF!important}
+html.light .duna-shell main .bg-white,html.light .duna-shell .more-card{background:#FFFFFF!important;border-color:#E2E8F0!important}
+.duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{height:62px;padding:0 4px!important;border-radius:18px}
+html.light .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#FFFFFF!important;border:1px solid #E2E8F0!important;box-shadow:0 9px 18px rgba(10,30,74,.13)!important}
+html.dark .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#0A1730!important;border:1px solid #1C2C4E!important;box-shadow:0 9px 18px rgba(0,0,0,.30)!important}
+.duna-dock .dock-btn{height:62px;min-height:62px;min-width:0;padding:0!important;gap:0!important;transform:none!important}
+.duna-dock .dock-btn.on::before{display:none!important;content:none!important}
+.duna-dock .dock-icon-box{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center}
+.duna-dock .dock-btn svg{transform:none!important;display:block}
+html.light .duna-shell .duna-dock .dock-btn,html.light .duna-shell .duna-dock .dock-btn svg{color:#7A8199!important}
+html.light .duna-shell .duna-dock .dock-btn.on,html.light .duna-shell .duna-dock .dock-btn.on svg{color:#0A1E4A!important}
+html.dark .duna-shell .duna-dock .dock-btn,html.dark .duna-shell .duna-dock .dock-btn svg{color:#7E8CAD!important}
+html.dark .duna-shell .duna-dock .dock-btn.on,html.dark .duna-shell .duna-dock .dock-btn.on svg{color:#E9EDF6!important}
+.duna-dock .dock-label{height:13px;line-height:13px;font-size:10.5px;white-space:nowrap}
+.duna-dock .dock-dot{width:4px;height:4px;flex:0 0 4px;border-radius:50%;background:transparent;margin-top:2px}
+.duna-dock .dock-dot.on{background:#C9A227}
+.duna-dock .dock-btn svg{stroke-width:1.5!important}
+html.light .duna-shell .duna-dock .dock-btn.on>span.dock-label{color:#0A1E4A!important}
+html.dark .duna-shell .duna-dock .dock-btn.on>span.dock-label{color:#E9EDF6!important}
+html.light .duna-shell .duna-dock .dock-btn>span.dock-label{color:#7A8199!important}
+html.dark .duna-shell .duna-dock .dock-btn>span.dock-label{color:#7E8CAD!important}
+html.light .duna-shell .duna-dock .dock-btn.on>span.dock-label{color:#0A1E4A!important}
+html.dark .duna-shell .duna-dock .dock-btn.on>span.dock-label{color:#E9EDF6!important}
+
+/* ===== Muestra aprobada fiel (Jose, 2026-12-20) =====
+   Porcelana solapas pero diurno BLANCO, noche azul oscuro sobrio,
+   botones azul oscuro, iconos del dock como la muestra del mapa.
+   Logo e iconos superiores intactos. */
+html.light{--bg-app:#FFFFFF;--bg-card:#FFFFFF;--bg-subtle:#F5F7FB;--border-subtle:#E4E8F0}
+html.light body,html.light .duna-shell{background:#FFFFFF!important}
+html.dark body,html.dark .duna-shell{background:#050F2A!important}
+.app-head{align-items:flex-start!important;padding-top:6px}
+.head-icons{margin-top:4px!important}
+.cerros-monserrate{margin:0 -16px -2px;line-height:0}
+.cerros-monserrate svg{width:100%;height:62px;display:block}
+.cerros-c3{fill:#D9E2F2}.cerros-c2{fill:#9DB2D8}.cerros-c1{fill:#0A1E4A}
+.cerros-filo{stroke:#C9A227;stroke-width:2.5;stroke-linecap:round}
+.cerros-astro{fill:#E3B505}.cerros-iglesia{fill:#0A1E4A}.cerros-luz{fill:#E3B505}
+html.dark .cerros-c3{fill:#12295C}html.dark .cerros-c2{fill:#0D2050}html.dark .cerros-c1{fill:#071733}
+html.dark .cerros-astro{fill:#E9EDF6}html.dark .cerros-iglesia{fill:#E9EDF6}
+.sample-board{background:#0A1E4A;border-radius:28px;padding:20px 18px 16px;box-shadow:0 18px 38px rgba(10,30,74,.20);color:#fff}
+html.dark .sample-board{background:#071733;border:1px solid #1E3570;box-shadow:none}
+.sample-board-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sample-board-title{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#A9BBE4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sample-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.14em;color:#E9EDF6;white-space:nowrap}
+.sample-live i{width:7px;height:7px;border-radius:50%;background:#C9A227;display:block}
+.sample-est{font-size:11px;font-weight:700;color:#8FA5D6;white-space:nowrap}
+.sample-flaps{display:flex;gap:6px;margin-top:16px;align-items:stretch}
+.sample-flap{position:relative;display:flex;align-items:center;justify-content:center;background:#122A63;border-radius:12px;color:#fff;font-weight:800;overflow:hidden;flex:1;min-width:0}
+html.dark .sample-flap{background:#0C1F4D}
+.sample-flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(5,15,42,.55)}
+.sample-flap-code{height:72px;font-size:34px}
+.sample-flap-min{height:88px;flex:1.35;font-size:56px;align-self:center}
+.sample-flap-unit{height:72px;flex:.72;font-size:20px;color:#8FA5D6}
+/* Código largo (Jose, 2026-12-20): C145 y similares. El código
+   conserva solapas legibles, «MIN» cede ancho y el minuto sigue
+   siendo lo más grande; nada se sale del tablero. */
+.sample-flaps--code-4 .sample-flap-code{font-size:30px}
+.sample-flaps--code-4 .sample-flap-min{flex:1.25;font-size:50px}
+.sample-flaps--code-4 .sample-flap-unit{flex:.62;font-size:17px}
+.sample-flaps--code-5{gap:5px}
+.sample-flaps--code-5 .sample-flap-code{font-size:26px}
+.sample-flaps--code-5 .sample-flap-min{flex:1.2;font-size:46px}
+.sample-flaps--code-5 .sample-flap-unit{flex:.55;font-size:15px}
+.sample-flaps--code-6,.sample-flaps--code-7{gap:4px}
+.sample-flaps--code-6 .sample-flap-code,.sample-flaps--code-7 .sample-flap-code{font-size:21px}
+.sample-flaps--code-6 .sample-flap-min,.sample-flaps--code-7 .sample-flap-min{flex:1.15;font-size:42px}
+.sample-flaps--code-6 .sample-flap-unit,.sample-flaps--code-7 .sample-flap-unit{flex:.5;font-size:13px}
+.sample-flaps--min-2 .sample-flap-min{font-size:42px}
+.sample-flaps--code-4.sample-flaps--min-2 .sample-flap-min{font-size:38px}
+.sample-flaps--code-5.sample-flaps--min-2 .sample-flap-min,
+.sample-flaps--code-6.sample-flaps--min-2 .sample-flap-min,
+.sample-flaps--code-7.sample-flaps--min-2 .sample-flap-min{font-size:34px}
+.sample-cells{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:10px;margin-top:16px}
+.sample-cell{position:relative;background:#122A63;border-radius:14px;padding:10px 8px 12px;text-align:center;overflow:hidden}
+html.dark .sample-cell{background:#0C1F4D}
+.sample-cell::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(5,15,42,.45)}
+.sample-cell span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.16em;color:#8FA5D6}
+.sample-cell strong{display:block;margin-top:5px;font-size:19px;font-weight:800;color:#fff;white-space:nowrap}
+.sample-cell strong.sample-cell-muted{font-size:14px;color:#A9BBE4;padding-top:3px}
+.sample-dest{margin-top:12px;font-size:13px;font-weight:700;color:#A9BBE4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sample-actions{display:flex;gap:12px;margin-top:16px;align-items:stretch}
+.sample-actions>*:first-child{flex:1.25;min-width:0}
+.planner-collapsed{width:100%;height:58px;border-radius:999px;background:#0A1E4A!important;color:#fff!important;border:1px solid #1E3570;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(10,30,74,.20)}
+.sample-report-btn{flex:1;height:58px;border-radius:999px;background:#FFFFFF;color:#0A1E4A;border:1px solid #E4E8F0;font-size:17px;font-weight:800}
+html.dark .sample-report-btn{background:transparent;color:#fff;border-color:#1E3570}
+.sample-tullave-line{display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:16px;padding:2px 2px;background:none;border:0;font-size:15px;color:#5B6B8C;text-align:left}
+.sample-tullave-line strong{color:#0A1E4A}
+html.dark .sample-tullave-line{color:#8FA5D6}html.dark .sample-tullave-line strong{color:#fff}
+.sample-ya-btn{width:100%;height:58px;margin-top:14px;border-radius:999px;background:#0A1E4A;color:#fff;border:1px solid #1E3570;font-size:17px;font-weight:800;box-shadow:0 12px 26px rgba(10,30,74,.20)}
+.sample-report{margin-top:12px}
+/* Dock como la muestra del mapa: alto, iconos grandes y parejos */
+.duna-shell nav[aria-label^="Navegación principal"]{left:12px;right:12px;bottom:12px}
+.duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{height:70px;border-radius:22px;padding:0 6px!important;max-width:560px}
+html.light .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#FFFFFF!important;border:1px solid #E4E8F0!important;box-shadow:0 14px 32px rgba(10,30,74,.14)!important}
+html.dark .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#071733!important;border:1px solid #1E3570!important}
+.duna-dock .dock-btn{height:70px;min-height:70px}
+.duna-dock .dock-icon-box{width:30px;height:30px;flex:0 0 30px}
+.duna-dock .dock-btn svg{width:26px!important;height:26px!important}
+.duna-dock .dock-btn[data-tab="servicios"] svg,.duna-dock .dock-btn[data-tab="tarjetas"] svg{width:25px!important;height:25px!important}
+.duna-dock .dock-label{font-size:11px;height:14px;line-height:14px}
+.cerros-monserrate{margin:2px -16px 10px}
+.cerros-monserrate svg{height:50px}
+.sample-tullave-line{background:transparent!important;box-shadow:none!important;border:0!important}
+.planner-collapsed,.sample-ya-btn{box-shadow:0 8px 20px rgba(10,30,74,.16)}
+html.dark .planner-collapsed,html.dark .sample-ya-btn{box-shadow:none}
+.sample-board-title{font-size:10.5px;letter-spacing:.10em}
+.sample-est,.sample-live{font-size:10px}
+html.light .duna-shell button.sample-tullave-line,html.dark .duna-shell button.sample-tullave-line{background:transparent!important;box-shadow:none!important;border:0!important}
+
+/* ===== Jose 2026-12-20: código de bus secundario + iconos parejos =====
+   C145 (y códigos largos) ya no compite con el minuto: solapas del
+   código más bajas y estrechas, el minuto sigue siendo el héroe.
+   Dock: cada icono se dimensiona por su caja óptica real para que los
+   cinco se vean del mismo tamaño (antes Ciudades/Mi Tarjeta se veían
+   bajos y Rutas/Más servicios altos), mismo trazo visual ~1.5 px,
+   centrados en la misma caja de 30 px y columnas iguales. */
+.sample-flaps{align-items:center}
+.sample-flaps--code-4{gap:5px}
+.sample-flaps--code-4 .sample-flap-code{flex:.72;height:54px;font-size:23px;border-radius:10px}
+.sample-flaps--code-4 .sample-flap-min{flex:1.45;height:88px;font-size:56px}
+.sample-flaps--code-4 .sample-flap-unit{flex:.5;height:54px;font-size:14px;border-radius:10px}
+.sample-flaps--code-5{gap:4px}
+.sample-flaps--code-5 .sample-flap-code{flex:.62;height:50px;font-size:20px;border-radius:9px}
+.sample-flaps--code-5 .sample-flap-min{flex:1.4;height:88px;font-size:54px}
+.sample-flaps--code-5 .sample-flap-unit{flex:.46;height:50px;font-size:13px;border-radius:9px}
+.sample-flaps--code-6,.sample-flaps--code-7{gap:4px}
+.sample-flaps--code-6 .sample-flap-code,.sample-flaps--code-7 .sample-flap-code{flex:.55;height:48px;font-size:18px;border-radius:9px}
+.sample-flaps--code-6 .sample-flap-min,.sample-flaps--code-7 .sample-flap-min{flex:1.35;height:88px;font-size:52px}
+.sample-flaps--code-6 .sample-flap-unit,.sample-flaps--code-7 .sample-flap-unit{flex:.42;height:48px;font-size:12px;border-radius:9px}
+.sample-flaps--code-4.sample-flaps--min-2 .sample-flap-min{font-size:42px}
+.sample-flaps--code-5.sample-flaps--min-2 .sample-flap-min,
+.sample-flaps--code-6.sample-flaps--min-2 .sample-flap-min,
+.sample-flaps--code-7.sample-flaps--min-2 .sample-flap-min{font-size:40px}
+.duna-dock .dock-icon-box{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center}
+.duna-dock .dock-btn svg{display:block;transform:none!important}
+.duna-dock .dock-btn[data-tab="planear"] svg{width:23.5px!important;height:23.5px!important;stroke-width:1.53!important}
+.duna-dock .dock-btn[data-tab="ciudades"] svg{width:25.5px!important;height:25.5px!important;stroke-width:1.41!important}
+.duna-dock .dock-btn[data-tab="servicios"] svg{width:24.5px!important;height:24.5px!important;stroke-width:1.47!important}
+.duna-dock .dock-btn[data-tab="tarjetas"] svg{width:27.5px!important;height:27.5px!important;stroke-width:1.31!important}
+.duna-dock .dock-btn[data-tab="noticias"] svg{width:24.5px!important;height:24.5px!important;stroke-width:1.47!important}
+
+/* ===== Dock limpieza Binance (Jose, 2026-12-20) =====
+   Una sola regla para los cinco: columnas iguales, icono 24x24 exacto,
+   mismo trazo, misma caja, etiquetas del mismo tamaño/peso y mismo aire.
+   Activo = color marino/blanco + punto dorado; nada cambia de tamaño. */
+.duna-dock{padding:6px 4px!important;align-items:stretch!important}
+.duna-dock .dock-btn{height:58px!important;min-height:58px!important;gap:2px!important;padding:0!important;margin:0!important;justify-content:center!important}
+.duna-dock:not(.dock-with-labels) .dock-btn{height:48px!important;min-height:48px!important}
+.duna-dock .dock-icon-box{width:28px!important;height:28px!important;flex:0 0 28px!important;display:grid!important;place-items:center!important;margin:0 auto!important}
+.duna-dock .dock-btn svg{width:24px!important;height:24px!important;stroke-width:1.7!important;transform:none!important;scale:1!important;display:block!important}
+.duna-dock .dock-btn.on svg{stroke-width:1.7!important}
+.duna-dock .dock-btn.on::before{content:none!important;display:none!important}
+.duna-dock .dock-label{font-size:10px!important;font-weight:600!important;line-height:13px!important;height:13px!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;width:100%!important}
+.duna-dock .dock-btn.on .dock-label{font-weight:600!important}
+.duna-dock .dock-dot{width:4px!important;height:4px!important;flex:0 0 4px!important;margin-top:1px!important;border-radius:50%!important;background:transparent!important}
+.duna-dock .dock-dot.on{background:#C9A227!important}
+.duna-dock .dock-btn:not(.on){color:#7A8699!important}
+html.dark .duna-dock .dock-btn:not(.on){color:#8FA0BE!important}
+.duna-dock .dock-btn.on{color:#0A1E4A!important}
+html.dark .duna-dock .dock-btn.on{color:#FFFFFF!important}
+
+/* ===== Barra inferior limpia, sin borde (Jose, 2026-12-20) =====
+   Como la barra de Muse: sin píldora flotante, sin borde, sin sombra
+   ni esquinas redondeadas. Barra fija pegada abajo; la página se
+   desplaza por detrás y los iconos no se mueven. */
+.duna-shell nav[aria-label^="Navegación principal"]{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  z-index:60!important;transform:none!important;margin:0!important;padding:0!important;
+}
+.duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{
+  width:100%!important;max-width:36rem!important;margin:0 auto!important;
+  height:auto!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;outline:0!important;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;
+}
+html.light .duna-shell nav[aria-label^="Navegación principal"],
+html.light .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#FFFFFF!important}
+html.dark .duna-shell nav[aria-label^="Navegación principal"],
+html.dark .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{background:#050F2A!important}
+.duna-dock .dock-btn,.duna-dock .dock-btn:active{transform:none!important;transition:color .15s ease!important}
+.duna-shell main{padding-bottom:104px!important}
+html.light .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock,
+html.dark .duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{
+  border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;
+}
+
+/* ===== Simetría dock: «Servicios» (Jose, 2026-12-20) =====
+   Cinco columnas matemáticamente iguales (centros al 10/30/50/70/90%),
+   sin padding lateral que estreche los extremos y sin hueco mayor
+   entre Mi Tarjeta y Alertas. La etiqueta corta «Servicios» deja el
+   centro con el mismo aire que los demás. */
+.duna-shell nav[aria-label^="Navegación principal"]>div.duna-dock{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  column-gap:0!important;padding-left:0!important;padding-right:0!important;
+}
+.duna-dock .dock-btn{width:100%!important;min-width:0!important;margin:0!important}
+.duna-dock .dock-icon-box{margin-inline:auto!important}
+.duna-dock .dock-label{width:100%!important;text-align:center!important}
+
+/* ===== Aire código ↔ minutos (Jose, 2026-12-20) =====
+   Con códigos largos (C145) el grupo del bus y el de los minutos
+   quedan separados por un hueco claro, sin pegarse. El ancho se
+   reparte para que minutos de dos dígitos (13 MIN) respiren igual:
+   código y «MIN» ceden un poco, el minuto conserva su protagonismo. */
+.sample-flaps--code-4 .sample-flap-code{flex:.68}
+.sample-flaps--code-4 .sample-flap-min{flex:1.38;margin-left:14px}
+.sample-flaps--code-4 .sample-flap-unit{flex:.46}
+.sample-flaps--code-4.sample-flaps--min-2 .sample-flap-min{font-size:40px}
+.sample-flaps--code-5 .sample-flap-min,
+.sample-flaps--code-6 .sample-flap-min,
+.sample-flaps--code-7 .sample-flap-min{margin-left:10px}
+
+/* ===== Bus y «MIN» parejos, más pequeños, con más aire (Jose, 2026-12-20) =====
+   Las solapas del código del bus y las de «MIN» quedan del MISMO
+   tamaño (mismo ancho, alto y letra) y más pequeñas que antes; el
+   hueco entre el código y los minutos crece para que ni C145 ni
+   13 MIN se peguen. El número de minutos sigue siendo el héroe. */
+.sample-flaps{gap:5px}
+.sample-flap-code,.sample-flap-unit{flex:.66;height:50px;font-size:22px;border-radius:10px}
+.sample-flap-min{flex:1.3;height:78px;font-size:50px;margin-left:18px}
+.sample-flaps--min-2 .sample-flap-min{font-size:40px}
+.sample-flaps--code-4 .sample-flap-code,.sample-flaps--code-4 .sample-flap-unit{flex:.60;height:50px;font-size:19px}
+.sample-flaps--code-4 .sample-flap-min{flex:1.25;margin-left:18px}
+.sample-flaps--code-4.sample-flaps--min-2 .sample-flap-min{font-size:38px}
+.sample-flaps--code-5{gap:4px}
+.sample-flaps--code-5 .sample-flap-code,.sample-flaps--code-5 .sample-flap-unit{flex:.54;height:46px;font-size:17px}
+.sample-flaps--code-5 .sample-flap-min{flex:1.2;height:78px;font-size:48px;margin-left:14px}
+.sample-flaps--code-6,.sample-flaps--code-7{gap:4px}
+.sample-flaps--code-6 .sample-flap-code,.sample-flaps--code-6 .sample-flap-unit{flex:.48;height:44px;font-size:15px}
+.sample-flaps--code-6 .sample-flap-min{flex:1.15;height:78px;font-size:46px;margin-left:12px}
+.sample-flaps--code-7 .sample-flap-code,.sample-flaps--code-7 .sample-flap-unit{flex:.42;height:44px;font-size:13.5px}
+.sample-flaps--code-7 .sample-flap-min{flex:1.1;height:78px;font-size:44px;margin-left:10px}
+.sample-flaps--code-5.sample-flaps--min-2 .sample-flap-min,
+.sample-flaps--code-6.sample-flaps--min-2 .sample-flap-min,
+.sample-flaps--code-7.sample-flaps--min-2 .sample-flap-min{font-size:36px}
+
+/* ===== Recorrido cerca del tablero (Jose, 2026-12-20) =====
+   Franja compacta justo bajo el tablero: estás aquí → siguientes
+   → destino, paradas reales GTFS. Día blanco, noche azul oscuro,
+   dorado mate solo en el avance y tu punto. */
+.recorrido-cerca{display:block;width:100%;text-align:left;margin-top:12px;padding:14px 18px 12px;border-radius:22px;background:#FFFFFF;border:1px solid #E4E8F0;box-shadow:0 10px 26px rgba(10,30,74,.08);cursor:pointer}
+html.dark .recorrido-cerca{background:#071733;border-color:#1E3570;box-shadow:none}
+.recorrido-cerca-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.recorrido-cerca-head>span:first-child{font-size:10.5px;font-weight:800;letter-spacing:.16em;color:#5B6B8C}
+html.dark .recorrido-cerca-head>span:first-child{color:#8FA5D6}
+.recorrido-cerca-meta{font-size:12px;font-weight:700;color:#0A1E4A;white-space:nowrap}
+html.dark .recorrido-cerca-meta{color:#E9EDF6}
+.recorrido-cerca-line{position:relative;display:block;height:58px;margin:14px 34px 0}
+.recorrido-cerca-track{position:absolute;left:0;right:0;top:6px;height:3px;border-radius:99px;background:linear-gradient(90deg,#C9A227 0 18%,#D9E2F2 18% 100%)}
+html.dark .recorrido-cerca-track{background:linear-gradient(90deg,#C9A227 0 18%,#1E3570 18% 100%)}
+.recorrido-cerca-point{position:absolute;top:0;transform:translateX(-50%);width:84px;text-align:center}
+.recorrido-cerca-point i{display:block;width:13px;height:13px;margin:0 auto;border-radius:50%;background:#FFFFFF;border:3px solid #0A1E4A;box-sizing:border-box}
+html.dark .recorrido-cerca-point i{background:#071733;border-color:#E9EDF6}
+.recorrido-cerca-point.is-you i{background:#C9A227;border-color:#C9A227;box-shadow:0 0 0 4px rgba(201,162,39,.22)}
+.recorrido-cerca-point.is-dest i{background:#0A1E4A}
+html.dark .recorrido-cerca-point.is-dest i{background:#E9EDF6}
+.recorrido-cerca-point em{display:block;margin-top:6px;font-size:9px;font-style:normal;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8A97B5}
+.recorrido-cerca-point strong{display:block;margin-top:1px;font-size:11.5px;font-weight:800;line-height:1.15;color:#0A1E4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dark .recorrido-cerca-point strong{color:#FFFFFF}
+
+/* ===== «¿Adónde vas?» bajo el cerro (Jose, 2026-12-20) =====
+   Orden en Rutas: cerro → ¿Adónde vas? / Reportar → tablero →
+   recorrido. Aire parejo entre cerro, botones y tablero. */
+.cerros-monserrate{margin-bottom:0}
+.sample-actions{margin-top:22px;margin-bottom:14px}
+
+.horizonte-mini{line-height:0}.horizonte-mini svg{width:100%;height:26px;display:block}
+/* Pedestal de Bolívar: piedra clara sobre el cerro oscuro de día,
+   azul piedra de noche, para que la estatua se lea (Jose, 2026-12-20). */
+.cerros-pedestal{fill:#9DB2D8}
+html.dark .cerros-pedestal{fill:#31497E}
+/* Pliegue de la capa de Bolívar: línea del color del cerro medio
+   sobre la silueta, para que la capa no se lea como escudo. */
+.cerros-pliegue{fill:none;stroke:#9DB2D8;stroke-width:1.1;stroke-linecap:round}
+html.dark .cerros-pliegue{stroke:#31497E}
+/* Folio de la Constitución de Bolívar: papel claro de día, dorado
+   mate de noche sobre la silueta blanca (Jose, 2026-12-20). */
+.cerros-papel{fill:#D9E2F2}
+html.dark .cerros-papel{fill:#C9A227}

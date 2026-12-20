@@ -41,9 +41,6 @@ export const Header: React.FC<HeaderProps> = ({
             <a href="/" className="hlogo flex items-center focus:outline-none group" aria-label="D' UNA">
               <DunaLogo className="transition-transform duration-200 group-hover:scale-[1.02]" />
             </a>
-            {/* Eslogan pegado al logo (Jose, 2026-12-10), como la
-                muestra opción 3: justo debajo, casi sin aire. */}
-            <p className="head-slogan">Muévete, sin complicaciones</p>
           </div>
           <div className="head-icons">
             {onOpenChecklist && (

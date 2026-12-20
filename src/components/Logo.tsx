@@ -61,7 +61,7 @@ type FlapPalette = {
    blanco #FFFFFF; sin velos ni brillos. SIN BORDES (2026-11-23):
    sin cellStroke — la celda se lee solo por la bisagra y el gap;
    el contorno gris #E2E8F0 tapaba el blanco plano. La noche
-   conserva su stroke (regla propia, DARK_PAL, sin tocar). */
+   tampoco lleva borde blanco (Jose, 2026-12-20). */
 const LIGHT_PAL: FlapPalette = {
   t0: '#FFFFFF', t1: '#FFFFFF',
   b0: '#FFFFFF', b1: '#FFFFFF',
@@ -69,17 +69,17 @@ const LIGHT_PAL: FlapPalette = {
   shade: 'rgba(10, 30, 74,.16)',
 };
 
-/* Noche: solapas en azul #071733 PLANO y uniforme (opción 2,
-   2026-11-23; antes #0A1E4A) + letras blancas. MATE (2026-11-23):
-   sin velos — la mitad superior ya NO es más oscura ni la inferior
-   más clara; toda la solapa es el mismo azul. La bisagra es una
-   línea fina oscura, no clara. */
+/* Noche (Jose, 2026-12-20, insistido): SIN borde de ningún color
+   —ni blanco ni azul— igual que el diurno, que no lleva contorno.
+   Solapa azul #0A1B38 plana, letras blancas, bisagra negra fina y
+   LA MISMA sombra suave del diurno (mismo desplazamiento y
+   difuminado), solo más oscura para leerse sobre el azul noche,
+   como la sombra del logo en el screen de inicio. */
 const DARK_PAL: FlapPalette = {
-  t0: '#071733', t1: '#071733',
-  b0: '#071733', b1: '#071733',
-  ink: '#FFFFFF', hinge: 'rgba(0,0,0,0.35)', edge: 'rgba(255,255,255,.35)',
-  shade: 'rgba(0,0,0,.4)',
-  cellStroke: 'rgba(255,255,255,0.35)', cellStrokeW: 0.9,
+  t0: '#0A1B38', t1: '#0A1B38',
+  b0: '#0A1B38', b1: '#0A1B38',
+  ink: '#FFFFFF', hinge: 'rgba(0,0,0,0.5)', edge: 'rgba(255,255,255,.08)',
+  shade: 'rgba(0,0,0,.45)',
 };
 
 const PIN_PATH =
@@ -96,9 +96,6 @@ function FlapCell({
   const cx = x + w / 2;
   const fs = Math.round(h * 0.74);
   const tY = Math.round(y + h * 0.755);
-  const cs = pal.cellStroke
-    ? { stroke: pal.cellStroke, strokeWidth: pal.cellStrokeW ?? 0.8 }
-    : {};
   return (
     <g>
       <clipPath id={`${uid}t${i}`}>
@@ -107,27 +104,35 @@ function FlapCell({
       <clipPath id={`${uid}b${i}`}>
         <rect x={x} y={hy} width={w} height={h / 2} />
       </clipPath>
-      {!dark && (
-        <rect x={x + 1} y={y + 4} width={w} height={h} rx={11}
-          fill="rgba(10, 30, 74,.18)" filter={`url(#${uid}ps)`} />
-      )}
+      {/* Misma sombra suave día y noche (Jose, 2026-12-20): mismo
+          desplazamiento, radio y difuminado; de noche más oscura para
+          que se lea sobre el fondo azul oscuro. */}
+      <rect x={x + 1} y={y + 4} width={w} height={h} rx={11}
+        fill={dark ? 'rgba(0,0,0,.45)' : 'rgba(10, 30, 74,.18)'} filter={`url(#${uid}ps)`} />
       {/* MATE: solapa plana — relleno sólido, sin degradado ni velos.
-          La sombra suave trasera de día es solo profundidad, no brillo. */}
+          La sombra suave trasera es solo profundidad, no brillo. */}
       <path
         d={`M${x} ${y + 8} a8 8 0 0 1 8-8 h${w - 16} a8 8 0 0 1 8 8 v${h / 2 - 8} h-${w} Z`}
-        fill={pal.t0} {...cs}
+        fill={pal.t0}
       />
       <path
         d={`M${x} ${hy} h${w} v${h / 2 - 8} a8 8 0 0 1 -8 8 h-${w - 16} a8 8 0 0 1 -8-8 Z`}
-        fill={pal.b0} {...cs}
+        fill={pal.b0}
       />
+      {/* Borde de la celda como en el inicio: azul #1E3570, nunca
+          blanco; un solo contorno redondeado, sin línea en la bisagra. */}
+      {pal.cellStroke && (
+        <rect x={x} y={y} width={w} height={h} rx={8} fill="none"
+          stroke={pal.cellStroke} strokeWidth={pal.cellStrokeW ?? 1.6} />
+      )}
       <g clipPath={`url(#${uid}t${i})`}>
         <text x={cx} y={tY} fontFamily="Quicksand" fontWeight={700} fontSize={fs} fill={pal.ink} textAnchor="middle">{ch}</text>
       </g>
       <g clipPath={`url(#${uid}b${i})`}>
         <text x={cx} y={tY} fontFamily="Quicksand" fontWeight={700} fontSize={fs} fill={pal.ink} textAnchor="middle">{ch}</text>
       </g>
-      {/* Bisagra: solo la línea fina oscura, sin borde de luz debajo. */}
+      {/* Bisagra: solo la línea fina, día y noche igual, sin línea
+          de luz blanca debajo (Jose, 2026-12-20). */}
       <rect x={x} y={hy - 1.3} width={w} height={2.6} fill={pal.hinge} />
     </g>
   );
@@ -153,7 +158,7 @@ export const DunaLogoSvg: React.FC<{ variant: 'light' | 'dark'; uid: string }> =
       {/* Apóstrofo = pin amarillo, pegado a la D (x 76–98, justo después
           de la celda D) y antes del espacio claro hasta la U (x 132). */}
       <path d={PIN_PATH} fill="#FFC400" />
-      <circle cx={87} cy={35.5} r={4.5} fill="#071733" />
+      <circle cx={87} cy={35.5} r={4.5} fill={dark ? '#050F2A' : '#071733'} />
     </svg>
   );
 };

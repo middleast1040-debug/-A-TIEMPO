@@ -782,6 +782,7 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                 <TuLlaveCardGraphic
                   card={currentCard}
                   fare={currentCardFare}
+                  transactions={transactions}
                   onRefresh={handleRefreshBalance}
                   isRefreshing={isRefreshing}
                 />
@@ -809,7 +810,7 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
                       autoComplete="name"
                       className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-[#0A1E4A] outline-none focus:border-[#0B4FFF] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white"
                     />
-                    <button type="submit" className="shrink-0 rounded-xl bg-[#0A1E4A] px-3 py-2.5 text-sm font-black text-white dark:bg-[#FFC400] dark:text-[#071733]">
+                    <button type="submit" className="shrink-0 rounded-xl bg-[#0A1E4A] px-3 py-2.5 text-sm font-black text-white dark:bg-[#0A1E4A] dark:text-white dark:border dark:border-[#1E3570]">
                       Guardar
                     </button>
                   </div>

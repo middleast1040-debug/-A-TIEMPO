@@ -50,7 +50,7 @@ export const SchematicMapPanel: React.FC = () => {
 /* Respaldo sin cuenta: exporta/importa un archivo JSON con favoritos,
    lugares, recientes, líneas seguidas y ajustes. Sin tarjeta, sin
    identidad de red, sin tokens. */
-const BACKUP_KEYS = ['duna_favoritas_v1','duna_lugares_v1','duna_recientes_v1','duna_lineas_seguidas_v1','duna_miniboard_alerts_v1','duna_theme','duna_idioma_v1','duna_map_high_vis',
+const BACKUP_KEYS = ['duna_favoritas_v1','duna_lugares_v1','duna_recientes_v1','duna_lineas_seguidas_v1','duna_miniboard_alerts_v1','duna_theme','duna_idioma_v1','duna_map_high_vis','duna_modo_asistente_v1','duna_asistente_compromiso_v1',
   'duna_a11y_text_size','duna_a11y_high_contrast','duna_a11y_reduce_motion','duna_a11y_alert_vibration','duna_a11y_voice_announcements'];
 
 export const BackupPanel: React.FC = () => {

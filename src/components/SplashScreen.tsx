@@ -249,8 +249,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ leaving = false }) =
         <BootFlap id="bf-3" />
         <div className="boot-pin" id="boot-pin" ref={pinRef} aria-hidden="true">
           <svg viewBox="0 0 22 32" width="24" height="35">
-            <path d="M11 0 C4 0 0 6 0 11.5 C0 19 11 32 11 32 C11 32 22 19 22 11.5 C22 6 18 0 11 0 Z" fill="#DFAF0A" />
-            <circle cx="11" cy="11.5" r="4.5" fill="#071733" />
+            <path d="M11 0 C4 0 0 6 0 11.5 C0 19 11 32 11 32 C11 32 22 19 22 11.5 C22 6 18 0 11 0 Z" fill="#FFC400" />
+            <circle cx="11" cy="11.5" r="4.5" fill="#050F2A" />
           </svg>
         </div>
       </div>

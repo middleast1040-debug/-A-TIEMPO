@@ -10,6 +10,7 @@ import { liveVehiclesUrl } from '../services/liveTransitService';
 import { CITY_CORRIDORS, CITY_DEFAULT_COORDS } from '../data/corridors';
 import type { CityCorridor } from '../data/corridors';
 import { BusCard, type SelectedBus } from './BusCard';
+import { interpolateVehicle } from '../services/anticipationService';
 
 /**
  * D' UNA — Contenedor de mapa MapLibre (PRINCIPAL desde Fase 4).
@@ -180,9 +181,9 @@ function applyPremiumMapPalette(map: MapLibreMap, isDark: boolean): void {
         highway: '#3A2E12', label: '#5E7199', boundary: '#2A3C63',
       }
     : {
-        bg: '#F3F1EC', land: '#EDEAE2', water: '#C9DDF0', park: '#DCE8D2',
-        building: '#EAE7DE', casing: '#DCD7CB', road: '#FFFFFF',
-        highway: '#F5D9A0', label: '#A39C8D', boundary: '#D8D3C8',
+        bg: '#FFFFFF', land: '#F5F7FB', water: '#C9DDF0', park: '#DCE8D2',
+        building: '#E8EDF5', casing: '#D9E1EE', road: '#FFFFFF',
+        highway: '#F5D9A0', label: '#7A8199', boundary: '#D9E1EE',
       };
   let layers: LayerSpecification[] = [];
   try {
@@ -224,6 +225,37 @@ function applyPremiumMapPalette(map: MapLibreMap, isDark: boolean): void {
       set('text-halo-color', c.bg);
       set('text-halo-width', 1.2);
     }
+  }
+}
+
+/**
+ * Edificios 3D suaves (mapa fluido premium, gratis): si el estilo
+ * vectorial trae capa de edificios con altura, se extruye bajita.
+ * Si el estilo no la trae, no pasa nada: nunca se inventa geometría.
+ */
+function addSoftBuildings3d(map: MapLibreMap, isDark: boolean): void {
+  try {
+    if (map.getLayer('edificios-3d')) return;
+    const layers = map.getStyle()?.layers ?? [];
+    const building = layers.find(
+      (l) => l.type === 'fill' && /building/i.test(l.id) && 'source-layer' in l && l['source-layer'],
+    ) as (LayerSpecification & { source: string; 'source-layer': string }) | undefined;
+    if (!building) return;
+    map.addLayer({
+      id: 'edificios-3d',
+      type: 'fill-extrusion',
+      source: building.source,
+      'source-layer': building['source-layer'],
+      minzoom: 15,
+      paint: {
+        'fill-extrusion-color': isDark ? '#1B2A4A' : '#E3DED2',
+        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], ['get', 'height'], 8],
+        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+        'fill-extrusion-opacity': 0.55,
+      },
+    } as LayerSpecification);
+  } catch {
+    /* estilo sin edificios extruibles: mapa plano como antes */
   }
 }
 
@@ -372,7 +404,7 @@ function buildFlatStyle(isDark: boolean, highVis = false): StyleSpecification {
         type: 'background',
         // Alta visibilidad (2026-11-28, muestra aprobada): fondo casi
         // negro, como el modo que Google prueba en Android Auto.
-        paint: { 'background-color': highVis ? '#050505' : isDark ? '#0B1428' : '#F3F1EC' },
+        paint: { 'background-color': highVis ? '#050505' : isDark ? '#0B1428' : '#FFFFFF' },
       },
     ],
   };
@@ -771,6 +803,9 @@ export const TransitMapLibreContainer: React.FC<TransitMapLibreContainerProps> =
   const mapRef = useRef<MapLibreMap | null>(null);
   /** Puntos en vivo crudos del último refresh (sin filtrar). */
   const livePointsRef = useRef<LiveVehiclePoint[]>([]);
+  /** Mapa fluido: última posición dibujada por bus + animación en curso. */
+  const displayedPointsRef = useRef<Map<string, LiveVehiclePoint>>(new Map());
+  const busAnimationRef = useRef<number | null>(null);
   /** Vista del bus 3D según la inclinación del mapa ('lateral' por
       defecto; 'cenital' con pitch ≥ 28°). La escucha el evento pitch. */
   const busViewRef = useRef<BusView>('lateral');
@@ -1192,6 +1227,7 @@ export const TransitMapLibreContainer: React.FC<TransitMapLibreContainerProps> =
           // Paleta premium Uber/Waze sobre el estilo remoto (no en
           // alta visibilidad, que tiene su propio estilo aprobado).
           if (!highVisRef.current) applyPremiumMapPalette(mapInstance, isDark);
+            addSoftBuildings3d(mapInstance, isDark);
           // Idempotente: `setStyle` borra fuentes, capas e imágenes; si
           // el handler vuelve a correr para el estilo nuevo, se remontan.
           if (mapInstance.getSource('corredores')) return;
@@ -1765,40 +1801,67 @@ export const TransitMapLibreContainer: React.FC<TransitMapLibreContainerProps> =
                 if (img) mapInstance.addImage(`bus-${label}`, img, { pixelRatio: 2 });
               }
             }
-            src.setData({
-              type: 'FeatureCollection',
-              features: visible.map((p) => ({
-                type: 'Feature' as const,
-                properties: {
-                  vehicleId: p.vehicleId,
-                  routeCode: p.routeCode ?? '',
-                  pillLabel: pillLabelFor(p),
-                  bearing: p.bearing,
-                  // Campos del feed para la ficha del bus (2026-11-25):
-                  // sin ellos la ficha no tendría placa ni destino.
-                  label: p.label ?? '',
-                  licensePlate: p.licensePlate ?? '',
-                  routeLongName: p.routeLongName ?? '',
-                  speedKmh: p.speedKmh ?? null,
-                  timestampMs: p.timestampMs ?? null,
-                  // Color del sistema y vista lateral/cenital: los lee
-                  // la capa 'vehiculos-bus3d-*'. La pastilla (capa
-                  // 'vehiculos-en-vivo') solo usa routeCode y NUNCA rota.
-                  systemColor: p.systemColor,
-                  busView: busViewRef.current,
-                  pillOffset: [
-                    0,
-                    pillOffsetYFor(
-                      p.bearing,
-                      busViewRef.current,
-                      p.systemColor,
-                      mapInstance.getZoom(),
-                    ),
-                  ],
-                },
-                geometry: { type: 'Point' as const, coordinates: [p.lon, p.lat] },
-              })),
+            const renderVisible = (points: LiveVehiclePoint[]) => {
+              src.setData({
+                type: 'FeatureCollection',
+                features: points.map((p) => ({
+                  type: 'Feature' as const,
+                  properties: {
+                    vehicleId: p.vehicleId,
+                    routeCode: p.routeCode ?? '',
+                    pillLabel: pillLabelFor(p),
+                    bearing: p.bearing,
+                    // Campos del feed para la ficha del bus (2026-11-25):
+                    // sin ellos la ficha no tendría placa ni destino.
+                    label: p.label ?? '',
+                    licensePlate: p.licensePlate ?? '',
+                    routeLongName: p.routeLongName ?? '',
+                    speedKmh: p.speedKmh ?? null,
+                    timestampMs: p.timestampMs ?? null,
+                    // Color del sistema y vista lateral/cenital: los lee
+                    // la capa 'vehiculos-bus3d-*'. La pastilla (capa
+                    // 'vehiculos-en-vivo') solo usa routeCode y NUNCA rota.
+                    systemColor: p.systemColor,
+                    busView: busViewRef.current,
+                    pillOffset: [
+                      0,
+                      pillOffsetYFor(
+                        p.bearing,
+                        busViewRef.current,
+                        p.systemColor,
+                        mapInstance.getZoom(),
+                      ),
+                    ],
+                  },
+                  geometry: { type: 'Point' as const, coordinates: [p.lon, p.lat] },
+                })),
+              });
+            };
+            // Mapa fluido: el bus se desliza entre reportes (1,2 s,
+            // easing) en vez de saltar cada 30 s. Solo interpola si es
+            // el mismo vehículo y se movió menos de 2 km; si no, aparece.
+            if (busAnimationRef.current !== null) cancelAnimationFrame(busAnimationRef.current);
+            const fromById = displayedPointsRef.current;
+            const canAnimate = visible.some((p) => {
+              const from = fromById.get(p.vehicleId);
+              return from && distanceMeters(from.lat, from.lon, p.lat, p.lon) > 5 && distanceMeters(from.lat, from.lon, p.lat, p.lon) < 2000;
             });
+            if (canAnimate && typeof requestAnimationFrame === 'function') {
+              const started = performance.now();
+              const step = (now: number) => {
+                const t = Math.min(1, (now - started) / 1200);
+                renderVisible(visible.map((p) => {
+                  const from = fromById.get(p.vehicleId);
+                  return from ? interpolateVehicle(from, p, t) : p;
+                }));
+                if (t < 1) busAnimationRef.current = requestAnimationFrame(step);
+                else busAnimationRef.current = null;
+              };
+              busAnimationRef.current = requestAnimationFrame(step);
+            } else {
+              renderVisible(visible);
+            }
+            displayedPointsRef.current = new Map(visible.map((p) => [p.vehicleId, p]));
             setLiveCount(visible.length);
             // El tramo que falta arranca en el bus seguido (si lo hay)
             // y si no, en tu paradero (rediseño mapa 2026-11-23).

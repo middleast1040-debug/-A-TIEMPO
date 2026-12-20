@@ -67,6 +67,7 @@ export function MoreServicesHub({ groups, forceOpenGroup }: MoreServicesHubProps
 
   return (
     <div className="mt-4 space-y-4">
+      <div className="more-hero"><p className="more-hero-title">Todo para tu viaje, en un solo lugar</p><p className="more-hero-sub">Para viajar mejor y tu D' UNA, sin estorbar en Rutas.</p></div>
       {groups.map((group) => {
         const isOpen = openGroupId === group.id;
         return (
@@ -80,7 +81,7 @@ export function MoreServicesHub({ groups, forceOpenGroup }: MoreServicesHubProps
               aria-expanded={isOpen}
               className="flex min-h-[96px] w-full items-center gap-4 p-5 text-left active:scale-[0.995] transition-transform"
             >
-              <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-[#0A1E4A] text-[#FFC400] dark:bg-[#FFC400] dark:text-[#0A1E4A]">
+              <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-[#0A1E4A] text-white dark:bg-[#0C1F4D] dark:text-white border border-[#1E3570]">
                 {groupIcon(group.id)}
               </span>
               <span className="min-w-0 flex-1">
@@ -93,7 +94,7 @@ export function MoreServicesHub({ groups, forceOpenGroup }: MoreServicesHubProps
                   </span>
                 )}
               </span>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2FB] text-[#0A1E4A] dark:bg-[#16295C] dark:text-[#FFC400]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2FB] text-[#0A1E4A] dark:bg-[#16295C] dark:text-white">
                 {isOpen ? (
                   <ChevronDown className="h-5 w-5" aria-hidden="true" />
                 ) : (
@@ -105,7 +106,7 @@ export function MoreServicesHub({ groups, forceOpenGroup }: MoreServicesHubProps
               group.items.map((item) => {
                 const rowInner = (
                   <>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FB] text-[#0A1E4A] dark:bg-[#16295C] dark:text-[#FFC400]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FB] text-[#0A1E4A] dark:bg-[#16295C] dark:text-white">
                       {item.icon}
                     </span>
                     <span className="min-w-0 flex-1">

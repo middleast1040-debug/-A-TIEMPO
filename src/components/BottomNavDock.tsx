@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LayoutGrid } from 'lucide-react';
-import { IconRutas, IconCiudades, IconTarjeta, IconAlertas } from './TabIcons';
+import { IconRutas, IconCiudades, IconServicios, IconTarjeta, IconAlertas } from './TabIcons';
 import { getLang, TAB_LABELS } from '../utils/language';
 
 export type AppNavTab = 'planear' | 'ciudades' | 'servicios' | 'tarjetas' | 'noticias';
@@ -56,7 +55,7 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
          Rutas, bajo el tablero; la ruta de ejemplo, en este hub. */
       id: 'servicios' as AppNavTab,
       label: TAB_LABELS[lang]['servicios'],
-      icon: LayoutGrid,
+      icon: IconServicios,
     },
     {
       id: 'tarjetas' as AppNavTab,
@@ -79,7 +78,7 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
       {/* Píldora flotante premium (muestra 06): tarjeta redondeada con
           sombra; la pestaña activa lleva píldora amarilla tras el icono
           (.dock-btn.on::before en index.css). Iconos reales sin tocar. */}
-      <div className={`grid grid-cols-5 items-center max-w-md mx-auto rounded-[26px] bg-white dark:bg-[#0A1E4A]/95 px-2 py-2 shadow-[0_18px_40px_rgba(10,30,74,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.5)] ${showLabels ? 'dock-with-labels' : ''}`}>
+      <div className={`duna-dock grid grid-cols-5 items-center max-w-md mx-auto rounded-[18px] bg-white dark:bg-[#0A1730] px-1 py-0 shadow-[0_18px_40px_rgba(10,30,74,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.5)] ${showLabels ? 'dock-with-labels' : ''}`}>
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -106,20 +105,21 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
                 onSelectTab(tab.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`dock-btn flex flex-col items-center justify-center gap-[3px] min-h-[48px] px-0.5 py-[7px] transition-all rounded-xl relative cursor-pointer active:scale-95 ${
+              data-tab={tab.id} className={`dock-btn flex flex-col items-center justify-center gap-0 min-h-[62px] px-0 py-0 transition-all rounded-xl relative cursor-pointer active:scale-95 ${
                 isActive
-                  ? 'on text-[#0A1E4A] dark:text-white font-extrabold'
-                  : 'text-[#7A89A8] dark:text-[#8FA5D6] hover:text-[#0A1E4A] dark:hover:text-white'
+                  ? 'on text-[#0A1E4A] dark:text-[#E9EDF6] font-extrabold'
+                  : 'text-[#7A8199] dark:text-[#7E8CAD] hover:text-[#0A1E4A] dark:hover:text-[#E9EDF6]'
               }`}
             >
-              <div className="relative flex items-center justify-center">
+              <div className="dock-icon-box relative flex items-center justify-center">
                 <Icon
-                  className={`w-[23px] h-[23px] transition-transform duration-200 ${
-                    isActive ? 'text-[#0A1E4A]' : 'text-[#7A89A8] dark:text-[#8FA5D6]'
+                  className={`${tab.id === 'servicios' || tab.id === 'tarjetas' ? 'w-[22px] h-[22px]' : 'w-[24px] h-[24px]'} block ${
+                    isActive ? 'text-[#0A1E4A] dark:text-[#E9EDF6]' : 'text-[#7A8199] dark:text-[#7E8CAD]'
                   }`}
                 />
               </div>
               {showLabels && <span className="dock-label">{tab.label}</span>}
+              <span aria-hidden className={`dock-dot ${isActive ? 'on' : ''}`} />
               {hintTab === tab.id && !showLabels && (
                 <span className="dock-hint" role="status">{tab.label}</span>
               )}

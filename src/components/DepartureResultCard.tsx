@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { DepartureCalculation } from '../types/transit';
 import { formatTimeAmPm } from '../utils/transitCalculator';
-import { Bell, BellOff, Flag, Share2, Zap } from 'lucide-react';
-import { busChipStyle } from '../utils/busColor';
+import { Bell, BellOff, Share2, Zap } from 'lucide-react';
 import type { LiveSource } from '../services/liveTransitService';
-import { FlapBoard } from './FlapBoard';
-import { PassengerNetwork } from './PassengerNetwork';
+import { parseWagon } from './FreeIntegrations';
+import { getStopsForRoute } from '../services/gtfsCatalogService';
 import { saveReportAndQueue } from '../services/communityReportsService';
 import {
   getTodayReportCounts,
@@ -64,9 +63,6 @@ export const DepartureResultCard: React.FC<DepartureResultCardProps> = ({
   isConsulting = false,
   destinationStop,
   liveSource = 'estimado',
-  onBoarded,
-  cityName,
-  dayLabel,
 }) => {
   const {
     route,
@@ -84,6 +80,11 @@ export const DepartureResultCard: React.FC<DepartureResultCardProps> = ({
     setMyLastReport(getMyLastReportToday(route.code)?.type);
     setShowReport(false);
   }, [route.code]);
+  useEffect(() => {
+    const toggle = () => setShowReport((v) => !v);
+    window.addEventListener('duna:report-toggle', toggle);
+    return () => window.removeEventListener('duna:report-toggle', toggle);
+  }, []);
   const handleReport = (type: ReportType) => {
     saveReportAndQueue(route.code, type, route.id);
     setReportCounts(getTodayReportCounts(route.code));
@@ -94,86 +95,83 @@ export const DepartureResultCard: React.FC<DepartureResultCardProps> = ({
 
   const isZero = totalSecondsRemaining <= 0;
 
+  const minutes = Math.max(0, Math.ceil(totalSecondsRemaining / 60));
+  const [wagon, setWagon] = useState(() => parseWagon(stopName));
+  useEffect(() => {
+    setWagon(parseWagon(stopName));
+    let alive = true;
+    const base = stopName.replace(/^estación\s+/i, '').trim().toLowerCase();
+    void (async () => {
+      try {
+        const [d0, d1] = await Promise.all([
+          getStopsForRoute(route.code, '0'),
+          getStopsForRoute(route.code, '1'),
+        ]);
+        if (!alive) return;
+        const match = [...d0, ...d1]
+          .map((st) => parseWagon(st.name))
+          .find((w) => w && base.startsWith(w.station.toLowerCase()));
+        if (match) setWagon(match);
+      } catch { /* sin dato oficial, vagón queda — */ }
+    })();
+    return () => { alive = false; };
+  }, [route.code, stopName]);
+  const codeChars = route.code.split('');
+  const occupancy = myLastReport === 'lleno' ? 'Lleno' : myLastReport === 'viene_vacio' ? 'Vacío' : 'Sin reporte';
+
   return (
-    <section
-      id="resultadoCard"
-      aria-label="Cuenta atrás de salida"
-      className="text-left"
-    >
+    <section id="resultadoCard" aria-label="Cuenta atrás de salida" className="text-left">
       {isConsulting ? (
-        <p className="mt-6 text-3xl font-bold text-[#0A1E4A] dark:text-[#FFC400] animate-pulse">Calculando…</p>
+        <p className="mt-6 text-3xl font-bold text-[#0A1E4A] dark:text-white animate-pulse">Calculando…</p>
       ) : (
         <>
-          {/* Héroe tablero (muestra premium 06, aprobada 2026-12-08):
-              rótulo discreto ciudad · día, titular grande, cronómetro
-              gigante MM:SS en solapas blancas y, a la derecha, el chip
-              en el COLOR DE SU BUS + destino + parada y hora. */}
-          {(cityName || dayLabel) && (
-            <p className="hero-eyebrow mt-5">
-              {[cityName, dayLabel].filter(Boolean).join(' · ')}
-            </p>
-          )}
-          <h2 className="hero-title">
-            {isZero ? 'Tu bus está saliendo' : 'Tu próximo bus sale en'}
-          </h2>
-          <div className="board-hero">
-          <div className="hero-row">
-            <FlapBoard
-              totalSecondsRemaining={totalSecondsRemaining}
-              size="lg"
-              showWord={false}
-              routeCode={route.code}
-              destination={destinationStop ?? route.destination}
-              hideTop
-            />
-            <div className="hero-side">
-              <span className="route-chip" style={busChipStyle(route.code, route)}>
-                {route.code}
-              </span>
-              <div className="hero-dest">→ {destinationStop ?? route.destination}</div>
-              <div className="hero-sub">
-                <span className="block">{stopName}</span>
-                <span className="block font-bold">{formatTimeAmPm(targetBusArrivalMs)}</span>
+          {/* Tablero Solapa Viva de la muestra aprobada (Jose,
+              2026-12-20): TU PRÓXIMO BUS · parada, código y minutos
+              en solapas blancas, vagón/ocupación/llegas debajo.
+              Sin titular, sin chip rojo, sin botones dentro. */}
+          <div className="sample-board" role="timer"
+            aria-label={isZero ? `Tu bus ${route.code} está saliendo` : `Tu bus ${route.code} sale en ${minutes} minutos`}>
+            <div className="sample-board-head">
+              <span className="sample-board-title">TU PRÓXIMO BUS · {(wagon?.station ?? stopName.replace(/^estación\s+/i, '')).toUpperCase()}</span>
+              {liveSource === 'en_vivo' ? (
+                <span className="sample-live"><i />EN VIVO</span>
+              ) : (
+                <span className="sample-est">Horario estimado</span>
+              )}
+            </div>
+            {/* Códigos de hasta 4+ caracteres (C145, A809, 16-10):
+                la clase por largo reparte el ancho —el código gana
+                aire, «MIN» se estrecha— sin mover el tablero. */}
+            <div className={`sample-flaps sample-flaps--code-${Math.min(codeChars.length, 7)}${!isZero && minutes >= 10 ? ' sample-flaps--min-2' : ''}`} aria-hidden="true">
+              {codeChars.map((ch, i) => (
+                <span key={i} className="sample-flap sample-flap-code">{ch}</span>
+              ))}
+              <span className="sample-flap sample-flap-min">{isZero ? 'YA' : minutes}</span>
+              {!isZero && ['M', 'I', 'N'].map((ch) => (
+                <span key={ch} className="sample-flap sample-flap-unit">{ch}</span>
+              ))}
+            </div>
+            <div className="sample-cells">
+              <div className="sample-cell">
+                <span>VAGÓN</span>
+                <strong>{wagon ? wagon.wagon : '—'}</strong>
+              </div>
+              <div className="sample-cell">
+                <span>OCUPACIÓN</span>
+                <strong className={occupancy === 'Sin reporte' ? 'sample-cell-muted' : ''}>{occupancy}</strong>
+              </div>
+              <div className="sample-cell">
+                <span>{isLeaveNow && totalSecondsRemaining > 0 ? 'SAL YA' : 'LLEGAS'}</span>
+                <strong>{formatTimeAmPm(targetBusArrivalMs).replace(/\s?[AP]M$/i, '')}</strong>
               </div>
             </div>
-          </div>
-          {/* Honestidad en una línea: en vivo solo con vehículo real;
-              si no, horario estimado. En el último minuto avisa. */}
-          <p className="departure-arrival">
-            {isLeaveNow && totalSecondsRemaining > 0 ? (
-              <span className="font-bold text-[#0A1E4A] dark:text-[#FFC400]">
-                Sal ya — el bus está por pasar
-              </span>
-            ) : liveSource === 'en_vivo' ? (
-              <span className="live-pill">
-                <span className="live-dot" />
-                EN VIVO
-              </span>
-            ) : (
-              <span>Horario estimado</span>
-            )}
-          </p>
-          {/* «Ya me subí» amarillo a todo el ancho (muestra 06): abre
-              el recorrido del viaje con la llegada estimada. */}
-          {/* Ya me subí + Reportar fijo junto al cronómetro
-              (Jose, 2026-12-19): reportar en 2 toques sin bajar
-              hasta después del mapa. */}
-          <div className="board-actions-row">
-            {onBoarded && (
-              <button type="button" onClick={onBoarded} className="btn-ya-me-subi">
-                Ya me subí
-              </button>
-            )}
-            <button type="button" onClick={() => setShowReport((v) => !v)}
-              aria-expanded={showReport} className="btn-reportar-fijo">
-              <Flag className="w-4 h-4" aria-hidden="true" /> Reportar
-            </button>
+            <p className="sample-dest">→ {destinationStop ?? route.destination}</p>
           </div>
           {showReport && (
-            <div className="board-report-panel">
+            <div className="board-report-panel sample-report">
               <p>¿Cómo va el {route.code} ahora?</p>
               <div className="board-report-options">
-                {(['lleno', 'tarde', 'no_paso'] as ReportType[]).map((type) => (
+                {(['lleno', 'tarde', 'no_paso', 'viene_vacio'] as ReportType[]).map((type) => (
                   <button key={type} type="button" onClick={() => handleReport(type)}
                     aria-pressed={myLastReport === type}
                     className={myLastReport === type ? 'on' : ''}>
@@ -189,10 +187,6 @@ export const DepartureResultCard: React.FC<DepartureResultCardProps> = ({
               )}
             </div>
           )}
-          {/* Red de pasajeros (Keet, Jose 2026-12-08): entrar al abrir
-              el tablero de la ruta, salir al cerrarlo o cambiarla. */}
-          </div>
-          <PassengerNetwork routeCode={route.code} />
         </>
       )}
     </section>

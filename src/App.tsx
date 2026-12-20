@@ -6,6 +6,7 @@ import { playDepartureChime } from './utils/audioAlert';
 import { Header } from './components/Header';
 import { RouteSelector } from './components/RouteSelector';
 import { DepartureResultCard, DepartureActions } from './components/DepartureResultCard';
+import { PassengerNetwork } from './components/PassengerNetwork';
 import { CitiesExplorerTab } from './components/CitiesExplorerTab';
 import { BogotaNewsSection } from './components/BogotaNewsSection';
 import { FavoritesList } from './components/FavoritesList';
@@ -102,6 +103,11 @@ import { TuLlaveNfcPanel } from './components/TuLlaveNfcPanel';
 import { SchematicMapPanel, BackupPanel, LanguagePanel } from './components/QueMasPanels';
 import type { NfcCardRead } from './services/tullaveNfcService';
 import { ServiceAlertsForRoute } from './components/ServiceAlertBanner';
+import { AssistantModeCard } from './components/AssistantModeCard';
+import { HorizonteCiudad } from './components/HorizonteCiudad';
+import { loadHorizonte, saveHorizonte, horizonteDeHoy, type HorizonteChoice } from './utils/horizonte';
+import { RecorridoCerca } from './components/RecorridoCerca';
+import { loadAssistantMode, saveAssistantMode } from './utils/assistantMode';
 import { CancelledTripList } from './components/CancelledTripRow';
 import {
   getCancelledTripsForRoute,
@@ -159,6 +165,19 @@ export default function App() {
   }, [a11ySettings]);
   const handleChangeA11ySettings = (next: A11ySettings) => setA11ySettings(next);
 
+  // Modo Asistente (Jose, 2026-12-20): opción personalizada, apagada
+  // por defecto; solo quien la activa en Ajustes la ve en Rutas.
+  const [assistantMode, setAssistantMode] = useState<boolean>(() => loadAssistantMode());
+  const handleChangeAssistantMode = (enabled: boolean) => {
+    setAssistantMode(enabled);
+    saveAssistantMode(enabled);
+  };
+  // Horizonte de tu ciudad (Jose, 2026-12-20): automático rota cada
+  // día entre los 20 lugares; fijo o ninguno, en Ajustes.
+  const [horizonte, setHorizonte] = useState<HorizonteChoice>(() => loadHorizonte());
+  const handleChangeHorizonte = (next: HorizonteChoice) => { setHorizonte(next); saveHorizonte(next); };
+  const horizonteHoy = horizonteDeHoy(horizonte);
+
   const handleToggleTheme = () => {
     setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
@@ -193,7 +212,10 @@ export default function App() {
     return system && system.routes.length > 0 ? system.routes : [];
   };
 
-  const [activeTab, setActiveTab] = useState<string>('planear');
+  const [activeTab, setActiveTab] = useState<string>(()=>{const a=new URLSearchParams(location.search).get('duna_action');return a==='nfc'||a==='tarjeta'?'tarjetas':a==='reportar'?'servicios':'planear'});
+  const dunaSwipeRef = useRef<{x:number;y:number}|null>(null);
+  const dunaTabs=['planear','ciudades','servicios','tarjetas','alertas'];
+  const swipeTab=(dx:number,dy:number)=>{if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;const i=dunaTabs.indexOf(activeTab);const n=dunaTabs[i+(dx<0?1:-1)];if(n){setActiveTab(n);try{navigator.vibrate?.(12)}catch{}}};
   const [isRadarOpen, setIsRadarOpen] = useState(false);
   /** Ficha del bus → "Seguir este bus": código a cargar en BusTracker
       (2026-11-25). El nonce cambia en cada petición, aunque el código
@@ -1099,7 +1121,7 @@ export default function App() {
         <SplashScreen isDark leaving={splashState === 'leaving'} />
       )}
 
-      <main className="max-w-xl mx-auto w-full px-4 pt-0 flex-1 pb-[128px]">
+      <main className="max-w-xl mx-auto w-full px-4 pt-0 flex-1 pb-[128px]" onTouchStart={(e)=>{const t=e.touches[0];dunaSwipeRef.current={x:t.clientX,y:t.clientY}}} onTouchEnd={(e)=>{const a=dunaSwipeRef.current;if(!a)return;const t=e.changedTouches[0];const el=e.target as HTMLElement;if(!el.closest("input,textarea,select,[data-no-swipe],.maplibregl-map"))swipeTab(t.clientX-a.x,t.clientY-a.y);dunaSwipeRef.current=null}}><div key={activeTab} className="duna-tab-panel">
         {/* Pestaña 1: Rutas — la pantalla principal minimalista */}
         {activeTab === 'planear' && (
           <div>
@@ -1118,46 +1140,94 @@ export default function App() {
                 y ver tu bus en cero toques. El tablero/cronómetro
                 abre Rutas; debajo, el chip de saldo/recarga y el
                 planner colapsado en «¿Adónde vas?». */}
+            {assistantMode && hasCalculated && departureCalculation && (
+              <AssistantModeCard
+                calculation={departureCalculation}
+                destinationStop={destinationStop}
+                live={liveSource === 'en_vivo'}
+                cardBalance={activeTuLlaveCard?.balance}
+                fare={currentCitySystem.fare}
+                onBoarded={handleBoarded}
+                onPlanTrip={() => {
+                  setShowMore(true);
+                  setOpenRutasPanel('planner');
+                  scrollToRutasPanel('planner', 350);
+                }}
+                onReport={() => document.querySelector('#resultadoCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                onTurnOff={() => handleChangeAssistantMode(false)}
+              />
+            )}
+            {/* Lógica sencilla (Jose, 2026-12-20): el cerro arriba y
+                «¿Adónde vas?» / Reportar BAJO el cerro, antes del
+                tablero; el tablero responde con tu bus y debajo el
+                recorrido. ¿Adónde vas? azul oscuro, Reportar limpio. */}
+            {selectedCityId === 'bogota' && horizonteHoy && <HorizonteCiudad id={horizonteHoy} />}
+            <div className="sample-actions">
+              <QuickDestinationHub
+                citySystem={currentCitySystem}
+                currentDestination={destinationStop}
+                currentOrigin={originStop}
+                onSelectDestination={(dest, orig) => {
+                  setDestinationStop(dest);
+                  if (orig) setOriginStop(orig);
+                  handleCalculate();
+                }}
+                onPlanTrip={(dest, orig) => {
+                  setDestinationStop(dest);
+                  if (orig) setOriginStop(orig);
+                  handleCalculate();
+                  setShowMore(true);
+                  setOpenRutasPanel('planner');
+                }}
+              />
+              <button type="button" className="sample-report-btn"
+                onClick={() => window.dispatchEvent(new CustomEvent('duna:report-toggle'))}>
+                Reportar
+              </button>
+            </div>
             {hasCalculated && departureCalculation && (
               <DepartureResultCard
                 calculation={departureCalculation}
                 isConsulting={isConsulting}
                 destinationStop={destinationStop}
                 liveSource={liveSource}
-                onBoarded={handleBoarded}
-                cityName={currentCitySystem.name}
-                dayLabel={heroDayLabel}
+              />
+            )}
+            {/* Recorrido CERCA del tablero (Jose, 2026-12-20): justo
+                debajo, visible sin bajar. Tocar abre el completo. */}
+            {selectedCityId === 'bogota' && currentRoute && hasCalculated && (
+              <RecorridoCerca
+                routeCode={currentRoute.code}
+                originStop={originStop}
+                destinationStop={destinationStop}
+                onOpenJourney={() => {
+                  setShowMore(true);
+                  setOpenRutasPanel('journey');
+                  window.setTimeout(() => {
+                    document.querySelector('section[aria-label="Recorrido del viaje"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }, 200);
+                }}
               />
             )}
 
-            {/* Chip mínimo TuLlave en Rutas (Jose, 2026-12-19):
-                solo saldo y acceso. Todo el detalle —NFC, recarga,
-                gasto, varias tarjetas y puntos— vive en Mi Tarjeta. */}
             <button
               type="button"
-              className="saldo-chip mt-3 w-full"
+              className="sample-tullave-line"
               onClick={() => setActiveTab('tarjetas')}
               aria-label={activeTuLlaveCard
                 ? `Saldo TuLlave $${activeTuLlaveCard.balance.toLocaleString('es-CO')}. Abrir Mi Tarjeta.`
                 : 'TuLlave: abrir Mi Tarjeta'}
             >
-              <span className="saldo-chip-ico" aria-hidden="true">
-                <Wallet className="w-5 h-5" />
-              </span>
-              <span className="min-w-0 flex-1 text-left">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5B6B8F] dark:text-[#A9BBE4]">TuLlave</span>
-                <span className="block truncate text-[15px] font-bold text-[#0A1E4A] dark:text-white">
-                  {activeTuLlaveCard
-                    ? `Saldo $${activeTuLlaveCard.balance.toLocaleString('es-CO')}`
-                    : 'Añade tu tarjeta'}
-                </span>
-              </span>
-              <span className="saldo-chip-action">Mi Tarjeta ›</span>
+              <span><strong>TuLlave</strong>{activeTuLlaveCard ? ` · $${activeTuLlaveCard.balance.toLocaleString('es-CO')}` : ' · Añade tu tarjeta'}</span>
+              <span>{activeTuLlaveCard ? `${Math.floor(activeTuLlaveCard.balance / currentCitySystem.fare)} viajes · ` : ''}<strong>Mi Tarjeta ›</strong></span>
             </button>
+            <button type="button" onClick={handleBoarded} className="sample-ya-btn">
+              Ya me subí
+            </button>
+            {currentRoute && <PassengerNetwork routeCode={currentRoute.code} />}
             {selectedCityId === 'bogota' && currentRoute && (
               <>
                 <ServiceAlertsForRoute routeCode={currentRoute.code} className="mt-3" />
-                <WagonExactChip routeCode={currentRoute.code} originStop={originStop} />
               </>
             )}
             <div className="mt-3 flex flex-wrap items-start gap-2">
@@ -1179,25 +1249,6 @@ export default function App() {
               </p>
             )}
 
-            <div className="mt-3">
-              <QuickDestinationHub
-                citySystem={currentCitySystem}
-                currentDestination={destinationStop}
-                currentOrigin={originStop}
-                onSelectDestination={(dest, orig) => {
-                  setDestinationStop(dest);
-                  if (orig) setOriginStop(orig);
-                  handleCalculate();
-                }}
-                onPlanTrip={(dest, orig) => {
-                  setDestinationStop(dest);
-                  if (orig) setOriginStop(orig);
-                  handleCalculate();
-                  setShowMore(true);
-                  setOpenRutasPanel('planner');
-                }}
-              />
-            </div>
             {/* Opciones de viaje JUSTO bajo el planner (Jose,
                 2026-12-12): al tocar «Ver cómo llegar» aparecen
                 aquí, en orden lógico, sin bajar de golpe hasta
@@ -1667,7 +1718,8 @@ export default function App() {
               <MiTarjetaSimple
                 card={activeTuLlaveCard}
                 fare={currentCitySystem.fare}
-                citySystemName={currentCitySystem.name}
+                citySystemName={activeTuLlaveCard.systemBrand || 'TuLlave'}
+                transactions={tullaveTransactions}
                 onOpenManager={() => {
                   setTuLlaveInitialTab('saldo');
                   setIsTuLlaveModalOpen(true);
@@ -2014,7 +2066,7 @@ export default function App() {
             <AppFooter />
           </>
         )}
-      </main>
+      </div></main>
 
       <BottomNavDock
         activeTab={activeTab as any}
@@ -2078,6 +2130,10 @@ export default function App() {
         onOpenFunction={handleOpenFunction}
         a11ySettings={a11ySettings}
         onChangeA11ySettings={handleChangeA11ySettings}
+        assistantMode={assistantMode}
+        onChangeAssistantMode={handleChangeAssistantMode}
+        horizonte={horizonte}
+        onChangeHorizonte={handleChangeHorizonte}
         cityName={currentCitySystem.name}
         pushPermission={pushPermission}
         onRequestPushPermission={() => void handleRequestPushPermission()}

@@ -5,6 +5,9 @@ import {
   ArrowRight,
   Bus,
   CableCar,
+  CalendarClock,
+  Compass,
+  Route as RouteIcon,
   CheckCircle2,
   Clock,
   Coins,
@@ -52,6 +55,7 @@ import {
   getRoutesForStop,
 } from '../services/nearbyService';
 import { calculateHaversineDistanceMeters } from '../utils/gpsTransitLocator';
+import { exitAdviceFor, nextCommitment, planBForOption } from '../services/anticipationService';
 /* Catálogo completo de Bogotá (2026-11-23): el planeador local hoy
    estima sus opciones con 7 rutas curadas (gtfsColombiaService) sin
    verificar que la ruta pare en origen/destino. Cambiar planTrips por
@@ -505,6 +509,7 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
   const [plannerFilter, setPlannerFilter] = useState<'rapida'|'caminata'|'transbordos'|'troncal'|'zonal'>('rapida');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [timeValue, setTimeValue] = useState<string>(() => nowTimeValue());
+  const [commitmentNote, setCommitmentNote] = useState<string | null>(null);
 
   // Ruta directa del catálogo (solo Bogotá): búsqueda + comprobación
   // con las paradas reales del GTFS (ver cabecera de los imports).
@@ -672,6 +677,29 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
       },
       { timeout: 10000 },
     );
+  };
+
+  /* Calendario → hora de salir (anticipación, 2026-12-20): importar
+     un .ics exportado del calendario; el próximo compromiso fija la
+     hora de llegada y el planeador corre hacia atrás. Queda solo en
+     el teléfono; sin archivo no se inventa ningún compromiso. */
+  const handleImportCalendar = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const next = nextCommitment(await file.text());
+      if (!next) {
+        setCommitmentNote('No encontré compromisos próximos en ese archivo.');
+        return;
+      }
+      const d = new Date(next.startMs);
+      setTimeMode('arrive');
+      setTimeValue(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+      setCommitmentNote(
+        `Compromiso: ${next.label} · ${d.toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}${next.location ? ` · ${next.location}` : ''}. Busca opciones y te digo a qué hora salir.`,
+      );
+    } catch {
+      setCommitmentNote('No pude leer ese archivo de calendario (.ics).');
+    }
   };
 
   const handlePlan = async () => {
@@ -941,6 +969,18 @@ export const MultimodalPlanner: React.FC<MultimodalPlannerProps> = ({
         <p className="mt-1.5 text-[11px] duna-muted">
 Se ordenan por llegada más temprana (o salida más tardía, según elijas). Horas estimadas con datos locales.
         </p>
+        <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5 text-[11px] font-black text-[#0A1E4A] dark:border-slate-700 dark:text-white">
+          <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+          Importar compromiso de mi calendario (.ics)
+          <input
+            type="file"
+            accept=".ics,text/calendar"
+            className="sr-only"
+            aria-label="Importar compromiso de mi calendario"
+            onChange={(e) => void handleImportCalendar(e.target.files?.[0])}
+          />
+        </label>
+        {commitmentNote && <p role="status" className="mt-1.5 text-[11px] font-semibold">{commitmentNote}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Preferencias del viaje">
           {([['rapida','Más rápida'],['caminata','Menos caminata'],['transbordos','Menos transbordos'],['troncal','Solo troncal'],['zonal','Solo zonal']] as const).map(([key,label]) => (
             <button key={key} type="button" aria-pressed={plannerFilter === key}
@@ -1123,6 +1163,28 @@ Tarifa plana {formatCop(fareForCity(cityId))} y transbordo $0 ({transferWindowMi
           {cityId === 'bogota' && [...new Set(sortedOptions.flatMap((o) => o.legs.map((l) => l.routeCode).filter(Boolean) as string[]))].slice(0, 3).map((code) => (
             <ServiceAlertsForRoute key={code} routeCode={code} />
           ))}
+          {(() => {
+            const first = sortedOptions[0];
+            const firstTimes = first ? timesFor(first) : null;
+            const planB = first && firstTimes ? planBForOption(sortedOptions, first, firstTimes.departMs) : null;
+            if (!first || !firstTimes) return null;
+            return (
+              <div className="rounded-xl border border-[#FFC400] bg-white px-3 py-2.5 dark:bg-[#050F2A]">
+                <p className="flex items-center gap-1.5 text-xs font-bold">
+                  <RouteIcon className="h-4 w-4 text-[#0A1E4A] dark:text-[#FFC400]" aria-hidden="true" />
+                  Anticipación: sal ~{formatClock(firstTimes.departMs)} · llegas ~{formatClock(firstTimes.arriveMs)}
+                </p>
+                {planB ? (
+                  <p className="mt-1 text-[11px] leading-relaxed duna-muted">
+                    Plan B automático si pierdes esa conexión: {planB.option.legs.filter((l) => l.routeCode).map((l) => l.routeCode).join(' → ') || planB.option.label},
+                    llegas ~{formatClock(planB.arriveMs)} ({planB.extraMinutes >= 0 ? `+${planB.extraMinutes}` : planB.extraMinutes} min). Sin tocar nada más.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[11px] duna-muted">No hay otra opción distinta en los datos para Plan B; no te inventamos una.</p>
+                )}
+              </div>
+            );
+          })()}
           {sortedOptions.map((option) => {
             /* FUNCIÓN 2 — Conexión ajustada (2026-11-23): huecos entre
                tramos consecutivos de esta opción, calculados desde la
@@ -1193,7 +1255,7 @@ Tarifa plana {formatCop(fareForCity(cityId))} y transbordo $0 ({transferWindowMi
                   )}
                   <li>
                     <button type="button" onClick={() => { if (onUseOption) onUseOption(option); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className="mt-1 w-full rounded-[15px] bg-[#FFC400] text-[#0A1E4A] py-3 text-[15px] font-bold">
+                      className="mt-1 w-full rounded-[15px] bg-[#0A1E4A] text-white py-3 border border-[#1E3570] text-[15px] font-bold">
                       Ya me subí
                     </button>
                   </li>
@@ -1213,6 +1275,19 @@ Tarifa plana {formatCop(fareForCity(cityId))} y transbordo $0 ({transferWindowMi
                   Baja en: {formatStopWithCode(option.alightingStop.name, option.alightingStop.code)}
                 </p>
               )}
+              {(() => {
+                const advice = exitAdviceFor(option.alightingStop, {
+                  lat: destinationPlace?.lat ?? destinationStop?.stop_lat,
+                  lon: destinationPlace?.lon ?? destinationStop?.stop_lon,
+                  label: destinationPlace?.label ?? destinationStop?.stop_name,
+                });
+                return advice ? (
+                  <p className="mb-1 flex items-start gap-1.5 text-xs font-semibold">
+                    <Compass className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B4FFF] dark:text-[#FFC400]" aria-hidden="true" />
+                    <span>Salida correcta: {advice.text}</span>
+                  </p>
+                ) : null;
+              })()}
               {option.boardingStop && (
                 <BoardingStopCheck
                   boarding={option.boardingStop}

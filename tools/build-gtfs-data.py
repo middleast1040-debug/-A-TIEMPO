@@ -121,6 +121,22 @@ def main():
     ap.add_argument("--download", action="store_true")
     args = ap.parse_args()
 
+    # Snapshot previo: si el contenido real no cambió (solo la fecha
+    # "generated" incrustada), se restaura y no se dispara actualización
+    # falsa ni subida diaria.
+    prev_manifest_path = os.path.join(DATA, "gtfs-manifest.json")
+    prev_version = None
+    prev_blobs = {}
+    if os.path.exists(prev_manifest_path):
+        try:
+            prev_version = json.load(open(prev_manifest_path, encoding="utf-8")).get("version")
+        except Exception:
+            prev_version = None
+    for name in DATA_FILES + ["gtfs-manifest.json", "gtfs-route-stops.json"]:
+        path = os.path.join(DATA, name)
+        if os.path.exists(path):
+            prev_blobs[name] = open(path, "rb").read()
+
     if args.download:
         os.makedirs(os.path.dirname(args.gtfs), exist_ok=True)
         print(f"descargando {GTFS_URL} …")
@@ -350,6 +366,29 @@ def main():
         "stopCount": len(official),
         "files": files,
     }
+    # ¿Cambió algo real? Normaliza la fecha generated nueva -> previa.
+    if prev_version and prev_version != args.date:
+        unchanged = True
+        for name in DATA_FILES:
+            blob = open(os.path.join(DATA, name), "rb").read()
+            norm = blob.replace(
+                f'"generated":"{args.date}"'.encode(),
+                f'"generated":"{prev_version}"'.encode(),
+            ).replace(
+                f'"generated": "{args.date}"'.encode(),
+                f'"generated": "{prev_version}"'.encode(),
+            )
+            if norm != prev_blobs.get(name):
+                unchanged = False
+                break
+        if unchanged:
+            for name, blob in prev_blobs.items():
+                with open(os.path.join(DATA, name), "wb") as fh:
+                    fh.write(blob)
+            print(f"sin cambios reales vs {prev_version}: manifiesto y datos "
+                  f"quedan en {prev_version} (no subir)")
+            return 0
+
     with open(os.path.join(DATA, "gtfs-manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2)
 

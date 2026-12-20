@@ -136,7 +136,7 @@ export const RadarTacticoModal: React.FC<RadarTacticoProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F3F1EC] dark:bg-[#0B1428] animate-in fade-in duration-200" role="dialog" aria-label={`Mapa ampliado de ${cityName}`}>
+    <div className="fixed inset-0 z-50 bg-white dark:bg-[#0B1428] animate-in fade-in duration-200" role="dialog" aria-label={`Mapa ampliado de ${cityName}`}>
       {/* Mapa a PANTALLA COMPLETA limpia tipo Uber (Jose 2026-12-08,
           muestra 16): sin ventana ni encabezado; buscador, chips y
           tarjeta tablero flotan sobre el mapa. */}
@@ -183,7 +183,7 @@ export const RadarTacticoModal: React.FC<RadarTacticoProps> = ({
         </span>
       </button>
       <div className="absolute top-[150px] left-3.5 z-20 pointer-events-none">
-        <span className="rounded-full bg-[#0A1E4A] dark:bg-[#FFC400] text-white dark:text-[#0A1E4A] px-3.5 py-2 text-[12.5px] font-bold shadow-[0_8px_18px_rgba(10,30,74,0.25)]">
+        <span className="rounded-full bg-[#0A1E4A] dark:bg-[#0A1E4A] text-white dark:text-white border border-[#1E3570] px-3.5 py-2 text-[12.5px] font-bold shadow-[0_8px_18px_rgba(10,30,74,0.25)]">
           Mi ruta
         </span>
       </div>
@@ -331,7 +331,7 @@ export const RadarTacticoModal: React.FC<RadarTacticoProps> = ({
             <button
               type="button"
               onClick={() => { onClose(); onBoarded?.(); }}
-              className="flex-[1.4] rounded-[15px] bg-[#FFC400] text-[#0A1E4A] py-3.5 text-[16px] font-bold shadow-[0_10px_22px_rgba(255,196,0,0.35)] cursor-pointer"
+              className="flex-[1.4] rounded-[15px] bg-[#0A1E4A] text-white py-3.5 border border-[#1E3570] text-[16px] font-bold shadow-[0_10px_22px_rgba(255,196,0,0.35)] cursor-pointer"
             >
               Ya me subí
             </button>
