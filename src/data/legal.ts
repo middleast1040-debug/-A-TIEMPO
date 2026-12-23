@@ -2,9 +2,8 @@
  * Documentos legales de D' UNA.
  *
  * Actualizados el 23 de Diciembre de 2026 para decir lo que la app
- * hace hoy: reportes y chat de ruta solo por la red de pasajeros
- * teléfono a teléfono (sin servidor), buzón por correo, lectura
- * NFC de TuLlave sin
+ * hace hoy: reportes, chat de ruta y buzón por internet (nuestro servidor),
+ * red de pasajeros teléfono a teléfono, lectura NFC de TuLlave sin
  * recarga dentro de la app (Maas/TransMi App con Bre-B), apoyo
  * voluntario por Bre-B y los servicios que reciben consultas
  * (GTFS-RT, Nominatim, Open-Meteo, mapas, Firebase).
@@ -75,14 +74,14 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: '5. Reportes, chat de ruta y red de pasajeros',
         paragraphs: [
-          'Puedes reportar en dos toques si un bus va lleno, si no pasó o si hay una novedad en la ruta, y escribir mensajes cortos en el chat de tu ruta. Los reportes y mensajes se comparten solo por la red de pasajeros, directamente entre los teléfonos de quienes usan tu misma ruta, sin servidor, sin cuenta y sin tu nombre, y vencen a los 45 minutos. Si no hay otros pasajeros conectados, tu aviso se guarda en tu teléfono y se comparte cuando entre alguien de tu ruta.',
-          'Al reportar y al escribir aceptas estas reglas: sé veraz y respetuoso; no escribas insultos, enlaces, teléfonos, correos ni datos personales tuyos ni de otras personas; no publiques información falsa ni spam. La app filtra automáticamente groserías, enlaces y datos personales antes de enviar, pero ningún filtro es perfecto. Puedes reportar y bloquear mensajes de otros pasajeros. Los reportes y mensajes son avisos de pasajeros, no información oficial.',
+          'Puedes reportar en dos toques si un bus va lleno, si no pasó o si hay una novedad en la ruta, confirmar el reporte de otro pasajero con "Yo también lo vi" y escribir mensajes cortos en el chat de tu ruta. Los reportes y mensajes se comparten con los pasajeros de tu ruta por internet y por la red de pasajeros, sin cuenta y sin tu nombre, y vencen a los 45 minutos.',
+          'Al reportar y al escribir aceptas estas reglas: sé veraz y respetuoso; no escribas insultos, enlaces, teléfonos, correos ni datos personales tuyos ni de otras personas (tampoco en tu alias, si usas uno); no publiques información falsa ni spam. La app filtra automáticamente groserías, enlaces y datos personales antes de enviar, pero ningún filtro es perfecto. Puedes reportar y bloquear mensajes de otros pasajeros, y D\u2019 UNA podrá retirar reportes y mensajes que incumplan estas reglas y limitar estas funciones a quien las incumpla. Los reportes y mensajes son avisos de pasajeros, no información oficial.',
         ],
       },
       {
         title: '6. Buzón de sugerencias',
         paragraphs: [
-          'En Ajustes hay un buzón para enviarnos sugerencias y fallos. Al enviar, se abre el correo de tu propio teléfono con el mensaje ya escrito hacia nuestro correo de contacto: tú lo revisas y lo envías desde tu correo, sin cuenta en D\u2019 UNA. Tu mensaje lo lee el equipo de D\u2019 UNA para mejorar la app. No escribas datos personales que no quieras compartir.',
+          'En Ajustes hay un buzón para enviarnos sugerencias y fallos, sin cuenta. Tu mensaje lo lee el equipo de D\u2019 UNA para mejorar la app. No escribas datos personales en el buzón: no los necesitamos. Si quieres una respuesta, escríbenos mejor al correo de contacto.',
         ],
       },
       {
@@ -107,7 +106,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: '10. Enlaces y servicios de terceros',
         paragraphs: [
-          'D\u2019 UNA usa servicios de terceros para funcionar: datos oficiales de transporte en vivo (GTFS-RT), mapas, búsqueda de direcciones, clima, notificaciones. Los reportes y el chat de ruta no viajan por ningún servidor: van solo entre teléfonos por la red de pasajeros. También te enlaza a aplicaciones oficiales como Maas o TransMi App para recargar tu TuLlave. Cada servicio tiene sus propias condiciones y políticas, que aplican cuando los usas a través de D\u2019 UNA o al salir a ellos. D\u2019 UNA no controla esos servicios ni responde por sus fallos.',
+          'D\u2019 UNA usa servicios de terceros para funcionar: datos oficiales de transporte en vivo (GTFS-RT), mapas, búsqueda de direcciones, clima, notificaciones y los servidores donde viajan los reportes, el chat y el buzón. También te enlaza a aplicaciones oficiales como Maas o TransMi App para recargar tu TuLlave. Cada servicio tiene sus propias condiciones y políticas, que aplican cuando los usas a través de D\u2019 UNA o al salir a ellos. D\u2019 UNA no controla esos servicios ni responde por sus fallos.',
         ],
       },
       {
@@ -155,7 +154,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
         bullets: [
           'Tus favoritos, lugares guardados y búsquedas recientes, alarmas, ciudad, tema, horizonte, accesibilidad y demás ajustes.',
           'Tus tarjetas TuLlave guardadas en la app: número, alias y color o tipo que elijas, y el saldo y los últimos movimientos leídos por NFC. La lectura NFC es solo lectura y no sale de tu teléfono.',
-          'Un identificador local del dispositivo y la clave con la que la red de pasajeros firma tus reportes y mensajes. No llevan tu nombre.',
+          'Tu alias del chat, un identificador local del dispositivo y la clave con la que la red de pasajeros firma tus reportes y mensajes. No llevan tu nombre.',
           'Tus reportes locales y, si activas las notificaciones, el identificador de notificaciones que genera Firebase, guardado en tu teléfono.',
           'El respaldo de favoritos y ajustes, solo si tú lo creas y lo guardas donde quieras.',
         ],
@@ -164,22 +163,24 @@ export const LEGAL_DOCS: LegalDocument[] = [
         ],
       },
       {
-        title: '3. Reportes y chat de tu ruta: solo red de pasajeros',
+        title: '3. Reportes, chat y buzón por internet',
         paragraphs: [
-          'Los reportes y el chat de tu ruta no viajan por ningún servidor de D\u2019 UNA. Se comparten solo por la red de pasajeros: directamente entre los teléfonos de quienes usan tu misma ruta. Sin cuenta y sin tu nombre:',
+          'Para que los pasajeros de una ruta se avisen entre sí, los reportes, las confirmaciones "Yo también lo vi", el chat de ruta y el buzón de sugerencias viajan por internet usando nuestro servidor. Sin cuenta y sin datos personales:',
         ],
         bullets: [
-          'Reportes: solo la ruta, el tipo de aviso (por ejemplo, bus lleno o demora) y, si lo reportas, el vagón y su ocupación. Un reporte puede llevar solo una zona aproximada y redondeada, nunca tu ubicación exacta.',
-          'Chat de ruta: tu mensaje corto, con un alias temporal de pasajero. No pongas tu nombre ni datos personales en el mensaje: la app bloquea groserías, enlaces, teléfonos y correos antes de enviar, pero ningún filtro es perfecto.',
+          'Reportes: solo la ciudad, la ruta y el tipo de aviso (por ejemplo, bus lleno o demora).',
+          'Confirmaciones: solo a qué reporte corresponden.',
+          'Chat de ruta: la ciudad, la ruta, tu mensaje corto y, si tú lo escribes, un alias. No pongas tu nombre ni datos personales en el mensaje ni en el alias: la app bloquea groserías, enlaces, teléfonos y correos antes de enviar, pero ningún filtro es perfecto.',
+          'Buzón de sugerencias: el tipo de mensaje (sugerencia o fallo), tu texto y la ciudad. Lo lee el equipo de D\u2019 UNA; no escribas datos personales.',
         ],
         trailingParagraphs: [
-          'Todo lo que viaja por la red de pasajeros caduca a los 45 minutos. Puedes reportar y bloquear mensajes de otros pasajeros. Si no hay otros pasajeros conectados, tu aviso se guarda en tu teléfono y se comparte cuando entre alguien de tu ruta.',
+          'Los reportes, confirmaciones y mensajes del chat están hechos para vencer a los 45 minutos y dejar de mostrarse. Los mensajes del buzón se conservan el tiempo necesario para leerlos y mejorar la app; como el buzón es anónimo, si quieres que borremos uno, escríbenos al correo de contacto contándonos qué decía. Como en cualquier servicio por internet, el servidor puede ver datos técnicos de la conexión, como tu dirección IP, para que el servicio funcione y protegerse de abusos.',
         ],
       },
       {
-        title: '4. Buzón de sugerencias por correo',
+        title: '4. Red de pasajeros',
         paragraphs: [
-          'El buzón de Ajustes no envía nada por un servidor de D\u2019 UNA: abre el correo de tu propio teléfono con tu mensaje ya escrito hacia d.una.muevete@gmail.com, y tú decides si lo envías. Si lo envías, recibimos tu texto y la dirección de correo desde la que escribas, como en cualquier correo, y lo conservamos el tiempo necesario para leerlo y mejorar la app. No escribas datos personales que no quieras compartir.',
+          'Además de internet, tus reportes y mensajes del chat pueden viajar por la red de pasajeros: directamente entre los teléfonos de quienes usan tu misma ruta. No necesitas cuenta ni nombre: en el chat apareces con un alias temporal de pasajero, o con el alias que tú elijas. La red no comparte tu ubicación exacta; un reporte puede llevar solo una zona aproximada y redondeada. Todo lo que viaja por la red de pasajeros caduca a los 45 minutos, y puedes reportar y bloquear mensajes de otros pasajeros.',
         ],
       },
       {
@@ -194,7 +195,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
           'Solo intervienen los servicios necesarios para que la app funcione. Esto es lo que recibe cada uno:',
         ],
         bullets: [
-          'Tu correo: solo si usas el buzón de sugerencias y envías el mensaje desde tu propia aplicación de correo a d.una.muevete@gmail.com, como se explica arriba. Los reportes y el chat de ruta no salen hacia ningún servidor: van solo entre teléfonos por la red de pasajeros.',
+          'Nuestro servidor: los reportes, confirmaciones, mensajes del chat y mensajes del buzón descritos arriba, sin cuenta ni datos personales.',
           'Servidor de D\u2019 UNA en Vercel: tus consultas de buses en vivo (la ruta o el código de bus que consultas) y la descarga de los datos de rutas actualizados. El alojamiento puede guardar registros técnicos breves, como la dirección IP, por funcionamiento y seguridad.',
           'TransMilenio (datos oficiales GTFS-RT): la app consulta directamente las posiciones, viajes y alertas oficiales. No van tus datos personales; como en toda conexión, el servidor ve tu dirección IP.',
           'Nominatim / OpenStreetMap: cuando buscas una dirección, el texto de tu búsqueda; cuando consultas un punto del mapa, las coordenadas de ese punto, para decirte qué lugar es.',
@@ -218,7 +219,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: '8. Conservación',
         paragraphs: [
-          'Lo que está en tu teléfono se conserva hasta que tú lo borres con "Borrar todo en este teléfono", borres los datos de la app o la desinstales. Los reportes y mensajes del chat vencen a los 45 minutos. Los correos del buzón que nos envíes se conservan el tiempo necesario para leerlos y mejorar la app. El identificador de notificaciones se conserva mientras tengas las notificaciones activas. Los registros técnicos de los servidores se guardan poco tiempo y solo con fines de funcionamiento y seguridad.',
+          'Lo que está en tu teléfono se conserva hasta que tú lo borres con "Borrar todo en este teléfono", borres los datos de la app o la desinstales. Los reportes, confirmaciones y mensajes del chat vencen a los 45 minutos. Los mensajes del buzón se conservan el tiempo necesario para leerlos y mejorar la app. El identificador de notificaciones se conserva mientras tengas las notificaciones activas. Los registros técnicos de los servidores se guardan poco tiempo y solo con fines de funcionamiento y seguridad.',
         ],
       },
       {

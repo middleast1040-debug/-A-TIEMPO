@@ -11,3 +11,4 @@ coverage/
 android/app/libs/bare-kit/jni/
 p2p-worklet/node_modules/
 
+!.env.production

@@ -1395,8 +1395,8 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
             </div>
           </div>
 
-          {/* Buzón de sugerencias y fallos: se envía por el correo
-              del propio teléfono, sin servidor de por medio. */}
+          {/* Buzón anónimo de sugerencias y fallos (Supabase, solo
+              inserción pública; se lee desde el panel). */}
           <BuzonSugerencias />
 
           {/* PQR: los 7 canales oficiales de TransMilenio y la Alcaldía

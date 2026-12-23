@@ -1,8 +1,10 @@
 /**
- * D' UNA — Filtro del chat de ruta (red de pasajeros).
+ * D' UNA — Filtro del chat de ruta (red de pasajeros e internet).
  *
- * El mensaje se valida ANTES de enviarse por la red de pasajeros y
- * también al mostrar los mensajes recibidos.
+ * Un solo filtro para los dos caminos del chat: el mensaje se valida
+ * ANTES de enviarse, viaje teléfono a teléfono o por internet
+ * (Supabase). También se aplica al alias y, al mostrar, a los
+ * mensajes recibidos por internet.
  *
  * Reglas: sin enlaces, sin teléfonos ni correos ni datos personales,
  * sin groserías conocidas (incluidas evasiones comunes: p.u.t.a,
@@ -80,7 +82,11 @@ function hasBlockedWord(text: string): boolean {
   return CHAT_BLOCKED_WORDS.some((w) => candidates.has(w));
 }
 
-/** Valida un mensaje del chat de ruta. */
+/**
+ * Valida un mensaje del chat de ruta. `maxChars` permite reutilizar
+ * las mismas reglas con otro límite (p. ej. al mostrar mensajes que
+ * llegaron por internet con el límite anterior de 280).
+ */
 export function validateChatText(raw: string, maxChars: number = CHAT_MAX_CHARS): ChatValidation {
   const text = raw.trim().replace(/\s+/g, ' ');
   if (!text) return { ok: false, reason: 'vacio' };
@@ -108,3 +114,11 @@ export function validateChatText(raw: string, maxChars: number = CHAT_MAX_CHARS)
   return { ok: true, text };
 }
 
+/**
+ * Valida el alias opcional del chat con las mismas reglas (máx. 24).
+ * Alias vacío es válido: se muestra como «Pasajero».
+ */
+export function validateChatAlias(raw: string): ChatValidation {
+  if (!raw.trim()) return { ok: true, text: '' };
+  return validateChatText(raw, 24);
+}

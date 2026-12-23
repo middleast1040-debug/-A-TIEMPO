@@ -1,29 +1,33 @@
 import React, { useState } from 'react';
 import { Lightbulb, Send } from 'lucide-react';
+import {
+  enviarSugerenciaSupabase,
+  supabaseConfigurado,
+  type TipoSugerencia,
+} from '../services/supabaseReportsService';
 
-type TipoMensaje = 'sugerencia' | 'fallo';
-
-/**
- * Buzón de sugerencias y fallos (Ajustes → Contacto).
- * Sin servidor de por medio: al enviar se abre el correo del propio
- * teléfono con el mensaje ya escrito, dirigido al correo de D' UNA.
- * La persona lo revisa y lo envía desde su correo.
- */
+/** Buzón anónimo de sugerencias y fallos (Ajustes → Contacto).
+ *  Sin cuenta ni datos personales; el texto solo lo ve el equipo. */
 export const BuzonSugerencias: React.FC = () => {
-  const [tipo, setTipo] = useState<TipoMensaje>('sugerencia');
+  const [tipo, setTipo] = useState<TipoSugerencia>('sugerencia');
   const [texto, setTexto] = useState('');
-  const [abierto, setAbierto] = useState(false);
+  const [estado, setEstado] = useState<'idle' | 'enviando' | 'ok' | 'error'>('idle');
 
-  const enviar = () => {
+  const enviar = async () => {
     const limpio = texto.trim();
-    if (limpio.length < 3) return;
-    const asunto =
-      tipo === 'sugerencia' ? "Sugerencia para D' UNA" : "Fallo en D' UNA";
-    const href = `mailto:d.una.muevete@gmail.com?subject=${encodeURIComponent(
-      asunto,
-    )}&body=${encodeURIComponent(limpio)}`;
-    window.location.href = href;
-    setAbierto(true);
+    if (limpio.length < 3 || estado === 'enviando') return;
+    if (/(https?:\/\/|www\.)/i.test(limpio) || /[0-9]{7,}/.test(limpio)) {
+      setEstado('error');
+      return;
+    }
+    setEstado('enviando');
+    const ok = await enviarSugerenciaSupabase(tipo, limpio, 'Bogotá');
+    if (ok) {
+      setTexto('');
+      setEstado('ok');
+    } else {
+      setEstado('error');
+    }
   };
 
   return (
@@ -35,8 +39,7 @@ export const BuzonSugerencias: React.FC = () => {
             Buzón D&rsquo; UNA
           </span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400">
-            Cuéntanos una idea o un fallo. Se envía desde tu correo, sin
-            cuenta en D&rsquo; UNA.
+            Cuéntanos una idea o un fallo. Sin cuenta, sin datos personales.
           </span>
         </div>
       </div>
@@ -46,7 +49,7 @@ export const BuzonSugerencias: React.FC = () => {
           [
             ['sugerencia', 'Sugerencia'],
             ['fallo', 'Reportar un fallo'],
-          ] as Array<[TipoMensaje, string]>
+          ] as Array<[TipoSugerencia, string]>
         ).map(([valor, etiqueta]) => (
           <button
             key={valor}
@@ -68,7 +71,7 @@ export const BuzonSugerencias: React.FC = () => {
         value={texto}
         onChange={(e) => {
           setTexto(e.target.value.slice(0, 1000));
-          setAbierto(false);
+          if (estado !== 'idle') setEstado('idle');
         }}
         rows={3}
         maxLength={1000}
@@ -84,17 +87,22 @@ export const BuzonSugerencias: React.FC = () => {
       <button
         type="button"
         onClick={enviar}
-        disabled={texto.trim().length < 3}
+        disabled={texto.trim().length < 3 || estado === 'enviando' || !supabaseConfigurado()}
         className="w-full px-3 py-2.5 rounded-xl bg-[#0A1E4A] text-white text-xs font-bold cursor-pointer transition disabled:opacity-50 flex items-center justify-center gap-2"
       >
         <Send className="w-3.5 h-3.5" />
-        Enviar por correo
+        {estado === 'enviando' ? 'Enviando…' : 'Enviar'}
       </button>
 
-      {abierto && (
+      {estado === 'ok' && (
         <p className="text-[11px] font-semibold text-slate-600 dark:text-[#A9BBE4]" role="status">
-          Se abrió tu correo con el mensaje listo. Revísalo y toca enviar
-          ahí para que nos llegue. ¡Gracias!
+          ¡Gracias! Tu mensaje llegó. Lo leemos y lo tenemos en cuenta.
+        </p>
+      )}
+      {estado === 'error' && (
+        <p className="text-[11px] font-semibold text-slate-600 dark:text-[#A9BBE4]" role="status">
+          No se pudo enviar. Revisa tu conexión y que el texto no lleve enlaces ni números
+          largos, e inténtalo otra vez.
         </p>
       )}
     </div>

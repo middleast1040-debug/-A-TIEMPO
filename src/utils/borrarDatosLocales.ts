@@ -4,14 +4,14 @@
  * Borra los datos locales de la app: favoritos, lugares, tarjetas
  * TuLlave guardadas en el teléfono (número, alias, saldo y
  * movimientos leídos por NFC), ajustes, alarmas, reportes locales,
- * identidad de la red de pasajeros y el token de
+ * alias del chat, identidad de la red de pasajeros y el token de
  * notificaciones guardado. También borra las bases y cachés locales
  * (las rutas descargadas se vuelven a descargar con internet).
  *
  * NO toca la tarjeta física TuLlave ni su saldo real: eso vive en la
  * tarjeta y en Recaudo Bogotá, no en D' UNA. Los reportes y mensajes
- * ya compartidos con la red de pasajeros vencen solos a los
- * 45 minutos; un correo ya enviado no se retira desde la app.
+ * ya enviados vencen solos a los 45 minutos; un mensaje del buzón ya
+ * enviado no se retira desde la app (se pide por correo).
  */
 export async function borrarTodosLosDatosLocales(): Promise<void> {
   try {
