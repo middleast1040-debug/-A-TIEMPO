@@ -1,22 +1,16 @@
 /**
  * D' UNA — Reportes compartidos con la comunidad (store-and-forward).
  *
- * Fase: cola local lista para Firebase/Supabase. HOY NO HAY BACKEND:
- * no existe proyecto Firebase ni Supabase en este repo, así que ningún
- * reporte sale de este teléfono. Lo que sí hace este archivo, y es real:
+ * Sin servidor de reportes: compartir con la ruta lo hace solo la
+ * red de pasajeros, teléfono a teléfono. Lo que hace este archivo:
  *
  *  1. Cada reporte que el usuario guarda (routeReportsService.saveReport)
  *     entra también en una cola de salida (outbox) en localStorage.
  *  2. La cola guarda el estado de cada reporte: pendiente / enviado /
  *     fallido, con reintentos. Si no hay conexión o no hay backend, el
  *     reporte espera en el teléfono: no se pierde y no se finge enviado.
- *  3. `syncReportsToBackend()` intenta vaciar la cola a través de un
- *     adaptador (`ReportSyncAdapter`). HOY no hay adaptador configurado
- *     y la función lo dice honestamente:
- *     `{ ok: false, reason: 'backend_no_configurado' }`.
- *     Cuando Jose cree el proyecto Firebase, la implementación real del
- *     adaptador vive en un archivo nuevo (ver docs/FIREBASE-REPORTES.md)
- *     y se enchufa aquí sin tocar este archivo ni la UI.
+ *  3. La cola es solo el registro local de lo reportado; no hay
+ *     ningún envío a servidor.
  *  4. Tipos y fusión local + comunidad (`CommunityReport`,
  *     `mergeLocalAndCommunity`): listos para cuando lleguen datos de
  *     otros viajeros. REGLA DE HONESTIDAD: si no hay datos de comunidad,
@@ -24,8 +18,8 @@
  *     se inventan conteos ni reportes ajenos.
  *
  * Privacidad: sin cuentas, sin nombre, sin teléfono. Cada teléfono usa
- * un identificador anónimo aleatorio (`duna_device_id_v1`) solo para
- * que Firestore pueda limitar abusos; no identifica a la persona.
+ * un identificador anónimo aleatorio (`duna_device_id_v1`) guardado
+ * solo en el propio teléfono; no identifica a la persona.
  */
 
 import {
@@ -45,8 +39,7 @@ export type { ReportCounts, ReportType, RouteReport };
 
 /* ------------------------------------------------------------------ */
 /* Identificador anónimo del teléfono (no es una cuenta ni un dato    */
-/* personal: un azar guardado en localStorage, solo para limitar      */
-/* abusos en Firestore cuando exista el backend).                     */
+/* personal: un azar guardado en localStorage, solo en este teléfono).*/
 /* ------------------------------------------------------------------ */
 
 const DEVICE_ID_KEY = 'duna_device_id_v1';
@@ -243,16 +236,14 @@ export function clearSentEntries(): void {
 /* ------------------------------------------------------------------ */
 
 /**
- * Contrato que debe cumplir la implementación real cuando exista el
- * backend (Firestore, Supabase o el que sea). Este archivo NO trae
- * ninguna implementación: la real vive en un archivo nuevo y se pasa
- * a `syncReportsToBackend()`. Así el resto de la app no cambia cuando
- * llegue Firebase.
+ * Contrato histórico de adaptador de sincronización. Hoy no hay
+ * ningún servidor de reportes y nada lo implementa: compartir con
+ * la ruta lo hace solo la red de pasajeros.
  */
 export interface ReportSyncAdapter {
-  /** Nombre legible, p. ej. "Firestore". Solo para depurar y mostrar. */
+  /** Nombre legible. Solo para depurar. */
   readonly name: string;
-  /** false mientras no haya proyecto, claves o google-services.json. */
+  /** false mientras no haya servidor configurado. */
   isConfigured(): boolean;
   /**
    * Envía UN reporte al backend. Debe resolver `{ ok: true }` solo
@@ -282,10 +273,9 @@ export interface SyncResult {
 }
 
 /**
- * Vacía la cola de salida. HOY, sin adaptador, devuelve honestamente
- * `{ ok: false, reason: 'backend_no_configurado' }` SIN tocar la red
- * y SIN marcar nada como enviado: los reportes se quedan en "pendiente"
- * en este teléfono hasta que exista el backend.
+ * Sin adaptador (hoy no hay servidor de reportes) devuelve
+ * honestamente `{ ok: false, reason: 'backend_no_configurado' }`
+ * sin tocar la red ni marcar nada como enviado.
  */
 export async function syncReportsToBackend(adapter?: ReportSyncAdapter): Promise<SyncResult> {
   const pendingBefore = getPendingOutbox().length;
@@ -298,7 +288,7 @@ export async function syncReportsToBackend(adapter?: ReportSyncAdapter): Promise
       failed: 0,
       pending: pendingBefore,
       message:
-        'La comunidad aún no está activa: tus reportes se guardan solo en este teléfono y se enviarán cuando se conecte el servidor.',
+        'Tus reportes se guardan en este teléfono y se comparten con tu ruta por la red de pasajeros.',
     };
   }
 
@@ -309,7 +299,7 @@ export async function syncReportsToBackend(adapter?: ReportSyncAdapter): Promise
       sent: 0,
       failed: 0,
       pending: pendingBefore,
-      message: 'Sin conexión: tus reportes se quedan guardados en este teléfono y se enviarán cuando vuelva internet.',
+      message: 'Sin conexión: tus reportes se quedan guardados en este teléfono.',
     };
   }
 

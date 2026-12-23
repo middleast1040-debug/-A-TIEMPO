@@ -42,26 +42,24 @@
       <ul>
         <li>Tus favoritos, lugares guardados y búsquedas recientes, alarmas, ciudad, tema, horizonte, accesibilidad y demás ajustes.</li>
         <li>Tus tarjetas TuLlave guardadas en la app: número, alias y color o tipo que elijas, y el saldo y los últimos movimientos leídos por NFC. La lectura NFC es solo lectura y no sale de tu teléfono.</li>
-        <li>Tu alias del chat, un identificador local del dispositivo y la clave con la que la red de pasajeros firma tus reportes y mensajes. No llevan tu nombre.</li>
+        <li>Un identificador local del dispositivo y la clave con la que la red de pasajeros firma tus reportes y mensajes. No llevan tu nombre.</li>
         <li>Tus reportes locales y, si activas las notificaciones, el identificador de notificaciones que genera Firebase, guardado en tu teléfono.</li>
         <li>El respaldo de favoritos y ajustes, solo si tú lo creas y lo guardas donde quieras.</li>
       </ul>
       <p>Puedes borrar todo esto cuando quieras en Ajustes, en "Borrar todo en este teléfono". Si tu teléfono hace copias de seguridad de las aplicaciones, esos datos locales podrían copiarse según los ajustes de tu propio dispositivo.</p>
     </section>
     <section>
-      <h2>3. Reportes, chat y buzón por internet (Supabase)</h2>
-      <p>Para que los pasajeros de una ruta se avisen entre sí, los reportes, las confirmaciones "Yo también lo vi", el chat de ruta y el buzón de sugerencias viajan por internet usando Supabase, un servicio de servidores ubicado en São Paulo, Brasil. Sin cuenta y sin datos personales:</p>
+      <h2>3. Reportes y chat de tu ruta: solo red de pasajeros</h2>
+      <p>Los reportes y el chat de tu ruta no viajan por ningún servidor de D’ UNA. Se comparten solo por la red de pasajeros: directamente entre los teléfonos de quienes usan tu misma ruta. Sin cuenta y sin tu nombre:</p>
       <ul>
-        <li>Reportes: solo la ciudad, la ruta y el tipo de aviso (por ejemplo, bus lleno o demora).</li>
-        <li>Confirmaciones: solo a qué reporte corresponden.</li>
-        <li>Chat de ruta: la ciudad, la ruta, tu mensaje corto y, si tú lo escribes, un alias. No pongas tu nombre ni datos personales en el mensaje ni en el alias: la app bloquea groserías, enlaces, teléfonos y correos antes de enviar, pero ningún filtro es perfecto.</li>
-        <li>Buzón de sugerencias: el tipo de mensaje (sugerencia o fallo), tu texto y la ciudad. Lo lee el equipo de D’ UNA; no escribas datos personales.</li>
+        <li>Reportes: solo la ruta, el tipo de aviso (por ejemplo, bus lleno o demora) y, si lo reportas, el vagón y su ocupación. Un reporte puede llevar solo una zona aproximada y redondeada, nunca tu ubicación exacta.</li>
+        <li>Chat de ruta: tu mensaje corto, con un alias temporal de pasajero. No pongas tu nombre ni datos personales en el mensaje: la app bloquea groserías, enlaces, teléfonos y correos antes de enviar, pero ningún filtro es perfecto.</li>
       </ul>
-      <p>Los reportes, confirmaciones y mensajes del chat están hechos para vencer a los 45 minutos y dejar de mostrarse. Los mensajes del buzón se conservan el tiempo necesario para leerlos y mejorar la app; como el buzón es anónimo, si quieres que borremos uno, escríbenos al correo de contacto contándonos qué decía. Como en cualquier servicio por internet, el servidor puede ver datos técnicos de la conexión, como tu dirección IP, para que el servicio funcione y protegerse de abusos.</p>
+      <p>Todo lo que viaja por la red de pasajeros caduca a los 45 minutos. Puedes reportar y bloquear mensajes de otros pasajeros. Si no hay otros pasajeros conectados, tu aviso se guarda en tu teléfono y se comparte cuando entre alguien de tu ruta.</p>
     </section>
     <section>
-      <h2>4. Red de pasajeros</h2>
-      <p>Además de internet, tus reportes y mensajes del chat pueden viajar por la red de pasajeros: directamente entre los teléfonos de quienes usan tu misma ruta. No necesitas cuenta ni nombre: en el chat apareces con un alias temporal de pasajero, o con el alias que tú elijas. La red no comparte tu ubicación exacta; un reporte puede llevar solo una zona aproximada y redondeada. Todo lo que viaja por la red de pasajeros caduca a los 45 minutos, y puedes reportar y bloquear mensajes de otros pasajeros.</p>
+      <h2>4. Buzón de sugerencias por correo</h2>
+      <p>El buzón de Ajustes no envía nada por un servidor de D’ UNA: abre el correo de tu propio teléfono con tu mensaje ya escrito hacia d.una.muevete@gmail.com, y tú decides si lo envías. Si lo envías, recibimos tu texto y la dirección de correo desde la que escribas, como en cualquier correo, y lo conservamos el tiempo necesario para leerlo y mejorar la app. No escribas datos personales que no quieras compartir.</p>
     </section>
     <section>
       <h2>5. Tu ubicación</h2>
@@ -71,7 +69,7 @@
       <h2>6. Qué sale de tu teléfono y a dónde</h2>
       <p>Solo intervienen los servicios necesarios para que la app funcione. Esto es lo que recibe cada uno:</p>
       <ul>
-        <li>Supabase (São Paulo, Brasil): los reportes, confirmaciones, mensajes del chat y mensajes del buzón descritos arriba, sin cuenta ni datos personales.</li>
+        <li>Tu correo: solo si usas el buzón de sugerencias y envías el mensaje desde tu propia aplicación de correo a d.una.muevete@gmail.com, como se explica arriba. Los reportes y el chat de ruta no salen hacia ningún servidor: van solo entre teléfonos por la red de pasajeros.</li>
         <li>Servidor de D’ UNA en Vercel: tus consultas de buses en vivo (la ruta o el código de bus que consultas) y la descarga de los datos de rutas actualizados. El alojamiento puede guardar registros técnicos breves, como la dirección IP, por funcionamiento y seguridad.</li>
         <li>TransMilenio (datos oficiales GTFS-RT): la app consulta directamente las posiciones, viajes y alertas oficiales. No van tus datos personales; como en toda conexión, el servidor ve tu dirección IP.</li>
         <li>Nominatim / OpenStreetMap: cuando buscas una dirección, el texto de tu búsqueda; cuando consultas un punto del mapa, las coordenadas de ese punto, para decirte qué lugar es.</li>
@@ -90,7 +88,7 @@
     </section>
     <section>
       <h2>8. Conservación</h2>
-      <p>Lo que está en tu teléfono se conserva hasta que tú lo borres con "Borrar todo en este teléfono", borres los datos de la app o la desinstales. Los reportes, confirmaciones y mensajes del chat vencen a los 45 minutos. Los mensajes del buzón se conservan el tiempo necesario para leerlos y mejorar la app. El identificador de notificaciones se conserva mientras tengas las notificaciones activas. Los registros técnicos de los servidores se guardan poco tiempo y solo con fines de funcionamiento y seguridad.</p>
+      <p>Lo que está en tu teléfono se conserva hasta que tú lo borres con "Borrar todo en este teléfono", borres los datos de la app o la desinstales. Los reportes y mensajes del chat vencen a los 45 minutos. Los correos del buzón que nos envíes se conservan el tiempo necesario para leerlos y mejorar la app. El identificador de notificaciones se conserva mientras tengas las notificaciones activas. Los registros técnicos de los servidores se guardan poco tiempo y solo con fines de funcionamiento y seguridad.</p>
     </section>
     <section>
       <h2>9. Tus derechos (Habeas Data)</h2>
@@ -98,7 +96,7 @@
     </section>
     <section>
       <h2>10. Menores de edad</h2>
-      <p>D’ UNA no está dirigida a niños. Los menores de 18 años pueden usarla con autorización de sus padres o representantes legales. No pedimos datos personales a los menores y nadie debe escribir datos personales de un menor en el chat, los reportes o el buzón. Los padres o representantes pueden pedir la eliminación de datos de un menor escribiendo al correo de contacto.</p>
+      <p>D’ UNA no está dirigida a niños. Los menores de 18 años pueden usarla con autorización de sus padres o representantes legales. No pedimos datos personales a los menores y nadie debe escribir datos personales de un menor en el chat, los reportes ni el buzón. Los padres o representantes pueden pedir la eliminación de datos de un menor escribiendo al correo de contacto.</p>
     </section>
     <section>
       <h2>11. Seguridad</h2>

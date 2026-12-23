@@ -1,62 +1,35 @@
 /**
- * D' UNA — Panel "Reportes de la comunidad" (interfaz lista para Firebase).
+ * D' UNA — Panel "Reportes de la comunidad".
  *
  * Qué muestra, con honestidad:
  *  - Mis reportes de hoy en esta ruta (solo en este teléfono, reales).
- *  - Estado de la cola de envío: cuántos reportes esperan a que se
- *    active la comunidad. Nada se finge enviado.
- *  - Sección "Comunidad": HOY dice claro que por ahora todo vive solo
- *    en este teléfono y que aquí se verán los reportes de otros
- *    viajeros cuando se active. Sin contadores inventados y sin fechas
- *    prometidas.
+ *  - Lo que reportaron otros viajeros de la ruta por la red de
+ *    pasajeros, teléfono a teléfono y sin servidor. Si no ha llegado
+ *    nada, lo dice en cero: nunca se inventan conteos ni reportes.
  *
  * Los reportes son avisos de otros viajeros, no tiempos oficiales:
- * nunca se presentan como "en vivo" ni como horario. Los tiempos en
- * vivo y estimados se etiquetan donde corresponde (DepartureResultCard
- * / LiveRoutePanel), no aquí.
- *
- * Identidad vigente: azul rey + azul marino + amarillo solo como acento, día
- * blanco, noche azul marino profundo, Quicksand (global), pin amarillo
- * solo donde toca. No toca ningún archivo compartido: se monta desde
- * App.tsx (ver INTEGRACIÓN al final de este archivo).
+ * nunca se presentan como "en vivo" ni como horario.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  AlertTriangle,
-  CheckCircle2,
   Clock3,
   Flag,
-  RefreshCw,
-  Send,
   Users,
-  WifiOff,
 } from 'lucide-react';
 import { REPORT_TYPE_LABELS, type ReportCounts, type ReportType } from '../services/routeReportsService';
 import {
   getCommunityReports,
   getMyTodayReports,
-  getOutboxStatus,
   mergeLocalAndCommunity,
-  retryFailedEntries,
   saveReportAndQueue,
-  syncReportsToBackend,
   type CommunityReport,
-  type OutboxSummary,
-  type ReportSyncAdapter,
 } from '../services/communityReportsService';
 
 interface CommunityReportsPanelProps {
   /** Código de la ruta que se está viendo, p. ej. "H27". */
   routeCode: string;
   routeId?: string;
-  /**
-   * Adaptador real al backend (Firestore/Supabase). HOY no existe:
-   * no se pasa nada y el panel muestra el estado honesto "aún no
-   * activa". Cuando exista, se pasa aquí y todo empieza a funcionar
-   * sin tocar este componente.
-   */
-  syncAdapter?: ReportSyncAdapter;
   className?: string;
 }
 
@@ -73,17 +46,13 @@ function formatHour(timestampMs: number): string {
 export const CommunityReportsPanel: React.FC<CommunityReportsPanelProps> = ({
   routeCode,
   routeId,
-  syncAdapter,
   className = '',
 }) => {
   const [myCounts, setMyCounts] = useState<ReportCounts>({ lleno: 0, tarde: 0, no_paso: 0, ya_viene: 0, viene_vacio: 0, trancon: 0, estacion_cerrada: 0, desvio: 0, accidente: 0, total: 0 });
   const [myLastType, setMyLastType] = useState<ReportType | undefined>(undefined);
   const [myLastAt, setMyLastAt] = useState<number | undefined>(undefined);
-  const [outbox, setOutbox] = useState<OutboxSummary>({ pendientes: 0, enviados: 0, fallidos: 0, total: 0 });
   const [community, setCommunity] = useState<CommunityReport[]>([]);
   const [hasCommunityData, setHasCommunityData] = useState(false);
-  const [syncMessage, setSyncMessage] = useState<string | undefined>(undefined);
-  const [syncing, setSyncing] = useState(false);
 
   const refresh = useCallback(async () => {
     const reports = getMyTodayReports(routeCode);
@@ -92,13 +61,12 @@ export const CommunityReportsPanel: React.FC<CommunityReportsPanelProps> = ({
     setHasCommunityData(merged.hasCommunityData);
     setMyLastType(reports.length > 0 ? reports[0].type : undefined);
     setMyLastAt(reports.length > 0 ? reports[0].timestampMs : undefined);
-    setOutbox(getOutboxStatus());
-    // Hoy siempre devuelve []: sin backend no se inventa comunidad.
-    const fresh = await getCommunityReports(routeCode, syncAdapter);
+    // Solo lo recibido por la red de pasajeros; sin inventar comunidad.
+    const fresh = await getCommunityReports(routeCode);
     setCommunity(fresh);
     setHasCommunityData(fresh.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeCode, syncAdapter]);
+  }, [routeCode]);
 
   useEffect(() => {
     void refresh();
@@ -106,23 +74,9 @@ export const CommunityReportsPanel: React.FC<CommunityReportsPanelProps> = ({
 
   const handleReport = (type: ReportType) => {
     saveReportAndQueue(routeCode, type, routeId);
-    setSyncMessage(undefined);
     void refresh();
   };
 
-  const handleRetrySync = async () => {
-    setSyncing(true);
-    try {
-      retryFailedEntries();
-      const result = await syncReportsToBackend(syncAdapter);
-      setSyncMessage(result.message);
-      setOutbox(getOutboxStatus());
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  const pendingTotal = outbox.pendientes + outbox.fallidos;
 
   return (
     <section
@@ -142,7 +96,7 @@ export const CommunityReportsPanel: React.FC<CommunityReportsPanelProps> = ({
         </div>
         <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#FFC400] px-2 py-1 text-[11px] font-bold text-[#0A1E4A] dark:text-[#071733]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#FFC400]" aria-hidden="true" />
-          Solo en tu teléfono
+          Teléfono a teléfono
         </span>
       </div>
 
@@ -189,46 +143,14 @@ export const CommunityReportsPanel: React.FC<CommunityReportsPanelProps> = ({
         )}
       </div>
 
-      {/* Estado de la cola de envío */}
+      {/* Cómo viaja tu reporte: solo red de pasajeros, sin servidor */}
       <div className="mt-3 rounded-xl border border-[var(--border-subtle)] px-3 py-2.5">
-        <p className="text-xs font-semibold flex items-center gap-1.5">
-          <Send className="w-3.5 h-3.5 text-[#0B4FFF] dark:text-[#FFC400]" aria-hidden="true" />
-          Envío a la comunidad
+        <p className="text-xs duna-muted flex items-start gap-1.5">
+          <Clock3 className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
+          Tu reporte se guarda en tu teléfono y se comparte con los
+          pasajeros de tu ruta por la red de pasajeros, teléfono a
+          teléfono y sin servidor. Caduca a los 45 minutos.
         </p>
-        {pendingTotal === 0 && outbox.enviados === 0 ? (
-          <p className="mt-1 text-xs duna-muted flex items-start gap-1.5">
-            <Clock3 className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
-            Nada pendiente: cuando reportes algo, se guardará aquí hasta que la comunidad se active.
-          </p>
-        ) : pendingTotal > 0 ? (
-          <p className="mt-1 text-xs duna-muted flex items-start gap-1.5">
-            <WifiOff className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
-            {pendingTotal} {pendingTotal === 1 ? 'reporte' : 'reportes'} guardado{pendingTotal === 1 ? '' : 's'} en
-            este teléfono, esperando a que se active la comunidad. No se pierde nada.
-          </p>
-        ) : (
-          <p className="mt-1 text-xs duna-muted flex items-start gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 mt-px shrink-0 text-[#0B4FFF]" aria-hidden="true" />
-            {outbox.enviados} {outbox.enviados === 1 ? 'reporte compartido' : 'reportes compartidos'} con la
-            comunidad.
-          </p>
-        )}
-        {outbox.fallidos > 0 && (
-          <p className="mt-1 text-xs text-[#0A1E4A] dark:text-[#FFC400] flex items-start gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
-            {outbox.fallidos} {outbox.fallidos === 1 ? 'envío falló' : 'envíos fallaron'} y se reintentarán solos.
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={() => void handleRetrySync()}
-          disabled={syncing}
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A1E4A] dark:text-[#FFC400] hover:underline disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
-          {syncing ? 'Intentando enviar…' : 'Intentar enviar ahora'}
-        </button>
-        {syncMessage && <p className="mt-1.5 text-xs duna-muted">{syncMessage}</p>}
       </div>
 
       {/* Comunidad: honesta, sin inventar */}
@@ -258,28 +180,3 @@ export const CommunityReportsPanel: React.FC<CommunityReportsPanelProps> = ({
   );
 };
 
-/*
- * INTEGRACIÓN (la hace el coordinador en App.tsx — este archivo no se
- * auto-monta):
- *
- *  1. Import, junto a los demás componentes (línea ~49):
- *       import { CommunityReportsPanel } from './components/CommunityReportsPanel';
- *
- *  2. En la pestaña «Más servicios», junto a
- *     RouteCompare / WeeklyRouteSchedule / BusTracker, después del
- *     bloque del BusTracker (líneas ~693-698):
- *
- *       {currentRoute && (
- *         <div className="mt-3">
- *           <CommunityReportsPanel
- *             routeCode={currentRoute.code}
- *             routeId={currentRoute.id}
- *           />
- *         </div>
- *       )}
- *
- *     Sin `syncAdapter` por ahora: el panel funciona en modo local
- *     honesto hasta que exista el backend (ver docs/FIREBASE-REPORTES.md).
- *     Cuando exista el adaptador Firestore, se pasa como
- *     `syncAdapter={firestoreReportsAdapter}` y nada más cambia.
- */

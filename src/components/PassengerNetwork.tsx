@@ -50,25 +50,8 @@ import {
   type OccupancyLevel,
   type ReportType,
 } from '../services/routeReportsService';
-import {
-  confirmarReporteSupabase,
-  enviarMensajeRutaSupabase,
-  leerConfirmacionesSupabase,
-  leerMensajesRutaSupabase,
-  leerReportesSupabase,
-  supabaseConfigurado,
-  type MensajeRuta,
-  type ReporteCompartido,
-} from '../services/supabaseReportsService';
-import { validateChatAlias, validateChatText } from '../utils/chatFilter';
+import { validateChatText } from '../utils/chatFilter';
 
-const CONFIRMED_KEY = 'duna_reportes_confirmados_v1';
-const ALIAS_KEY = 'duna_chat_alias_v1';
-const TIPO_LABEL: Record<string,string> = {
-  lleno:'Bus lleno', demora:'Hay demora', no_ha_pasado:'No ha pasado',
-  bus_paso:'Ya pasó / viene', desvio:'Desvío', otro:'Aviso de la ruta',
-};
-function loadConfirmed(): string[] { try { return JSON.parse(localStorage.getItem(CONFIRMED_KEY) || '[]') as string[]; } catch { return []; } }
 
 
 /**
@@ -145,75 +128,39 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const chatListRef = useRef<HTMLDivElement>(null);
   const [sending, setSending] = useState(false);
   const [, setNowTick] = useState(0);
-  const [sharedReports, setSharedReports] = useState<ReporteCompartido[]>([]);
-  const [confirmCounts, setConfirmCounts] = useState<Record<string, number>>({});
-  const [confirmedIds, setConfirmedIds] = useState<string[]>(loadConfirmed);
-  const [sharedMessages, setSharedMessages] = useState<MensajeRuta[]>([]);
-  const [alias, setAlias] = useState<string>(() => { try { return localStorage.getItem(ALIAS_KEY) || ''; } catch { return ''; } });
-  // UNA sola lista de chat (Jose 2026-12-22: «salen dos chats»): el mismo
-  // mensaje viaja teléfono a teléfono y por internet, pero se muestra una
-  // sola vez, ordenado por hora. El duplicado local se oculta cuando ya
-  // está en internet (mismo texto y hora cercana); si internet falla, el
-  // local sigue visible. Los de otros también salen una sola vez.
+  // Una sola lista de chat: los mensajes de la red de pasajeros de
+  // esta ruta, ordenados por hora. Al mostrar también se filtra: un
+  // mensaje que no pase el filtro (groserías, teléfonos, enlaces)
+  // no se muestra.
   const unifiedChat = useMemo(() => {
-    const norm = (t: string) => t.trim().toLowerCase().replace(/\s+/g, ' ');
     type Item = { key: string; text: string; ts: number; mine: boolean; label: string; p2p?: P2PReport };
-    // Al mostrar también se filtra: un mensaje de internet que no pase
-    // el filtro (groserías, teléfonos, enlaces) no se muestra, y un
-    // alias que no lo pase se muestra como «Pasajero».
-    const items: Item[] = sharedMessages
-      .filter((msg) => validateChatText(msg.texto, 280).ok)
-      .map((msg) => {
-        const ts = new Date(msg.creado_en).getTime();
-        const aliasOk = msg.alias && validateChatAlias(msg.alias).ok ? msg.alias : null;
-        const mine = Boolean(alias.trim()) && (aliasOk || '').trim().toLowerCase() === alias.trim().toLowerCase();
-        return { key: `net-${msg.id}`, text: msg.texto, ts, mine, label: mine ? `Tú · ${aliasOk}` : (aliasOk || 'Pasajero') };
-      });
+    const items: Item[] = [];
     for (const msg of chatMessages) {
       const text = msg.text || '';
+      if (!validateChatText(text).ok) continue;
       const mine = msg.pub === myPub;
-      const dup = items.some((it) => norm(it.text) === norm(text) && Math.abs(it.ts - msg.ts) <= 5 * 60 * 1000 && (mine ? it.mine || !alias.trim() : true));
-      if (dup) continue;
       items.push({ key: `p2p-${msg.id}`, text, ts: msg.ts, mine, label: mine ? `Tú · ${aliasForPassenger(msg.pub, routeCode)}` : aliasForPassenger(msg.pub, routeCode), p2p: msg });
     }
     return items.sort((a, b) => a.ts - b.ts);
-  }, [sharedMessages, chatMessages, myPub, alias, routeCode]);
-  // UNA sola sección de reportes (Jose 2026-12-22): internet y teléfono
-  // a teléfono se fusionan; el estado vacío solo sale si no hay ninguno
-  // por ningún canal, nunca debajo de reportes ya visibles.
+  }, [chatMessages, myPub, routeCode]);
+  // Una sola sección de reportes: los recibidos de los pasajeros de
+  // esta ruta. El estado vacío solo sale si no hay ninguno.
   const unifiedReports = useMemo(() => {
-    const sharedType: Record<string, ReportType | null> = {
-      lleno: 'lleno', demora: 'tarde', no_ha_pasado: 'no_paso',
-      bus_paso: 'ya_viene', desvio: 'desvio', otro: null,
-    };
     type Item = {
       key: string; title: string; ts: number; count: number;
-      type: ReportType | null; sharedId?: string; p2pCount?: boolean;
+      type: ReportType | null;
     };
-    const items: Item[] = sharedReports.map((report) => ({
-      key: `net-${report.id}`,
-      title: report.texto_corto || TIPO_LABEL[report.tipo] || 'Aviso de la ruta',
-      ts: new Date(report.creado_en).getTime(),
-      count: confirmCounts[report.id] ?? 0,
-      type: sharedType[report.tipo] ?? null,
-      sharedId: report.id,
+    const items: Item[] = received.map((report) => ({
+      key: `p2p-${report.id}`,
+      title: report.wagon
+        ? `Vagón ${report.wagon} · ${report.occupancy ? OCCUPANCY_LABELS[report.occupancy] : REPORT_TYPE_LABELS[report.type]}`
+        : REPORT_TYPE_LABELS[report.type],
+      ts: report.timestampMs,
+      count: report.count ?? 1,
+      type: report.type,
     }));
-    for (const report of received) {
-      const dup = items.some((it) => it.type === report.type && Math.abs(it.ts - report.timestampMs) <= 5 * 60 * 1000);
-      if (dup) continue;
-      items.push({
-        key: `p2p-${report.id}`,
-        title: report.wagon
-          ? `Vagón ${report.wagon} · ${report.occupancy ? OCCUPANCY_LABELS[report.occupancy] : REPORT_TYPE_LABELS[report.type]}`
-          : REPORT_TYPE_LABELS[report.type],
-        ts: report.timestampMs,
-        count: report.count ?? 1,
-        type: report.type,
-        p2pCount: true,
-      });
-    }
     return items.sort((a, b) => b.ts - a.ts);
-  }, [sharedReports, received, confirmCounts]);
+  }, [received]);
   const [guideSeen, setGuideSeen] = useState<boolean>(() => {
     try {
       return Boolean(localStorage.getItem(GUIDE_SEEN_KEY));
@@ -313,34 +260,6 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     };
   }, [panelOpen, refreshReceived]);
 
-  const refreshShared = useCallback(async () => {
-    if (!supabaseConfigurado()) return;
-    const [reports, messages] = await Promise.all([
-      leerReportesSupabase(routeCode),
-      leerMensajesRutaSupabase(routeCode),
-    ]);
-    setSharedReports(reports);
-    setSharedMessages(messages);
-    setConfirmCounts(await leerConfirmacionesSupabase(reports.map((r) => r.id)));
-  }, [routeCode]);
-
-  useEffect(() => {
-    if (!panelOpen) return;
-    void refreshShared();
-    const timer = window.setInterval(() => void refreshShared(), 15000);
-    return () => window.clearInterval(timer);
-  }, [panelOpen, refreshShared]);
-
-  const handleConfirm = async (reporteId: string) => {
-    if (confirmedIds.includes(reporteId)) return;
-    const next = [...confirmedIds, reporteId].slice(-200);
-    setConfirmedIds(next);
-    try { localStorage.setItem(CONFIRMED_KEY, JSON.stringify(next)); } catch { /* sin almacenamiento */ }
-    setConfirmCounts((prev) => ({ ...prev, [reporteId]: (prev[reporteId] ?? 0) + 1 }));
-    await confirmarReporteSupabase(reporteId);
-    void refreshShared();
-  };
-
   const connected = state.kind === 'activa' && state.peers > 0;
   const unavailable = state.kind === 'no_disponible';
   const label =
@@ -369,7 +288,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     state.kind === 'sin_conectar'
       ? 'Al conectar entras a la red de pasajeros de tu ruta para hoy. Sin cuenta y sin mostrar quién eres.'
       : unavailable
-    ? 'En este teléfono la red no puede abrirse. Puedes reportar igual: tu aviso se guarda y se comparte cuando la red esté disponible.'
+    ? 'En este teléfono la red no puede abrirse ahora. Puedes reportar igual: tu aviso se guarda en tu teléfono.'
     : connected
       ? 'Ya estás dentro. Lo que reportes llega a los pasajeros de tu ruta que están conectados ahora.'
       : 'Estás dentro de la red. En cuanto entre otro pasajero de tu ruta, lo verás aquí.';
@@ -407,18 +326,11 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
 
   const handleSendChat = async () => {
     if (sending || !draft.trim()) return;
-    // Filtro ANTES de enviar por cualquier camino (teléfono a teléfono
-    // o internet): si el texto o el alias no pasan, no sale nada.
+    // Filtro ANTES de enviar: si el texto no pasa, no sale nada.
     const valid = validateChatText(draft);
     if (!valid.ok) {
       setChatNotice(null);
       setChatError(CHAT_ERRORS[valid.reason] ?? 'Ese mensaje no se puede enviar así.');
-      return;
-    }
-    const validAlias = validateChatAlias(alias);
-    if (!validAlias.ok) {
-      setChatNotice(null);
-      setChatError('Tu alias no va así: sin groserías, teléfonos, correos ni enlaces. Cámbialo y envía de nuevo.');
       return;
     }
     setSending(true);
@@ -426,20 +338,14 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     setChatNotice(null);
     const textoEnviado = valid.text;
     const result = await shareChatViaP2P(routeCode, textoEnviado);
-    // Chat de ruta compartido: también viaja por internet para quien
-    // abra la ruta sin estar conectado teléfono a teléfono.
-    const sharedOk = await enviarMensajeRutaSupabase(routeCode, textoEnviado, validAlias.text || undefined);
-    if (sharedOk) void refreshShared();
     setSending(false);
-    if (result.message || sharedOk) {
+    if (result.message) {
       setDraft('');
       refreshReceived();
       setChatNotice(
-        sharedOk
-          ? 'Mensaje enviado a tu ruta por internet.'
-          : connected
-            ? 'Mensaje enviado a los pasajeros conectados de tu ruta.'
-            : 'Mensaje guardado. Se compartirá en cuanto entre otro pasajero de tu ruta (caduca a los 45 minutos).',
+        connected
+          ? 'Mensaje enviado a los pasajeros conectados de tu ruta.'
+          : 'Mensaje guardado. Se compartirá en cuanto entre otro pasajero de tu ruta (caduca a los 45 minutos).',
       );
     } else {
       setChatError(CHAT_ERRORS[result.reason ?? ''] ?? 'No se pudo enviar. Intenta de nuevo.');
@@ -595,7 +501,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                 {lastReport && (
                   <p role="status" className="mt-3 flex items-center gap-1.5 text-xs font-black text-[#137547] dark:text-[#7DE8A8]">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Gracias. Tu aviso «{REPORT_TYPE_LABELS[lastReport]}» quedó compartido con tu ruta.
+                    Gracias. Tu aviso «{REPORT_TYPE_LABELS[lastReport]}» quedó registrado y se comparte con los pasajeros de tu ruta en la red.
                   </p>
                 )}
               </section>
@@ -696,12 +602,6 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                     ))
                   )}
                 </div>
-                <label className="mt-3 block text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
-                  Alias opcional (se ve junto a tu mensaje; no pongas tu nombre ni datos personales)
-                  <input value={alias} maxLength={24} placeholder="Ej.: Pasajera del norte"
-                    onChange={(e) => { setAlias(e.target.value); try { localStorage.setItem(ALIAS_KEY, e.target.value); } catch { /* sin almacenamiento */ } }}
-                    className="mt-1 w-full rounded-2xl border border-[#0A1E4A]/15 bg-white px-3 py-2 text-sm font-semibold text-[#0A1E4A] outline-none focus:border-[#FFC400] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white" />
-                </label>
                 {/* El chat SIEMPRE se puede escribir (Jose 2026-12-20:
                     «no funciona»): antes el campo solo salía con otro
                     pasajero conectado y solo nunca se podía ni escribir.
@@ -741,11 +641,9 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                   <p className="mt-2 rounded-2xl border border-dashed border-[#0A1E4A]/20 bg-white/70 px-3 py-2.5 text-xs font-semibold leading-relaxed text-[#44557A] dark:border-[#1E3570] dark:bg-[#0E2150]/70 dark:text-[#9FB6E8]">
                     {connected
                       ? 'Hay pasajeros conectados: tu mensaje les llega ahora.'
-                      : sharedMessages.length > 0
-                        ? 'Ya hay mensajes de tu ruta por internet. Teléfono a teléfono aún no hay otro pasajero conectado, pero tu mensaje viaja por internet igual.'
-                        : unavailable
-                          ? 'En este teléfono la red teléfono a teléfono no puede abrirse ahora. Tu mensaje viaja por internet y queda guardado para tu ruta.'
-                          : 'Todavía no hay otro pasajero conectado teléfono a teléfono. Escribe igual: tu mensaje viaja por internet y se comparte con tu ruta.'}
+                      : unavailable
+                        ? 'En este teléfono la red de pasajeros no puede abrirse ahora. Tu mensaje queda guardado en tu teléfono.'
+                        : 'Todavía no hay otro pasajero conectado. Escribe igual: tu mensaje queda guardado y se comparte en cuanto entre alguien de tu ruta.'}
                   </p>
                   {chatNotice && (
                     <p role="status" className="mt-2 flex items-center gap-1.5 text-xs font-black text-[#137547] dark:text-[#7DE8A8]">
@@ -778,7 +676,6 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                 ) : (
                   <ul className="mt-3 space-y-2">
                     {unifiedReports.map((report) => {
-                      const mine = report.sharedId ? confirmedIds.includes(report.sharedId) : false;
                       return (
                         <li key={report.key} className="flex items-start gap-3 rounded-3xl bg-white p-3.5 shadow-[0_8px_20px_rgba(10,30,74,0.07)] dark:bg-[#0E2150]">
                           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF3C4] text-[#0A1E4A] dark:bg-[#FFC400]">
@@ -787,22 +684,13 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <p className="flex-1 text-sm font-black text-[#0A1E4A] dark:text-white">{report.title}</p>
-                              {report.count >= 3 && (
+                              {report.count >= 2 && (
                                 <span className="rounded-full bg-[#137547] px-2 py-0.5 text-[11px] font-black text-white">Confirmado</span>
                               )}
                             </div>
                             <p className="mt-0.5 text-xs font-semibold text-[#44557A] dark:text-[#9FB6E8]">
-                              {formatReportTime(report.ts)} · {agoLabel(report.ts)} · {report.p2pCount
-                                ? (report.count === 1 ? '1 pasajero lo confirmó' : `${report.count} pasajeros lo confirmaron`)
-                                : (report.count === 1 ? '1 confirmación' : `${report.count} confirmaciones`)}
+                              {formatReportTime(report.ts)} · {agoLabel(report.ts)} · {report.count === 1 ? '1 pasajero lo reportó' : `${report.count} pasajeros lo reportaron`}
                             </p>
-                            {report.sharedId && (
-                              <button type="button" disabled={mine} onClick={() => void handleConfirm(report.sharedId!)}
-                                aria-pressed={mine}
-                                className={`mt-2 rounded-full px-3 py-1.5 text-xs font-black transition active:scale-95 ${mine ? 'bg-[#E4F5EC] text-[#137547] dark:bg-[#137547]/25 dark:text-[#7DE8A8]' : 'bg-[#FFC400] text-[#071733]'}`}>
-                                {mine ? 'Ya lo confirmaste' : 'Yo también lo vi'}
-                              </button>
-                            )}
                           </div>
                         </li>
                       );

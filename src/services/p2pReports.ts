@@ -321,9 +321,8 @@ function roundCoord(n: number): number {
 
 /* ------------------------------------------------------------------ */
 /* Chat por ruta: validación y filtro local                            */
-/* El filtro vive en src/utils/chatFilter.ts y es el mismo para la     */
-/* red de pasajeros y para el chat por internet (Supabase): se valida  */
-/* antes de enviar por cualquier camino y también al recibir.          */
+/* El filtro vive en src/utils/chatFilter.ts: se valida antes de       */
+/* enviar por la red de pasajeros y también al recibir.                */
 /* ------------------------------------------------------------------ */
 
 export interface CreateP2PReportInput {
