@@ -13,6 +13,8 @@
  * ruta. Se podan los de más de 7 días y se guardan como máximo 100.
  */
 
+import { enviarReporteSupabase } from './supabaseReportsService';
+
 export type ReportType =
   | 'lleno'
   | 'tarde'
@@ -126,6 +128,9 @@ export function saveReport(routeCode: string, type: ReportType, routeId?: string
     ...(extra?.occupancy ? { occupancy: extra.occupancy } : {}),
   };
   writeAll([report, ...readAll()]);
+  // Compartido anónimo en Supabase solo si la clave pública está
+  // configurada; sin ella no se envía nada y todo sigue local/P2P.
+  void enviarReporteSupabase(routeCode, type);
   return report;
 }
 

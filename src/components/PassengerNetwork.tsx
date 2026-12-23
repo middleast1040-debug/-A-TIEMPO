@@ -50,6 +50,25 @@ import {
   type OccupancyLevel,
   type ReportType,
 } from '../services/routeReportsService';
+import {
+  confirmarReporteSupabase,
+  enviarMensajeRutaSupabase,
+  leerConfirmacionesSupabase,
+  leerMensajesRutaSupabase,
+  leerReportesSupabase,
+  supabaseConfigurado,
+  type MensajeRuta,
+  type ReporteCompartido,
+} from '../services/supabaseReportsService';
+
+const CONFIRMED_KEY = 'duna_reportes_confirmados_v1';
+const ALIAS_KEY = 'duna_chat_alias_v1';
+const TIPO_LABEL: Record<string,string> = {
+  lleno:'Bus lleno', demora:'Hay demora', no_ha_pasado:'No ha pasado',
+  bus_paso:'Ya pasó / viene', desvio:'Desvío', otro:'Aviso de la ruta',
+};
+function loadConfirmed(): string[] { try { return JSON.parse(localStorage.getItem(CONFIRMED_KEY) || '[]') as string[]; } catch { return []; } }
+
 
 /**
  * Red de pasajeros de la ruta abierta en el tablero.
@@ -125,6 +144,11 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const chatListRef = useRef<HTMLDivElement>(null);
   const [sending, setSending] = useState(false);
   const [, setNowTick] = useState(0);
+  const [sharedReports, setSharedReports] = useState<ReporteCompartido[]>([]);
+  const [confirmCounts, setConfirmCounts] = useState<Record<string, number>>({});
+  const [confirmedIds, setConfirmedIds] = useState<string[]>(loadConfirmed);
+  const [sharedMessages, setSharedMessages] = useState<MensajeRuta[]>([]);
+  const [alias, setAlias] = useState<string>(() => { try { return localStorage.getItem(ALIAS_KEY) || ''; } catch { return ''; } });
   const [guideSeen, setGuideSeen] = useState<boolean>(() => {
     try {
       return Boolean(localStorage.getItem(GUIDE_SEEN_KEY));
@@ -224,6 +248,34 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     };
   }, [panelOpen, refreshReceived]);
 
+  const refreshShared = useCallback(async () => {
+    if (!supabaseConfigurado()) return;
+    const [reports, messages] = await Promise.all([
+      leerReportesSupabase(routeCode),
+      leerMensajesRutaSupabase(routeCode),
+    ]);
+    setSharedReports(reports);
+    setSharedMessages(messages);
+    setConfirmCounts(await leerConfirmacionesSupabase(reports.map((r) => r.id)));
+  }, [routeCode]);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    void refreshShared();
+    const timer = window.setInterval(() => void refreshShared(), 15000);
+    return () => window.clearInterval(timer);
+  }, [panelOpen, refreshShared]);
+
+  const handleConfirm = async (reporteId: string) => {
+    if (confirmedIds.includes(reporteId)) return;
+    const next = [...confirmedIds, reporteId].slice(-200);
+    setConfirmedIds(next);
+    try { localStorage.setItem(CONFIRMED_KEY, JSON.stringify(next)); } catch { /* sin almacenamiento */ }
+    setConfirmCounts((prev) => ({ ...prev, [reporteId]: (prev[reporteId] ?? 0) + 1 }));
+    await confirmarReporteSupabase(reporteId);
+    void refreshShared();
+  };
+
   const connected = state.kind === 'activa' && state.peers > 0;
   const unavailable = state.kind === 'no_disponible';
   const label =
@@ -292,9 +344,14 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     setSending(true);
     setChatError(null);
     setChatNotice(null);
+    const textoEnviado = draft;
     const result = await shareChatViaP2P(routeCode, draft);
+    // Chat de ruta compartido: también viaja por internet para quien
+    // abra la ruta sin estar conectado teléfono a teléfono.
+    const sharedOk = await enviarMensajeRutaSupabase(routeCode, textoEnviado, alias || undefined);
+    if (sharedOk) void refreshShared();
     setSending(false);
-    if (result.message) {
+    if (result.message || sharedOk) {
       setDraft('');
       refreshReceived();
       setChatNotice(
@@ -575,6 +632,24 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                     })
                   )}
                 </div>
+                {sharedMessages.length > 0 && (
+                  <div className="mt-3 space-y-2" aria-label="Mensajes compartidos de tu ruta">
+                    {sharedMessages.map((msg) => (
+                      <div key={msg.id} className="rounded-3xl bg-white px-3.5 py-2.5 shadow-[0_6px_16px_rgba(10,30,74,0.08)] dark:bg-[#132A5E]">
+                        <p className="text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
+                          {msg.alias || 'Pasajero'} · {formatReportTime(new Date(msg.creado_en).getTime())} · {agoLabel(new Date(msg.creado_en).getTime())}
+                        </p>
+                        <p className="mt-0.5 break-words text-sm font-semibold leading-snug text-[#0A1E4A] dark:text-white">{msg.texto}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <label className="mt-3 block text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
+                  Alias opcional (solo en tu teléfono)
+                  <input value={alias} maxLength={24} placeholder="Ej.: Pasajera del norte"
+                    onChange={(e) => { setAlias(e.target.value); try { localStorage.setItem(ALIAS_KEY, e.target.value); } catch { /* sin almacenamiento */ } }}
+                    className="mt-1 w-full rounded-2xl border border-[#0A1E4A]/15 bg-white px-3 py-2 text-sm font-semibold text-[#0A1E4A] outline-none focus:border-[#FFC400] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white" />
+                </label>
                 {/* El chat SIEMPRE se puede escribir (Jose 2026-12-20:
                     «no funciona»): antes el campo solo salía con otro
                     pasajero conectado y solo nunca se podía ni escribir.
@@ -631,6 +706,40 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                   </p>
                 )}
               </section>
+
+              {sharedReports.length > 0 && (
+                <section aria-labelledby="red-compartidos">
+                  <h4 id="red-compartidos" className="text-base font-black text-[#0A1E4A] dark:text-white">
+                    Reportes de tu ruta ahora
+                  </h4>
+                  <ul className="mt-3 space-y-2">
+                    {sharedReports.map((report) => {
+                      const count = confirmCounts[report.id] ?? 0;
+                      const mine = confirmedIds.includes(report.id);
+                      return (
+                        <li key={report.id} className="rounded-3xl bg-white p-3.5 shadow-[0_8px_20px_rgba(10,30,74,0.07)] dark:bg-[#0E2150]">
+                          <div className="flex items-center gap-2">
+                            <p className="flex-1 text-sm font-black text-[#0A1E4A] dark:text-white">
+                              {report.texto_corto || TIPO_LABEL[report.tipo] || 'Aviso de la ruta'}
+                            </p>
+                            {count >= 3 && (
+                              <span className="rounded-full bg-[#137547] px-2 py-0.5 text-[11px] font-black text-white">Confirmado</span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-xs font-semibold text-[#44557A] dark:text-[#9FB6E8]">
+                            {formatReportTime(new Date(report.creado_en).getTime())} · {agoLabel(new Date(report.creado_en).getTime())} · {count === 1 ? '1 confirmación' : `${count} confirmaciones`}
+                          </p>
+                          <button type="button" disabled={mine} onClick={() => void handleConfirm(report.id)}
+                            aria-pressed={mine}
+                            className={`mt-2 rounded-full px-3 py-1.5 text-xs font-black transition active:scale-95 ${mine ? 'bg-[#E4F5EC] text-[#137547] dark:bg-[#137547]/25 dark:text-[#7DE8A8]' : 'bg-[#FFC400] text-[#071733]'}`}>
+                            {mine ? 'Ya lo confirmaste' : 'Yo también lo vi'}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
 
               <section aria-labelledby="red-recibidos">
                 <h4 id="red-recibidos" className="text-base font-black text-[#0A1E4A] dark:text-white">

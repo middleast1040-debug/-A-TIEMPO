@@ -10,3 +10,5 @@ coverage/
 # P2P Keet: las .so de bare-kit las baja tools/fetch-bare-kit.sh
 android/app/libs/bare-kit/jni/
 p2p-worklet/node_modules/
+
+!.env.production

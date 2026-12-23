@@ -43,6 +43,7 @@ import { AppFooter } from './AppFooter';
 import { HorizonteCiudad } from './HorizonteCiudad';
 import { HORIZONTES_BOGOTA, type HorizonteChoice } from '../utils/horizonte';
 import { PqrPanel } from './PqrPanel';
+import { BuzonSugerencias } from './BuzonSugerencias';
 import {
   A11ySettings,
   DEFAULT_A11Y_SETTINGS,
@@ -1292,6 +1293,10 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Buzón anónimo de sugerencias y fallos (Supabase, solo
+              inserción pública; se lee desde el panel). */}
+          <BuzonSugerencias />
 
           {/* PQR: los 7 canales oficiales de TransMilenio y la Alcaldía
               (Línea 195, (601) 482 4304, Bogotá Te Escucha, correo,
