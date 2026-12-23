@@ -60,6 +60,7 @@ import {
   type MensajeRuta,
   type ReporteCompartido,
 } from '../services/supabaseReportsService';
+import { validateChatAlias, validateChatText } from '../utils/chatFilter';
 
 const CONFIRMED_KEY = 'duna_reportes_confirmados_v1';
 const ALIAS_KEY = 'duna_chat_alias_v1';
@@ -157,11 +158,17 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const unifiedChat = useMemo(() => {
     const norm = (t: string) => t.trim().toLowerCase().replace(/\s+/g, ' ');
     type Item = { key: string; text: string; ts: number; mine: boolean; label: string; p2p?: P2PReport };
-    const items: Item[] = sharedMessages.map((msg) => {
-      const ts = new Date(msg.creado_en).getTime();
-      const mine = Boolean(alias.trim()) && (msg.alias || '').trim().toLowerCase() === alias.trim().toLowerCase();
-      return { key: `net-${msg.id}`, text: msg.texto, ts, mine, label: mine ? `Tú · ${msg.alias}` : (msg.alias || 'Pasajero') };
-    });
+    // Al mostrar también se filtra: un mensaje de internet que no pase
+    // el filtro (groserías, teléfonos, enlaces) no se muestra, y un
+    // alias que no lo pase se muestra como «Pasajero».
+    const items: Item[] = sharedMessages
+      .filter((msg) => validateChatText(msg.texto, 280).ok)
+      .map((msg) => {
+        const ts = new Date(msg.creado_en).getTime();
+        const aliasOk = msg.alias && validateChatAlias(msg.alias).ok ? msg.alias : null;
+        const mine = Boolean(alias.trim()) && (aliasOk || '').trim().toLowerCase() === alias.trim().toLowerCase();
+        return { key: `net-${msg.id}`, text: msg.texto, ts, mine, label: mine ? `Tú · ${aliasOk}` : (aliasOk || 'Pasajero') };
+      });
     for (const msg of chatMessages) {
       const text = msg.text || '';
       const mine = msg.pub === myPub;
@@ -389,6 +396,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const CHAT_ERRORS: Record<string, string> = {
     enlace: 'Sin enlaces, por seguridad. Quita el enlace y envía de nuevo.',
     telefono: 'Sin teléfonos ni datos personales, por seguridad.',
+    dato_personal: 'Sin correos ni datos personales, por seguridad.',
     groseria: 'Ese mensaje tiene una palabra que no va aquí. Escríbelo de otra forma.',
     spam: 'Eso parece spam. Escribe un mensaje claro y corto.',
     largo: `Máximo ${P2P_CHAT_MAX_CHARS} caracteres.`,
@@ -399,14 +407,28 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
 
   const handleSendChat = async () => {
     if (sending || !draft.trim()) return;
+    // Filtro ANTES de enviar por cualquier camino (teléfono a teléfono
+    // o internet): si el texto o el alias no pasan, no sale nada.
+    const valid = validateChatText(draft);
+    if (!valid.ok) {
+      setChatNotice(null);
+      setChatError(CHAT_ERRORS[valid.reason] ?? 'Ese mensaje no se puede enviar así.');
+      return;
+    }
+    const validAlias = validateChatAlias(alias);
+    if (!validAlias.ok) {
+      setChatNotice(null);
+      setChatError('Tu alias no va así: sin groserías, teléfonos, correos ni enlaces. Cámbialo y envía de nuevo.');
+      return;
+    }
     setSending(true);
     setChatError(null);
     setChatNotice(null);
-    const textoEnviado = draft;
-    const result = await shareChatViaP2P(routeCode, draft);
+    const textoEnviado = valid.text;
+    const result = await shareChatViaP2P(routeCode, textoEnviado);
     // Chat de ruta compartido: también viaja por internet para quien
     // abra la ruta sin estar conectado teléfono a teléfono.
-    const sharedOk = await enviarMensajeRutaSupabase(routeCode, textoEnviado, alias || undefined);
+    const sharedOk = await enviarMensajeRutaSupabase(routeCode, textoEnviado, validAlias.text || undefined);
     if (sharedOk) void refreshShared();
     setSending(false);
     if (result.message || sharedOk) {
@@ -675,7 +697,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                   )}
                 </div>
                 <label className="mt-3 block text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
-                  Alias opcional (solo en tu teléfono)
+                  Alias opcional (se ve junto a tu mensaje; no pongas tu nombre ni datos personales)
                   <input value={alias} maxLength={24} placeholder="Ej.: Pasajera del norte"
                     onChange={(e) => { setAlias(e.target.value); try { localStorage.setItem(ALIAS_KEY, e.target.value); } catch { /* sin almacenamiento */ } }}
                     className="mt-1 w-full rounded-2xl border border-[#0A1E4A]/15 bg-white px-3 py-2 text-sm font-semibold text-[#0A1E4A] outline-none focus:border-[#FFC400] dark:border-[#1E3570] dark:bg-[#0E2150] dark:text-white" />
@@ -714,7 +736,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                       </button>
                     </div>
                     <p className="mt-1.5 text-right text-[11px] font-bold text-[#7A89A8]">
-                      {draft.length}/{P2P_CHAT_MAX_CHARS} · sin enlaces ni teléfonos
+                      {draft.length}/{P2P_CHAT_MAX_CHARS} · sin groserías, enlaces ni datos personales
                     </p>
                   <p className="mt-2 rounded-2xl border border-dashed border-[#0A1E4A]/20 bg-white/70 px-3 py-2.5 text-xs font-semibold leading-relaxed text-[#44557A] dark:border-[#1E3570] dark:bg-[#0E2150]/70 dark:text-[#9FB6E8]">
                     {connected

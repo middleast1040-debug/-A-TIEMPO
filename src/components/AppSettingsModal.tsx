@@ -38,7 +38,9 @@ import {
   Music2,
   ChevronDown,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
+import { borrarTodosLosDatosLocales } from '../utils/borrarDatosLocales';
 import { AppFooter } from './AppFooter';
 import { HorizonteCiudad } from './HorizonteCiudad';
 import { HORIZONTES_BOGOTA, type HorizonteChoice } from '../utils/horizonte';
@@ -288,6 +290,9 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
   // Horizonte colapsado (Jose, 2026-12-20): no saturar Ajustes con
   // las 20 opciones; se despliega solo al tocarlo.
   const [showHorizonte, setShowHorizonte] = React.useState(false);
+  // «Borrar todo en este teléfono»: confirmación en dos pasos.
+  const [borrarPaso, setBorrarPaso] = React.useState<0 | 1 | 2>(0);
+  const [borrando, setBorrando] = React.useState(false);
   // Una fila de Funciones: «Abrir» cierra Ajustes y abre el panel en
   // su lugar actual. PQR no cierra: baja a Contacto dentro del modal.
   const renderFunctionRow = (row: FunctionRowDef, idx: number) => {
@@ -1170,7 +1175,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                       Términos y Condiciones de Uso
                     </span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Las reglas para usar D&rsquo; UNA · 22 de Noviembre de 2026
+                      Las reglas para usar D&rsquo; UNA · 23 de Diciembre de 2026
                     </span>
                   </div>
                 </div>
@@ -1194,7 +1199,7 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
                       Política de Privacidad y Datos Personales
                     </span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Qué datos usamos y tus derechos (Ley 1581) · 22 de Noviembre de 2026
+                      Qué datos usamos y tus derechos (Ley 1581) · 23 de Diciembre de 2026
                     </span>
                   </div>
                 </div>
@@ -1213,7 +1218,103 @@ export const AppSettingsModal: React.FC<AppSettingsModalProps> = ({
           </div>
         )}
 
-        {/* 9b. CONTACTO — Sugerencias y/o reclamos.
+        {/* 9b. BORRAR TODO — datos locales de la app, con
+            confirmación en dos pasos. No toca la tarjeta física
+            TuLlave ni su saldo. */}
+        <div className="space-y-2">
+          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block px-1">
+            Tus datos en este teléfono
+          </span>
+          <div className="bg-white dark:bg-[#050F2A] rounded-xl p-3 border border-slate-200 dark:border-[#1E3570] space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Trash2 className="w-4 h-4 mt-[1px] text-[#0A1E4A] dark:text-[#FFC400] shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                    Borrar todo en este teléfono
+                  </span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    Favoritos, tarjetas guardadas, ajustes y reportes locales
+                  </span>
+                </div>
+              </div>
+              {borrarPaso === 0 && (
+                <button
+                  type="button"
+                  onClick={() => setBorrarPaso(1)}
+                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#050F2A] hover:bg-slate-100 dark:hover:bg-[#050F2A] text-xs font-bold text-[#0A1E4A] dark:text-[#FFC400] border border-slate-200 dark:border-[#FFC400] cursor-pointer transition shadow-2xs shrink-0"
+                >
+                  Borrar todo
+                </button>
+              )}
+            </div>
+
+            {borrarPaso === 1 && (
+              <div className="pt-2.5 border-t border-slate-200 dark:border-[#1E3570] space-y-2.5">
+                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                  Se borran de este teléfono tus favoritos y lugares, las tarjetas
+                  TuLlave guardadas aquí (número, alias, saldo y movimientos leídos),
+                  tus ajustes, alarmas, reportes locales y tu alias del chat. Las
+                  rutas descargadas también se borran y se vuelven a descargar con
+                  internet. La app queda como recién instalada.
+                </p>
+                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                  Tu tarjeta física TuLlave y su saldo real <strong>no se tocan</strong>:
+                  eso vive en tu tarjeta, no en D&rsquo; UNA. Los reportes y mensajes
+                  que ya enviaste vencen solos a los 45 minutos.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBorrarPaso(0)}
+                    className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#050F2A] text-xs font-bold text-[#0A1E4A] dark:text-[#FFC400] border border-slate-200 dark:border-[#1E3570] cursor-pointer transition"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBorrarPaso(2)}
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#0A1E4A] text-white text-xs font-bold cursor-pointer transition active:scale-95"
+                  >
+                    Sí, quiero borrar
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {borrarPaso === 2 && (
+              <div className="pt-2.5 border-t border-slate-200 dark:border-[#1E3570] space-y-2.5">
+                <p className="text-[11px] font-bold leading-relaxed text-slate-900 dark:text-white">
+                  ¿Seguro? Esto no se puede deshacer.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={borrando}
+                    onClick={() => setBorrarPaso(0)}
+                    className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#050F2A] text-xs font-bold text-[#0A1E4A] dark:text-[#FFC400] border border-slate-200 dark:border-[#1E3570] cursor-pointer transition disabled:opacity-50"
+                  >
+                    Mejor no
+                  </button>
+                  <button
+                    type="button"
+                    disabled={borrando}
+                    onClick={async () => {
+                      setBorrando(true);
+                      await borrarTodosLosDatosLocales();
+                      window.location.reload();
+                    }}
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#B3261E] text-white text-xs font-bold cursor-pointer transition active:scale-95 disabled:opacity-50"
+                  >
+                    {borrando ? 'Borrando…' : 'Borrar todo ahora'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* 9c. CONTACTO — Sugerencias y/o reclamos.
             Correo oficial de D' UNA; Facebook activo, Instagram y TikTok próximamente.
             PQR (simplificación 2026-11-24): los 7 canales oficiales viven
             aquí, reutilizando PqrPanel; Funciones → PQR baja hasta este id. */}

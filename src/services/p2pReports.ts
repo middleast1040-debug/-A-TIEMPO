@@ -25,6 +25,9 @@
 
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { ReportType } from './routeReportsService';
+import { CHAT_MAX_CHARS, validateChatText, type ChatValidation } from '../utils/chatFilter';
+
+export { validateChatText, type ChatValidation };
 
 export type { ReportType };
 
@@ -49,7 +52,7 @@ export const P2P_CONFIRMATIONS_NEEDED = 2;
 export const P2P_MAX_OUTBOX = 100;
 export const P2P_MAX_INBOX = 200;
 
-export const P2P_CHAT_MAX_CHARS = 140;
+export const P2P_CHAT_MAX_CHARS = CHAT_MAX_CHARS;
 export const P2P_CHAT_MIN_INTERVAL_MS = 5000;
 export const P2P_CHAT_MAX_PER_HOUR = 30;
 
@@ -317,50 +320,11 @@ function roundCoord(n: number): number {
 }
 
 /* ------------------------------------------------------------------ */
-/* Chat por ruta: validación y filtro local (sin servidor)             */
+/* Chat por ruta: validación y filtro local                            */
+/* El filtro vive en src/utils/chatFilter.ts y es el mismo para la     */
+/* red de pasajeros y para el chat por internet (Supabase): se valida  */
+/* antes de enviar por cualquier camino y también al recibir.          */
 /* ------------------------------------------------------------------ */
-
-const CHAT_BLOCKED_WORDS = [
-  'mierda', 'puta', 'puto', 'hijueputa', 'hp', 'gonorrea', 'malparido',
-  'marica', 'pendejo', 'idiota', 'imbecil', 'estupido', 'cabron',
-  'verga', 'culo', 'coño', 'joder', 'fuck', 'shit', 'bitch',
-];
-
-export type ChatValidation =
-  | { ok: true; text: string }
-  | { ok: false; reason: 'vacio' | 'largo' | 'enlace' | 'telefono' | 'groseria' | 'spam' };
-
-function normalizeForFilter(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9 ]/g, ' ');
-}
-
-/**
- * Reglas del chat anónimo: máx. 140 caracteres, sin enlaces, sin
- * teléfonos, sin groserías conocidas, sin spam de repetición.
- * Se aplica al enviar Y al recibir (nadie cuela lo que otro bloqueó).
- */
-export function validateChatText(raw: string): ChatValidation {
-  const text = raw.trim().replace(/\s+/g, ' ');
-  if (!text) return { ok: false, reason: 'vacio' };
-  if (text.length > P2P_CHAT_MAX_CHARS) return { ok: false, reason: 'largo' };
-  if (/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|co|net|org|io|me|link|xyz)\b)/i.test(text)) {
-    return { ok: false, reason: 'enlace' };
-  }
-  const digits = text.replace(/[\s().+-]/g, '');
-  if (/\d{7,}/.test(digits)) return { ok: false, reason: 'telefono' };
-  const words = new Set(normalizeForFilter(text).split(' ').filter(Boolean));
-  if (CHAT_BLOCKED_WORDS.some((w) => words.has(w))) {
-    return { ok: false, reason: 'groseria' };
-  }
-  if (/(.)\1{7,}/.test(text) || words.size === 1 && text.length > 30) {
-    return { ok: false, reason: 'spam' };
-  }
-  return { ok: true, text };
-}
 
 export interface CreateP2PReportInput {
   routeCode: string;

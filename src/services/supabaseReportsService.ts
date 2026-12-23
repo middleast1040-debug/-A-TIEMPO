@@ -13,6 +13,7 @@
  * Nunca usar aquí la clave service_role.
  */
 import type { ReportType } from './routeReportsService';
+import { validateChatAlias, validateChatText } from '../utils/chatFilter';
 
 const SUPABASE_URL =
   (import.meta.env?.VITE_SUPABASE_URL as string | undefined) ||
@@ -198,15 +199,21 @@ export async function leerMensajesRutaSupabase(
   }
 }
 
-/** Envía un mensaje corto al chat de la ruta. Alias opcional, sin cuenta. */
+/**
+ * Envía un mensaje corto al chat de la ruta. Alias opcional, sin cuenta.
+ * Pasa el MISMO filtro que la red de pasajeros antes de enviar:
+ * sin groserías, sin teléfonos/correos/datos personales y sin enlaces,
+ * ni en el texto ni en el alias. Si no pasa, no sale del teléfono.
+ */
 export async function enviarMensajeRutaSupabase(
   ruta: string,
   texto: string,
   alias?: string,
   ciudad = 'Bogotá',
 ): Promise<boolean> {
-  const limpio = texto.trim().slice(0, 280);
-  if (!supabaseConfigurado() || !ruta || limpio.length < 1) return false;
+  const valid = validateChatText(texto);
+  const validAlias = validateChatAlias(alias ?? '');
+  if (!supabaseConfigurado() || !ruta || !valid.ok || !validAlias.ok) return false;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/mensajes_ruta`, {
       method: 'POST',
@@ -214,8 +221,8 @@ export async function enviarMensajeRutaSupabase(
       body: JSON.stringify({
         ciudad,
         ruta: ruta.slice(0, 20),
-        alias: alias?.trim() ? alias.trim().slice(0, 24) : null,
-        texto: limpio,
+        alias: validAlias.text ? validAlias.text : null,
+        texto: valid.text,
       }),
     });
     return res.ok;
