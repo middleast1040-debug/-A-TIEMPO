@@ -88,7 +88,37 @@ interface Props extends CardProps {
   onOpenManager: () => void;
 }
 
+const MAAS_INTENT =
+  'intent://#Intent;package=com.vettica.maas.app;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.vettica.maas.app;end';
+
+/**
+ * Guía de recarga con Bre-B en Maas (Red+, 2026-12-22): Maas es el aliado
+ * exclusivo de Recaudo Bogotá; D' UNA no recarga por su cuenta, solo guía.
+ */
+export const GuiaRecargaBreB: React.FC<{ saldoBajo?: boolean }> = ({ saldoBajo = false }) => (
+  <details className="mi-tarjeta-guia" open={saldoBajo}>
+    <summary>
+      <span>
+        <b>{saldoBajo ? 'Saldo bajo: recarga con Bre-B en Maas' : 'Recargar con Bre-B en Maas'}</b>
+        <small>Mínimo $11.000 · llave temporal de 10 minutos</small>
+      </span>
+      <ChevronRight aria-hidden="true" />
+    </summary>
+    <ol>
+      <li>Abre <b>Maas</b>, elige tu TuLlave y el monto (mínimo <b>$11.000</b>).</li>
+      <li>Elige <b>Bre-B</b>: Maas te muestra una llave temporal (dura <b>10 minutos</b>) o un QR.</li>
+      <li>Paga desde tu banco pegando la llave o escaneando el QR, verificando el valor.</li>
+      <li>Vuelve a Maas y confirma que el pago quedó registrado.</li>
+      <li>Activa el saldo acercando la tarjeta al teléfono con <b>NFC</b> en Maas, o en un punto de activación. En el bus, espera al menos <b>30 minutos</b> después de pagar.</li>
+    </ol>
+    <a href={MAAS_INTENT} className="mi-tarjeta-guia-btn">Abrir Maas para recargar</a>
+    <p>D' UNA te guía; la recarga la hace Maas, aliado exclusivo de Recaudo Bogotá.</p>
+  </details>
+);
+
 export const MiTarjetaSimple: React.FC<Props> = ({ card, fare, citySystemName, transactions = [], onOpenManager }) => {
+  const currentFare = fare && fare > 0 ? fare : 3550;
+  const saldoBajo = calculateTrips(card.balance, currentFare) <= 2;
   const lastTrip = [...transactions]
     .filter((tx) => tx.cardId === card.id && tx.amount < 0)
     .sort((a, b) => b.dateMs - a.dateMs)[0];
@@ -144,6 +174,8 @@ export const MiTarjetaSimple: React.FC<Props> = ({ card, fare, citySystemName, t
           <ChevronRight aria-hidden="true" />
         </button>
       </div>
+
+      <GuiaRecargaBreB saldoBajo={saldoBajo} />
 
       <p className="mi-tarjeta-note">D' UNA lee tu tarjeta. Recargar: Maas o TransMi App.</p>
     </section>

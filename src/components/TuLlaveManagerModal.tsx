@@ -1050,7 +1050,16 @@ export const TuLlaveManagerModal: React.FC<TuLlaveManagerModalProps> = ({
           {/* TAB 4: RECARGA REAL EXTERNA (sin simulación) */}
           {activeTab === 'recargar' && (
             <div className="space-y-3 text-sm text-slate-700 dark:text-slate-200">
-              <p>D' UNA lee tu saldo por NFC, pero no recarga: eso lo hace Maas o TransMi App, aliadas de Recaudo Bogotá.</p>
+              <p>D' UNA lee tu saldo por NFC, pero no recarga: eso lo hace Maas, aliado exclusivo de Recaudo Bogotá, o TransMi App.</p>
+              <div className="rounded-xl border border-slate-200 dark:border-[#1E3570] p-3 space-y-1">
+                <b>Recargar con Bre-B en Maas</b>
+                <ol className="list-decimal pl-5 space-y-1 text-[13px]">
+                  <li>En Maas elige tu TuLlave y el monto (mínimo $11.000).</li>
+                  <li>Elige Bre-B: llave temporal de 10 minutos o QR.</li>
+                  <li>Paga desde tu banco y confirma el pago en Maas.</li>
+                  <li>Activa con NFC acercando la tarjeta, o en un punto de activación. En el bus, espera al menos 30 minutos.</li>
+                </ol>
+              </div>
               <a href="intent://#Intent;package=com.vettica.maas.app;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.vettica.maas.app;end" className="block rounded-xl bg-[#0A1E4A] dark:bg-[#FFC400] dark:text-[#071733] text-white py-3 text-center font-black">Recargar en Maas</a>
               <a href="https://play.google.com/store/apps/details?id=com.nexura.transmilenio" target="_blank" rel="noreferrer" className="block rounded-xl border border-slate-300 dark:border-[#1E3570] py-3 text-center font-black text-[#0A1E4A] dark:text-white">Recargar en TransMi App</a>
               <p className="text-xs text-slate-500 dark:text-slate-400">Después de recargar, activa el saldo acercando la tarjeta al teléfono en Maas/TransMi o en un tótem de estación.</p>
