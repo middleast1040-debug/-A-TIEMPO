@@ -1,49 +1,49 @@
 {
-  "version": "2026-12-22",
-  "generated": "2026-12-22",
+  "version": "2026-12-23",
+  "generated": "2026-12-23",
   "source": "GTFS oficial TransMilenio (https://gtfs.transmilenio.gov.co/GTFS.zip)",
-  "routeCount": 670,
-  "stopCount": 8172,
+  "routeCount": 669,
+  "stopCount": 8180,
   "files": {
     "bogota-stops.json": {
-      "sha256": "f0bff200d4c59c83c30ac0a3e9ccae8bf918a074fc248eff4a9d366f3c0d7696",
-      "bytes": 511870
+      "sha256": "3ef65799c1b84dab8c22df19edd590836ec110925dd2d70c7e77d1ff9776fccd",
+      "bytes": 512341
     },
     "gtfs-route-stops-1.json": {
-      "sha256": "c8c4e70f60aa139e9a566d1e3f1cf1baf423e7b4fa790171b769ab5ceeda578e",
-      "bytes": 942506
+      "sha256": "136d71744322dc709cf3b8c3485853650f013c51e80634e7cf83091385412e94",
+      "bytes": 977175
     },
     "gtfs-route-stops-2.json": {
-      "sha256": "6242fd10b437f5b16f25384b58d37a14d1d323851dd6bc7b68b4e91d2c8399ca",
-      "bytes": 1235348
+      "sha256": "a1d20d2672fa73bcd649eda3a7594b9eb949fffb713d29e7ff98315006660b4a",
+      "bytes": 1221648
     },
     "gtfs-route-stops-3.json": {
-      "sha256": "aa2d59a671afc351bb91a0bf4b7e896228e463ebbc59c8acf1fcbed0daa363cc",
-      "bytes": 1470944
+      "sha256": "5c378988d7423f3642b2c225f739cba3a1bca9ef0cde3eb907f7c34143aaa06f",
+      "bytes": 1437074
     },
     "gtfs-route-stops-4.json": {
-      "sha256": "eb6c469856784723e5b6fc1b8af6a7c63b9e8bc2101fd5c9db617439bda7e12a",
-      "bytes": 1277123
+      "sha256": "6f2008b281e314dccc42ef14b3a55c302dbebe659ab5256e525b85da102e83cc",
+      "bytes": 1335061
     },
     "gtfs-stop-routes.json": {
-      "sha256": "c55ff770d01262621c43a796a29bb207e5f30ee7f14768c1e9219f4034e9fc2a",
-      "bytes": 429961
+      "sha256": "7c4ad0474c666b9e90a196311a93ac07bdd47fa41fea914840ddffbd55c4d667",
+      "bytes": 430126
     },
     "gtfs-route-map.json": {
-      "sha256": "19cc33c59d29656b6ab534549509c75131de1ffbed6ba42a21ba485532850046",
-      "bytes": 67454
+      "sha256": "73f7aa19d567b6d43a8d0df448d5c677306836c48853818b5ec7de128aeb75e0",
+      "bytes": 67520
     },
     "gtfs-first-departures.json": {
-      "sha256": "2e6dd6fa8e0d29d2b0dd614a16ab512749f89ae1d869488ae56d497c7378db71",
-      "bytes": 106478
+      "sha256": "e273fc07c710627f1a56f50b34df7dad617aedab5d6c35fbaef3d1d7f69a5ad0",
+      "bytes": 106384
     },
     "gtfs-last-departures.json": {
-      "sha256": "00fb2ff0ad10b3f32d3bf736c16f54d254a7a042b2f751ec1c7ee82c1fc6c7e8",
-      "bytes": 110130
+      "sha256": "a3d6fd72d59be52dfa74518100055b6ee6299db7c7ccb17e14a87698e43bc405",
+      "bytes": 110035
     },
     "gtfs-planner.json": {
-      "sha256": "e4a1a192423000053b7640d7879b9e54f30d6f7b5f0822c79445977efb859054",
-      "bytes": 1102930
+      "sha256": "f400bd292111e831591e55d138d2faeb0c2387c2481d110110707010487a0c99",
+      "bytes": 1105202
     }
   }
 }
