@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
@@ -149,6 +149,28 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   const [confirmedIds, setConfirmedIds] = useState<string[]>(loadConfirmed);
   const [sharedMessages, setSharedMessages] = useState<MensajeRuta[]>([]);
   const [alias, setAlias] = useState<string>(() => { try { return localStorage.getItem(ALIAS_KEY) || ''; } catch { return ''; } });
+  // UNA sola lista de chat (Jose 2026-12-22: «salen dos chats»): el mismo
+  // mensaje viaja teléfono a teléfono y por internet, pero se muestra una
+  // sola vez, ordenado por hora. El duplicado local se oculta cuando ya
+  // está en internet (mismo texto y hora cercana); si internet falla, el
+  // local sigue visible. Los de otros también salen una sola vez.
+  const unifiedChat = useMemo(() => {
+    const norm = (t: string) => t.trim().toLowerCase().replace(/\s+/g, ' ');
+    type Item = { key: string; text: string; ts: number; mine: boolean; label: string; p2p?: P2PReport };
+    const items: Item[] = sharedMessages.map((msg) => {
+      const ts = new Date(msg.creado_en).getTime();
+      const mine = Boolean(alias.trim()) && (msg.alias || '').trim().toLowerCase() === alias.trim().toLowerCase();
+      return { key: `net-${msg.id}`, text: msg.texto, ts, mine, label: mine ? `Tú · ${msg.alias}` : (msg.alias || 'Pasajero') };
+    });
+    for (const msg of chatMessages) {
+      const text = msg.text || '';
+      const mine = msg.pub === myPub;
+      const dup = items.some((it) => norm(it.text) === norm(text) && Math.abs(it.ts - msg.ts) <= 5 * 60 * 1000 && (mine ? it.mine || !alias.trim() : true));
+      if (dup) continue;
+      items.push({ key: `p2p-${msg.id}`, text, ts: msg.ts, mine, label: mine ? `Tú · ${aliasForPassenger(msg.pub, routeCode)}` : aliasForPassenger(msg.pub, routeCode), p2p: msg });
+    }
+    return items.sort((a, b) => a.ts - b.ts);
+  }, [sharedMessages, chatMessages, myPub, alias, routeCode]);
   const [guideSeen, setGuideSeen] = useState<boolean>(() => {
     try {
       return Boolean(localStorage.getItem(GUIDE_SEEN_KEY));
@@ -230,7 +252,7 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
   useEffect(() => {
     const el = chatListRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [chatMessages.length, panelOpen]);
+  }, [unifiedChat.length, panelOpen]);
 
   useEffect(() => {
     if (!panelOpen) return;
@@ -355,9 +377,11 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
       setDraft('');
       refreshReceived();
       setChatNotice(
-        connected
-          ? 'Mensaje enviado a los pasajeros conectados de tu ruta.'
-          : 'Mensaje guardado. Se compartirá en cuanto entre otro pasajero de tu ruta (caduca a los 45 minutos).',
+        sharedOk
+          ? 'Mensaje enviado a tu ruta por internet.'
+          : connected
+            ? 'Mensaje enviado a los pasajeros conectados de tu ruta.'
+            : 'Mensaje guardado. Se compartirá en cuanto entre otro pasajero de tu ruta (caduca a los 45 minutos).',
       );
     } else {
       setChatError(CHAT_ERRORS[result.reason ?? ''] ?? 'No se pudo enviar. Intenta de nuevo.');
@@ -585,65 +609,35 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                   className="mt-3 max-h-72 space-y-2 overflow-y-auto rounded-3xl border border-[#0A1E4A]/10 bg-white/70 p-3 dark:border-[#1E3570] dark:bg-[#0E2150]/70"
                   aria-live="polite"
                 >
-                  {chatMessages.length === 0 ? (
+                  {unifiedChat.length === 0 ? (
                     <p className="px-1 py-3 text-center text-xs font-semibold leading-relaxed text-[#44557A] dark:text-[#9FB6E8]">
                       {connected
                         ? 'Todavía no hay mensajes. Saluda a tu ruta: «¿Ya pasó el bus?»'
                         : 'Aquí verás los mensajes de los pasajeros de tu ruta, con su hora. Caducan a los 45 minutos.'}
                     </p>
                   ) : (
-                    chatMessages.map((msg) => {
-                      const mine = msg.pub === myPub;
-                      return (
-                        <div key={msg.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                          <div
-                            className={`max-w-[85%] rounded-3xl px-3.5 py-2.5 shadow-[0_6px_16px_rgba(10,30,74,0.08)] ${
-                              mine
-                                ? 'rounded-br-md bg-[#FFC400] text-[#071733]'
-                                : 'rounded-bl-md bg-white text-[#0A1E4A] dark:bg-[#132A5E] dark:text-white'
-                            }`}
-                          >
-                            <p className={`text-[11px] font-black ${mine ? 'text-[#071733]/70' : 'text-[#44557A] dark:text-[#9FB6E8]'}`}>
-                              {mine ? `Tú · ${aliasForPassenger(msg.pub, routeCode)}` : aliasForPassenger(msg.pub, routeCode)}
-                              {' · '}{formatReportTime(msg.ts)} · {agoLabel(msg.ts)}
-                            </p>
-                            <p className="mt-0.5 break-words text-sm font-semibold leading-snug">{msg.text}</p>
-                            {!mine && (
-                              <div className="mt-1.5 flex gap-3">
-                                <button
-                                  type="button"
-                                  onClick={() => { reportChatMessage(msg); refreshReceived(); }}
-                                  className="flex items-center gap-1 text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]"
-                                >
-                                  <Flag className="h-3 w-3" aria-hidden="true" /> Reportar
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => { blockPassenger(msg.pub); refreshReceived(); }}
-                                  className="flex items-center gap-1 text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]"
-                                >
-                                  <Ban className="h-3 w-3" aria-hidden="true" /> Bloquear
-                                </button>
-                              </div>
-                            )}
-                          </div>
+                    unifiedChat.map((msg) => (
+                      <div key={msg.key} className={`flex ${msg.mine ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-[85%] rounded-3xl px-3.5 py-2.5 shadow-[0_6px_16px_rgba(10,30,74,0.08)] ${msg.mine ? 'rounded-br-md bg-[#FFC400] text-[#071733]' : 'rounded-bl-md bg-white text-[#0A1E4A] dark:bg-[#132A5E] dark:text-white'}`}>
+                          <p className={`text-[11px] font-black ${msg.mine ? 'text-[#071733]/70' : 'text-[#44557A] dark:text-[#9FB6E8]'}`}>
+                            {msg.label} · {formatReportTime(msg.ts)} · {agoLabel(msg.ts)}
+                          </p>
+                          <p className="mt-0.5 break-words text-sm font-semibold leading-snug">{msg.text}</p>
+                          {!msg.mine && msg.p2p && (
+                            <div className="mt-1.5 flex gap-3">
+                              <button type="button" onClick={() => { reportChatMessage(msg.p2p!); refreshReceived(); }} className="flex items-center gap-1 text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
+                                <Flag className="h-3 w-3" aria-hidden="true" /> Reportar
+                              </button>
+                              <button type="button" onClick={() => { blockPassenger(msg.p2p!.pub); refreshReceived(); }} className="flex items-center gap-1 text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
+                                <Ban className="h-3 w-3" aria-hidden="true" /> Bloquear
+                              </button>
+                            </div>
+                          )}
                         </div>
-                      );
-                    })
+                      </div>
+                    ))
                   )}
                 </div>
-                {sharedMessages.length > 0 && (
-                  <div className="mt-3 space-y-2" aria-label="Mensajes compartidos de tu ruta">
-                    {sharedMessages.map((msg) => (
-                      <div key={msg.id} className="rounded-3xl bg-white px-3.5 py-2.5 shadow-[0_6px_16px_rgba(10,30,74,0.08)] dark:bg-[#132A5E]">
-                        <p className="text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
-                          {msg.alias || 'Pasajero'} · {formatReportTime(new Date(msg.creado_en).getTime())} · {agoLabel(new Date(msg.creado_en).getTime())}
-                        </p>
-                        <p className="mt-0.5 break-words text-sm font-semibold leading-snug text-[#0A1E4A] dark:text-white">{msg.texto}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
                 <label className="mt-3 block text-[11px] font-black text-[#44557A] dark:text-[#9FB6E8]">
                   Alias opcional (solo en tu teléfono)
                   <input value={alias} maxLength={24} placeholder="Ej.: Pasajera del norte"
@@ -689,9 +683,11 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                   <p className="mt-2 rounded-2xl border border-dashed border-[#0A1E4A]/20 bg-white/70 px-3 py-2.5 text-xs font-semibold leading-relaxed text-[#44557A] dark:border-[#1E3570] dark:bg-[#0E2150]/70 dark:text-[#9FB6E8]">
                     {connected
                       ? 'Hay pasajeros conectados: tu mensaje les llega ahora.'
-                      : unavailable
-                        ? 'En este teléfono la red no puede abrirse ahora. Tu mensaje queda guardado y se compartirá cuando la red esté disponible.'
-                        : 'Todavía no hay otro pasajero conectado. Escribe igual: tu mensaje queda guardado y se comparte en cuanto entre alguien de tu ruta.'}
+                      : sharedMessages.length > 0
+                        ? 'Ya hay mensajes de tu ruta por internet. Teléfono a teléfono aún no hay otro pasajero conectado, pero tu mensaje viaja por internet igual.'
+                        : unavailable
+                          ? 'En este teléfono la red teléfono a teléfono no puede abrirse ahora. Tu mensaje viaja por internet y queda guardado para tu ruta.'
+                          : 'Todavía no hay otro pasajero conectado teléfono a teléfono. Escribe igual: tu mensaje viaja por internet y se comparte con tu ruta.'}
                   </p>
                   {chatNotice && (
                     <p role="status" className="mt-2 flex items-center gap-1.5 text-xs font-black text-[#137547] dark:text-[#7DE8A8]">
