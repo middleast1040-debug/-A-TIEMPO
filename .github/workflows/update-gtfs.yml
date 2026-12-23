@@ -1,0 +1,49 @@
+# D' UNA — Actualizar rutas GTFS sin pasar por Play Store
+#
+# Cada día descarga el GTFS oficial de TransMilenio, regenera los JSON
+# compactos (tools/build-gtfs-data.py) y, SOLO si algo cambió de verdad,
+# hace commit en main. Vercel publica public/data/ solo con ese push y
+# la app lo descarga sola (máx. 1 chequeo al día, hash verificado).
+# Gratis: corre en GitHub Actions, sin servidor ni costo, y sin pedir
+# aprobación a nadie: el commit lo hace github-actions[bot].
+name: Actualizar rutas GTFS
+
+on:
+  schedule:
+    # 09:00 UTC = 4:00 a. m. en Bogotá, antes de la hora pico.
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-rutas-gtfs
+  cancel-in-progress: false
+
+jobs:
+  update-gtfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Descargar GTFS oficial y regenerar datos
+        run: |
+          mkdir -p /tmp/gtfs-duna
+          curl -L --fail --retry 3 -o /tmp/gtfs-duna/GTFS.zip https://gtfs.transmilenio.gov.co/GTFS.zip
+          python3 tools/build-gtfs-data.py --date "$(TZ=America/Bogota date +%F)"
+      - name: Publicar solo si cambió algo de verdad
+        run: |
+          if [ -z "$(git status --porcelain -- public/data)" ]; then
+            echo "Sin cambios reales en las rutas. No se hace commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          git commit -m "Rutas GTFS actualizadas $(TZ=America/Bogota date +%F)"
+          git pull --rebase origin main
+          git push
