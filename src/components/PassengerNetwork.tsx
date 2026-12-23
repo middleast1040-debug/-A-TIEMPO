@@ -171,6 +171,42 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
     }
     return items.sort((a, b) => a.ts - b.ts);
   }, [sharedMessages, chatMessages, myPub, alias, routeCode]);
+  // UNA sola sección de reportes (Jose 2026-12-22): internet y teléfono
+  // a teléfono se fusionan; el estado vacío solo sale si no hay ninguno
+  // por ningún canal, nunca debajo de reportes ya visibles.
+  const unifiedReports = useMemo(() => {
+    const sharedType: Record<string, ReportType | null> = {
+      lleno: 'lleno', demora: 'tarde', no_ha_pasado: 'no_paso',
+      bus_paso: 'ya_viene', desvio: 'desvio', otro: null,
+    };
+    type Item = {
+      key: string; title: string; ts: number; count: number;
+      type: ReportType | null; sharedId?: string; p2pCount?: boolean;
+    };
+    const items: Item[] = sharedReports.map((report) => ({
+      key: `net-${report.id}`,
+      title: report.texto_corto || TIPO_LABEL[report.tipo] || 'Aviso de la ruta',
+      ts: new Date(report.creado_en).getTime(),
+      count: confirmCounts[report.id] ?? 0,
+      type: sharedType[report.tipo] ?? null,
+      sharedId: report.id,
+    }));
+    for (const report of received) {
+      const dup = items.some((it) => it.type === report.type && Math.abs(it.ts - report.timestampMs) <= 5 * 60 * 1000);
+      if (dup) continue;
+      items.push({
+        key: `p2p-${report.id}`,
+        title: report.wagon
+          ? `Vagón ${report.wagon} · ${report.occupancy ? OCCUPANCY_LABELS[report.occupancy] : REPORT_TYPE_LABELS[report.type]}`
+          : REPORT_TYPE_LABELS[report.type],
+        ts: report.timestampMs,
+        count: report.count ?? 1,
+        type: report.type,
+        p2pCount: true,
+      });
+    }
+    return items.sort((a, b) => b.ts - a.ts);
+  }, [sharedReports, received, confirmCounts]);
   const [guideSeen, setGuideSeen] = useState<boolean>(() => {
     try {
       return Boolean(localStorage.getItem(GUIDE_SEEN_KEY));
@@ -703,45 +739,11 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                 )}
               </section>
 
-              {sharedReports.length > 0 && (
-                <section aria-labelledby="red-compartidos">
-                  <h4 id="red-compartidos" className="text-base font-black text-[#0A1E4A] dark:text-white">
-                    Reportes de tu ruta ahora
-                  </h4>
-                  <ul className="mt-3 space-y-2">
-                    {sharedReports.map((report) => {
-                      const count = confirmCounts[report.id] ?? 0;
-                      const mine = confirmedIds.includes(report.id);
-                      return (
-                        <li key={report.id} className="rounded-3xl bg-white p-3.5 shadow-[0_8px_20px_rgba(10,30,74,0.07)] dark:bg-[#0E2150]">
-                          <div className="flex items-center gap-2">
-                            <p className="flex-1 text-sm font-black text-[#0A1E4A] dark:text-white">
-                              {report.texto_corto || TIPO_LABEL[report.tipo] || 'Aviso de la ruta'}
-                            </p>
-                            {count >= 3 && (
-                              <span className="rounded-full bg-[#137547] px-2 py-0.5 text-[11px] font-black text-white">Confirmado</span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 text-xs font-semibold text-[#44557A] dark:text-[#9FB6E8]">
-                            {formatReportTime(new Date(report.creado_en).getTime())} · {agoLabel(new Date(report.creado_en).getTime())} · {count === 1 ? '1 confirmación' : `${count} confirmaciones`}
-                          </p>
-                          <button type="button" disabled={mine} onClick={() => void handleConfirm(report.id)}
-                            aria-pressed={mine}
-                            className={`mt-2 rounded-full px-3 py-1.5 text-xs font-black transition active:scale-95 ${mine ? 'bg-[#E4F5EC] text-[#137547] dark:bg-[#137547]/25 dark:text-[#7DE8A8]' : 'bg-[#FFC400] text-[#071733]'}`}>
-                            {mine ? 'Ya lo confirmaste' : 'Yo también lo vi'}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              )}
-
-              <section aria-labelledby="red-recibidos">
-                <h4 id="red-recibidos" className="text-base font-black text-[#0A1E4A] dark:text-white">
-                  Lo que reportan en tu ruta
+              <section aria-labelledby="red-reportes">
+                <h4 id="red-reportes" className="text-base font-black text-[#0A1E4A] dark:text-white">
+                  Reportes de tu ruta ahora
                 </h4>
-                {received.length === 0 ? (
+                {unifiedReports.length === 0 ? (
                   <div className="mt-3 rounded-3xl border border-dashed border-[#0A1E4A]/20 bg-white/70 p-4 dark:border-[#1E3570] dark:bg-[#0E2150]/70">
                     <p className="text-sm font-black text-[#0A1E4A] dark:text-white">
                       Todavía no hay reportes recibidos
@@ -753,26 +755,32 @@ export const PassengerNetwork: React.FC<{ routeCode: string }> = ({ routeCode })
                   </div>
                 ) : (
                   <ul className="mt-3 space-y-2">
-                    {received.map((report) => {
-                      const confirmations = report.count ?? 1;
+                    {unifiedReports.map((report) => {
+                      const mine = report.sharedId ? confirmedIds.includes(report.sharedId) : false;
                       return (
-                        <li
-                          key={report.id}
-                          className="flex items-center gap-3 rounded-3xl bg-white p-3.5 shadow-[0_8px_20px_rgba(10,30,74,0.07)] dark:bg-[#0E2150]"
-                        >
+                        <li key={report.key} className="flex items-start gap-3 rounded-3xl bg-white p-3.5 shadow-[0_8px_20px_rgba(10,30,74,0.07)] dark:bg-[#0E2150]">
                           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF3C4] text-[#0A1E4A] dark:bg-[#FFC400]">
-                            {REPORT_ICONS[report.type]}
+                            {report.type ? REPORT_ICONS[report.type] : <Sparkles className="h-5 w-5" aria-hidden="true" />}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-black text-[#0A1E4A] dark:text-white">
-                              {report.wagon ? `Vagón ${report.wagon} · ${report.occupancy ? OCCUPANCY_LABELS[report.occupancy] : REPORT_TYPE_LABELS[report.type]}` : REPORT_TYPE_LABELS[report.type]}
+                            <div className="flex items-center gap-2">
+                              <p className="flex-1 text-sm font-black text-[#0A1E4A] dark:text-white">{report.title}</p>
+                              {report.count >= 3 && (
+                                <span className="rounded-full bg-[#137547] px-2 py-0.5 text-[11px] font-black text-white">Confirmado</span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs font-semibold text-[#44557A] dark:text-[#9FB6E8]">
+                              {formatReportTime(report.ts)} · {agoLabel(report.ts)} · {report.p2pCount
+                                ? (report.count === 1 ? '1 pasajero lo confirmó' : `${report.count} pasajeros lo confirmaron`)
+                                : (report.count === 1 ? '1 confirmación' : `${report.count} confirmaciones`)}
                             </p>
-                            <p className="text-xs font-semibold text-[#44557A] dark:text-[#9FB6E8]">
-                              {formatReportTime(report.timestampMs)} · {agoLabel(report.timestampMs)} ·{' '}
-                              {confirmations === 1
-                                ? '1 pasajero lo confirmó'
-                                : `${confirmations} pasajeros lo confirmaron`}
-                            </p>
+                            {report.sharedId && (
+                              <button type="button" disabled={mine} onClick={() => void handleConfirm(report.sharedId!)}
+                                aria-pressed={mine}
+                                className={`mt-2 rounded-full px-3 py-1.5 text-xs font-black transition active:scale-95 ${mine ? 'bg-[#E4F5EC] text-[#137547] dark:bg-[#137547]/25 dark:text-[#7DE8A8]' : 'bg-[#FFC400] text-[#071733]'}`}>
+                                {mine ? 'Ya lo confirmaste' : 'Yo también lo vi'}
+                              </button>
+                            )}
                           </div>
                         </li>
                       );
