@@ -212,7 +212,15 @@ def main():
 
     catalog = {}
     for code in sorted(routes_by_code):
-        base_tier = next(t for t in range(3) if main_patterns(code, t))
+        # El feed a veces anuncia una ruta en routes.txt antes de que
+        # tenga viajes (ej. B401/F401 el 25-dic-2026): sin patrones no
+        # hay sentidos que publicar; se omite y entrará sola cuando el
+        # GTFS traiga sus viajes. Nunca tumbar toda la actualización.
+        base_tier = next(
+            (t for t in range(3) if main_patterns(code, t)), None)
+        if base_tier is None:
+            print(f"  {code}: en routes.txt sin viajes todavía, se omite")
+            continue
         base = main_patterns(code, base_tier)
         base_stops = {i for seq in base for i in seq}
         operating = {t for t in range(3) if (code, t) in by_code_tier}
